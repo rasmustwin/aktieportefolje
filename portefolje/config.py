@@ -42,6 +42,7 @@ class Config:
     benchmark_symbol: str = "IWDA.AS"
     benchmark_navn: str = "MSCI World"
     risikofri_rente: float = 0.02
+    overvaagning: list[str] = field(default_factory=list)
     benchmarks: list[dict] = field(default_factory=lambda: [
         {"symbol": "IWDA.AS", "navn": "MSCI World"},
         {"symbol": "CSPX.L", "navn": "S&P 500"},
@@ -96,5 +97,6 @@ def load_config(path: str | Path = "config.toml") -> Config:
     if not any(x["symbol"] == cfg.benchmark_symbol for x in cfg.benchmarks):
         cfg.benchmarks.insert(0, {"symbol": cfg.benchmark_symbol, "navn": cfg.benchmark_navn})
     cfg.risikofri_rente = float(raw.get("analyse", {}).get("risikofri_rente", cfg.risikofri_rente))
+    cfg.overvaagning = [str(x) for x in raw.get("overvaagning", {}).get("symboler", [])]
     cfg.data_dir = Path(raw.get("data_dir", "data"))
     return cfg

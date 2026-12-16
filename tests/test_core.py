@@ -103,3 +103,17 @@ def test_code_is_read_only():
     assert "nordnet.dk/api" not in src and "public.nordnet" not in src
     assert not re.search(r"\.(post|put|delete|patch)\(", src)
     assert "/orders" not in src
+
+
+def test_signals_momentum_and_drawdown():
+    import pandas as pd
+    from datetime import timedelta
+    from portefolje.engine import TODAY, _signals
+
+    idx = pd.date_range(TODAY - timedelta(days=500), TODAY, freq="D")
+    s = pd.Series([100 + i * 0.1 for i in range(len(idx))], index=idx)
+    sig = _signals(s)
+    assert sig["mom12_1"] > 0 and sig["mom6"] > 0
+    assert sig["fra_top"] == 0.0
+    assert sig["over_200d"] > 0
+    assert _signals(pd.Series(dtype=float)) == {}

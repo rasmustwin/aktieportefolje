@@ -99,3 +99,16 @@ unoterede aktier er ikke modelleret.
 ```
 
 Kursdata: [yfinance](https://github.com/ranaroussi/yfinance). Grafer: [Apache ECharts](https://echarts.apache.org) (Apache-2.0, ligger i `portefolje/static`).
+
+
+## Analyse-fanen
+
+Analyse-fanen viser signaler og nøgletal, ikke råd:
+
+- **Risikobidrag:** hvor stor en del af porteføljens udsving hver aktie står for, målt på daglige kurser.
+- **Risiko mod afkast**, **konto, sektor og aktie** og **gennemsigtig eksponering** (aktier du ejer gennem fonde).
+- **Signaler pr. aktie:** kvalitet, pris, momentum, vækst og analytikere som score fra 0 til 100 inden for dine aktier og overvågningslisten.
+- **Advarselslamper** og hvad et salg betyder for skatten.
+- **Forslag til porteføljen** ud fra faste regler om spredning, skat og omkostninger.
+
+Nøgletal og analytikerdata hentes fra Yahoo Finance én gang om dagen. Tilføj egne aktier under `[overvaagning]` i `config.toml`.

@@ -55,7 +55,10 @@ class PriceStore:
                 self._enrich(isin)
             return self.meta[isin]
         if isin in self.meta and (self.meta[isin].get("symbol") or self.meta[isin].get("not_found_at", "") > str(date.today() - timedelta(days=1))):
-            return self.meta[isin] if self.meta[isin].get("symbol") else None
+            m = self.meta[isin]
+            if m.get("symbol") and not self.offline and m.get("opdateret", "") < str(date.today()):
+                self._enrich(isin)  # nøgletal og analytikere opdateres én gang om dagen
+            return m if m.get("symbol") else None
         if self.offline:
             return None
         quotes = []
@@ -106,12 +109,20 @@ class PriceStore:
         m["sektor"] = info.get("sector") or m.get("sektor") or _fund_sector(m)
         m["branche"] = info.get("industry") or m.get("branche")
         m["type"] = info.get("quoteType") or m.get("type")
-        for k in ("trailingPE", "forwardPE", "dividendYield", "beta", "marketCap", "priceToBook",
-                  "fiftyTwoWeekHigh", "fiftyTwoWeekLow", "targetMeanPrice", "recommendationKey",
-                  "longBusinessSummary"):
+        for k in INFO_FIELDS:
             if info.get(k) is not None:
                 m[k] = info[k]
+        m.update(_extra(m["symbol"], m.get("type")))
         m["opdateret"] = str(date.today())
+
+    def watch(self, symbol: str) -> dict:
+        """Stamdata og nøgletal for et symbol uden ISIN (overvågning og ETF-beholdninger)."""
+        key = "sym:" + symbol
+        m = self.meta.get(key) or {"symbol": symbol, "isin": key}
+        self.meta[key] = m
+        if not self.offline and m.get("opdateret", "") < str(date.today()):
+            self._enrich(key)
+        return m
 
     # ---------- tidsserier ----------
     def _path(self, symbol: str) -> Path:
@@ -157,6 +168,38 @@ def _fund_sector(m: dict) -> str | None:
     if t in ("ETF", "MUTUALFUND"):
         return "Fonde og ETF'er"
     return None
+
+
+INFO_FIELDS = ("trailingPE", "forwardPE", "dividendYield", "beta", "marketCap", "priceToBook",
+               "fiftyTwoWeekHigh", "fiftyTwoWeekLow", "targetMeanPrice", "targetLowPrice", "targetHighPrice",
+               "recommendationKey", "recommendationMean", "numberOfAnalystOpinions", "longBusinessSummary",
+               "longName", "shortName", "revenueGrowth", "earningsGrowth", "profitMargins", "grossMargins",
+               "operatingMargins", "returnOnEquity", "debtToEquity", "freeCashflow", "totalRevenue",
+               "enterpriseToEbitda", "currentPrice", "netExpenseRatio", "annualReportExpenseRatio", "totalAssets")
+
+
+def _extra(symbol: str, qtype: str | None) -> dict:
+    """Analytikernes seneste op- og nedgraderinger samt ETF'ers største beholdninger. Kun læsning."""
+    out: dict = {}
+    try:
+        t = yf.Ticker(symbol)
+        if qtype in ("ETF", "MUTUALFUND"):
+            th = t.funds_data.top_holdings
+            if th is not None and not th.empty:
+                out["top"] = [{"symbol": str(i), "navn": str(r.get("Name", i)), "pct": float(r.get("Holding Percent", 0))}
+                              for i, r in th.head(15).iterrows()]
+        else:
+            ud = t.upgrades_downgrades
+            if ud is not None and not ud.empty:
+                ud = ud[ud.index >= pd.Timestamp(date.today() - timedelta(days=120))].head(12)
+                out["ratings"] = [{"dato": str(i.date()), "firma": str(r.get("Firm", "")), "handling": str(r.get("Action", "")),
+                                   "til": str(r.get("ToGrade", "")), "fra": str(r.get("FromGrade", "")),
+                                   "maal": float(r["currentPriceTarget"]) if r.get("currentPriceTarget") == r.get("currentPriceTarget") and r.get("currentPriceTarget") else None,
+                                   "maal_foer": float(r["priorPriceTarget"]) if r.get("priorPriceTarget") == r.get("priorPriceTarget") and r.get("priorPriceTarget") else None}
+                                  for i, r in ud.iterrows()]
+    except Exception:
+        pass
+    return out
 
 
 def value_at(series: pd.Series, d: date) -> float | None:

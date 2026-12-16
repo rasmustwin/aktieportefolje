@@ -497,6 +497,7 @@ class Portfolio:
         monthly = [[d.year, d.month, round(float(v), 4)] for d, v in mret.items() if d.year >= TODAY.year - 6]
 
         insights = self.insights(positions, perf, cur, harvest, ask_info, hhi, alloc)
+        analyse = self.analysis(positions)
 
         # ---------- daglige serier til periodevalg i dashboardet ----------
         benches = {}
@@ -552,6 +553,7 @@ class Portfolio:
             serie=serie, kurser=kurser,
             graense_person={y: cfg.progressionsgraense.get(y, cfg.progressionsgraense[max(cfg.progressionsgraense)]) for y in sorted(set(years) | {TODAY.year + 1})},
             benchmark_valg=cfg.benchmark_symbol,
+            analyse=analyse,
             advarsler=list(dict.fromkeys(self.warnings)),
         )
 
@@ -642,6 +644,60 @@ class Portfolio:
         twr = px.pct_change().fillna(0)
         return dict(value=value, twr=twr)
 
+    def analysis(self, positions: list[dict]) -> dict:
+        """Nøgletal, kurssignaler, gennemsigtig eksponering og overvågningsliste.
+
+        Kun offentlige data fra Yahoo Finance. Intet her er en anbefaling; dashboardet
+        viser signalerne og forklarer dem.
+        """
+        since = TODAY - timedelta(days=800)
+        sig = {}
+        owned = set()
+        look = defaultdict(lambda: {"direkte": 0.0, "via_fonde": 0.0, "navn": None})
+        for p in positions:
+            m = self.prices.meta.get(p["isin"]) or {}
+            sym = p.get("symbol")
+            if sym:
+                owned.add(sym.split(".")[0].upper())
+                raw = self.prices.history(sym, self.start)
+                last = float(raw.iloc[-1]) if raw is not None and not raw.empty else None
+                sig[p["depot"] + "|" + p["key"]] = {**_signals(raw), **_fund(m, last)}
+            top = m.get("top") or []
+            if top:
+                for h in top:
+                    k = h["symbol"].split(".")[0].upper()
+                    look[k]["via_fonde"] += p["vaerdi"] * h["pct"]
+                    look[k]["navn"] = look[k]["navn"] or h["navn"]
+            elif p["klasse"] == "aktie" and sym:
+                k = sym.split(".")[0].upper()
+                look[k]["direkte"] += p["vaerdi"]
+                look[k]["navn"] = p["navn"]
+        fonde_uden_data = [p["navn"] for p in positions if p["klasse"] != "aktie" and not (self.prices.meta.get(p["isin"]) or {}).get("top")]
+        eksponering = sorted(({"symbol": k, **v, "i_alt": v["direkte"] + v["via_fonde"]} for k, v in look.items()),
+                             key=lambda x: -x["i_alt"])[:25]
+        # Overvågning: egne symboler fra config plus de største aktier i dine fonde, som du ikke ejer direkte
+        cand = list(dict.fromkeys(self.cfg.overvaagning + [e["symbol"] for e in eksponering if e["direkte"] == 0 and e["via_fonde"] > 0]))
+        watch = []
+        for sym in cand[:30]:
+            if sym.upper() in owned:
+                continue
+            raw, m = None, {}
+            for try_sym in dict.fromkeys([sym, sym.replace(" ", "-") + ".CO", sym + ".CO"]):
+                raw = self.prices.history(try_sym, since)
+                if raw is not None and not raw.empty:
+                    m = self.prices.watch(try_sym)
+                    sym = try_sym
+                    break
+            if raw is None or raw.empty:
+                continue
+            last = float(raw.iloc[-1])
+            watch.append(dict(symbol=sym, navn=m.get("longName") or m.get("shortName") or sym, valuta=m.get("currency") or m.get("valuta"),
+                              sektor=SEKTOR_DA.get(m.get("sektor"), m.get("sektor")), land=LAND_DA.get(m.get("land"), m.get("land")),
+                              kilde="din liste" if sym in self.cfg.overvaagning else "i dine fonde",
+                              beskrivelse=(m.get("longBusinessSummary") or "")[:400], **_signals(raw), **_fund(m, last)))
+        self.prices.save()
+        return dict(signaler=sig, eksponering=eksponering, overvaagning=watch, fonde_uden_data=fonde_uden_data)
+
     def insights(self, positions, perf, cur: YearTax, harvest, ask_info, hhi, alloc) -> list[dict]:
         out = []
         fmt = lambda x: f"{x:,.0f}".replace(",", ".")
@@ -696,6 +752,41 @@ class Portfolio:
             out.append(dict(niveau="info", titel="Lagerbeskatning er et estimat",
                             tekst="For nogle fonde mangler årsultimo-kurser, så realiseret gevinst er brugt i stedet."))
         return out
+
+
+def _signals(s: pd.Series | None) -> dict:
+    """Kurssignaler i papirets egen valuta: momentum, afstand til top, trend og udsving."""
+    if s is None or s.empty:
+        return {}
+    s = s.dropna()
+    s = s[s > 0]
+    if len(s) < 40:
+        return {}
+    last = float(s.iloc[-1])
+    first = s.index.min().date()
+    at = lambda d: value_at(s, TODAY - timedelta(days=d)) if first <= TODAY - timedelta(days=d) else None
+    p1, p6, p12 = at(30), at(182), at(365)
+    yr = s[s.index >= pd.Timestamp(TODAY - timedelta(days=365))]
+    r = yr.pct_change().dropna()
+    out = dict(mom12_1=(p1 / p12 - 1) if p1 and p12 else None, mom6=(last / p6 - 1) if p6 else None,
+               mom1=(last / p1 - 1) if p1 else None, fra_top=last / float(yr.max()) - 1,
+               over_200d=(last / float(s.iloc[-200:].mean()) - 1) if len(s) >= 200 else None,
+               vol=float(r.std() * math.sqrt(252)) if len(r) > 20 else None)
+    return {k: (None if v is None or not math.isfinite(v) else round(float(v), 4)) for k, v in out.items()}
+
+
+def _fund(m: dict, last: float | None) -> dict:
+    """Nøgletal og analytikerdata fra Yahoo Finance."""
+    mc, fcf = m.get("marketCap"), m.get("freeCashflow")
+    tp = lambda k: (float(m[k]) / last - 1) if m.get(k) and last else None
+    exp = m.get("netExpenseRatio") or m.get("annualReportExpenseRatio")
+    return dict(vaekst=m.get("revenueGrowth"), ind_vaekst=m.get("earningsGrowth"), margin=m.get("operatingMargins"),
+                nettomargin=m.get("profitMargins"), bruttomargin=m.get("grossMargins"), roe=m.get("returnOnEquity"),
+                gaeld=m.get("debtToEquity"), fcf_yield=(fcf / mc) if fcf and mc else None, ev_ebitda=m.get("enterpriseToEbitda"),
+                pe=m.get("trailingPE"), fwd_pe=m.get("forwardPE"), anbef=m.get("recommendationKey"), anbef_mean=m.get("recommendationMean") or None,
+                n_analytikere=m.get("numberOfAnalystOpinions") or None, maal_pct=tp("targetMeanPrice"), maal_lav_pct=tp("targetLowPrice"),
+                maal_hoej_pct=tp("targetHighPrice"), ratings=m.get("ratings") or [], beta=m.get("beta"),
+                udbytte_yield=m.get("dividendYield"), markedsvaerdi=mc, omkostning=exp)
 
 
 SEKTOR_DA = {"Healthcare": "Sundhed", "Technology": "Teknologi", "Consumer Cyclical": "Forbrugsgoder",

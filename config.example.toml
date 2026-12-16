@@ -36,3 +36,8 @@ aegtefaelle_aktieindkomst = 0   # ægtefællens forventede aktieindkomst i år (
 [benchmark]
 symbol = "IWDA.AS"
 navn = "MSCI World (iShares IWDA)"
+
+# Aktier du vil holde øje med i Analyse-fanen (Yahoo-symboler, fx "NOVO-B.CO", "MSFT").
+# De største aktier i dine fonde kommer automatisk med.
+[overvaagning]
+symboler = []
