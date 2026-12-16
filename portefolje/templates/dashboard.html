@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="da" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aktieportefølje</title>
+<style>
+:root{
+  --bg:#07090f; --surface:#0f1420; --surface-2:#151b2a; --line:rgba(255,255,255,.07);
+  --text:#eef1f7; --text-2:#9aa3b5; --text-3:#6b7387;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263;
+  --good:#2fbf71; --bad:#eb6263; --warn:#d28e05; --accent:#7c9cff;
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(900px 500px at 10% -10%,rgba(51,140,237,.18),transparent 60%),
+             radial-gradient(700px 500px at 100% 0%,rgba(152,135,239,.14),transparent 60%),
+             radial-gradient(800px 600px at 50% 120%,rgba(0,168,136,.10),transparent 60%)}
+.wrap{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:28px 28px 80px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:42px;height:42px;border-radius:12px;background:conic-gradient(from 200deg,#338ced,#9887ef,#00a888,#338ced);box-shadow:0 0 30px rgba(124,156,255,.35)}
+h1{font-size:22px;margin:0;letter-spacing:-.02em}
+.sub{color:var(--text-2);font-size:12.5px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(47,191,113,.12);color:#8fe3b5;font-size:12px;border:1px solid rgba(47,191,113,.25)}
+nav{display:flex;gap:6px;background:var(--surface);border:1px solid var(--line);padding:5px;border-radius:14px;flex-wrap:wrap}
+nav button{all:unset;cursor:pointer;padding:8px 14px;border-radius:10px;color:var(--text-2);font-weight:500}
+nav button:hover{color:var(--text)}
+nav button.on{background:var(--surface-2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:repeat(2,1fr)}
+.g21{grid-template-columns:2fr 1fr} .g12{grid-template-columns:1fr 2fr}
+@media (max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.g3,.g21,.g12,.g2{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(255,255,255,0)) ,var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;position:relative;overflow:hidden}
+.card h3{margin:0 0 4px;font-size:13px;font-weight:600;color:var(--text-2);letter-spacing:.02em;text-transform:uppercase}
+.card .hint{color:var(--text-3);font-size:12px;margin-bottom:10px}
+.kpi .v{font-size:30px;font-weight:650;letter-spacing:-.03em;margin-top:6px;font-variant-numeric:tabular-nums}
+.kpi .d{margin-top:4px;font-size:13px;color:var(--text-2)}
+.hero{padding:24px 26px}
+.hero .v{font-size:44px}
+.pos{color:var(--good)} .neg{color:var(--bad)} .mut{color:var(--text-2)}
+.chart{width:100%;height:320px} .chart.tall{height:420px} .chart.sm{height:220px}
+section{display:none;animation:fade .35s ease} section.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.mt{margin-top:16px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--text-3);font-size:12px;padding:10px 10px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
+th.r,td.r{text-align:right}
+td{padding:10px;border-bottom:1px solid rgba(255,255,255,.04);white-space:nowrap}
+tr:hover td{background:rgba(255,255,255,.02)}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;background:var(--surface-2);color:var(--text-2);border:1px solid var(--line)}
+.tag.ask{color:#b9a9ff;border-color:rgba(152,135,239,.35)}
+.tag.lager{color:#7fd6c3;border-color:rgba(0,168,136,.35)}
+.wbar{height:6px;border-radius:4px;background:var(--surface-2);width:90px;overflow:hidden;display:inline-block;vertical-align:middle}
+.wbar i{display:block;height:100%;background:var(--s1);border-radius:4px}
+.name{font-weight:550} .tick{color:var(--text-3);font-size:11.5px}
+.insights{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.ins{border-radius:16px;padding:16px 18px;border:1px solid var(--line);background:var(--surface)}
+.ins .t{font-weight:600;margin-bottom:4px;display:flex;gap:8px;align-items:center}
+.ins .x{color:var(--text-2);font-size:13px}
+.ins.mulighed{background:linear-gradient(135deg,rgba(47,191,113,.12),transparent 60%),var(--surface);border-color:rgba(47,191,113,.25)}
+.ins.risiko{background:linear-gradient(135deg,rgba(235,98,99,.12),transparent 60%),var(--surface);border-color:rgba(235,98,99,.25)}
+.ins.god{background:linear-gradient(135deg,rgba(51,140,237,.12),transparent 60%),var(--surface);border-color:rgba(51,140,237,.25)}
+.ins.info{background:linear-gradient(135deg,rgba(210,142,5,.10),transparent 60%),var(--surface);border-color:rgba(210,142,5,.22)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.meter{position:relative;height:16px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin:14px 0 8px}
+.meter .a{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#338ced,#7c9cff)}
+.meter .b{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,#e76624,#eb6263)}
+.meter .lim{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff;box-shadow:0 0 8px #fff}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--text-2);font-size:12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sim td{padding:8px 10px}
+input[type=range]{width:120px;accent-color:#7c9cff}
+input[type=checkbox]{accent-color:#2fbf71;width:16px;height:16px}
+.save{font-size:34px;font-weight:700;letter-spacing:-.03em}
+.warn{border-left:3px solid var(--warn);padding:10px 14px;background:rgba(210,142,5,.07);border-radius:8px;margin-top:8px;color:#e9cf9a;font-size:13px}
+.stat{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--line)}
+.stat:last-child{border-bottom:0}
+.stat b{font-variant-numeric:tabular-nums}
+.foot{margin-top:40px;color:var(--text-3);font-size:12px;text-align:center}
+.seg{display:inline-flex;background:var(--surface-2);border-radius:10px;padding:3px;gap:2px;border:1px solid var(--line)}
+.seg button{all:unset;cursor:pointer;padding:5px 10px;border-radius:7px;font-size:12px;color:var(--text-2)}
+.seg button.on{background:var(--surface);color:var(--text)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><div class="logo"></div>
+    <div><h1>Aktieportefølje</h1>
+    <div class="sub" id="meta"></div></div>
+  </div>
+  <nav id="nav">
+    <button data-s="overblik" class="on">Overblik</button>
+    <button data-s="beholdning">Beholdning</button>
+    <button data-s="skat">Skat</button>
+    <button data-s="afkast">Afkast og risiko</button>
+    <button data-s="udbytte">Udbytte</button>
+    <button data-s="handler">Handler</button>
+  </nav>
+</header>
+
+<!-- OVERBLIK -->
+<section id="overblik" class="on">
+  <div class="grid g4">
+    <div class="card kpi hero" style="grid-column:span 2">
+      <h3>Samlet værdi</h3>
+      <div class="v" id="k-total"></div>
+      <div class="d" id="k-total-d"></div>
+    </div>
+    <div class="card kpi"><h3>Urealiseret gevinst</h3><div class="v" id="k-unreal"></div><div class="d" id="k-unreal-d"></div></div>
+    <div class="card kpi"><h3>Afkast i år</h3><div class="v" id="k-ytd"></div><div class="d" id="k-ytd-d"></div></div>
+  </div>
+  <div class="grid g21 mt">
+    <div class="card">
+      <div class="row"><div><h3>Formue over tid</h3><div class="hint">Din værdi mod dine indskud, og hvad de samme indskud var blevet til i <span class="bn"></span></div></div>
+      <div class="seg" id="rng"><button data-r="365">1 år</button><button data-r="1095">3 år</button><button data-r="1825">5 år</button><button data-r="0" class="on">Alt</button></div></div>
+      <div id="c-value" class="chart tall"></div>
+    </div>
+    <div class="card">
+      <h3>Fordeling</h3>
+      <div class="seg" id="allocSeg" style="margin:6px 0 4px"><button data-a="sektor" class="on">Sektor</button><button data-a="land">Land</button><button data-a="valuta">Valuta</button><button data-a="depot">Konto</button></div>
+      <div id="c-alloc" class="chart tall"></div>
+    </div>
+  </div>
+  <div class="mt"><div class="insights" id="insights"></div></div>
+  <div id="warnings" class="mt"></div>
+</section>
+
+<!-- BEHOLDNING -->
+<section id="beholdning">
+  <div class="card">
+    <h3>Porteføljekort</h3><div class="hint">Størrelse er markedsværdi. Farven viser urealiseret gevinst eller tab i procent.</div>
+    <div id="c-tree" class="chart tall"></div>
+  </div>
+  <div class="card mt scroll">
+    <h3>Beholdning</h3><div class="hint">Klik på en kolonne for at sortere. Kurser i DKK.</div>
+    <table id="t-pos"></table>
+  </div>
+</section>
+
+<!-- SKAT -->
+<section id="skat">
+  <div class="grid g3">
+    <div class="card kpi"><h3>Aktieindkomst <span class="yr"></span></h3><div class="v" id="s-ai"></div><div class="d" id="s-ai-d"></div></div>
+    <div class="card kpi"><h3>Forventet skat <span class="yr"></span></h3><div class="v" id="s-tax"></div><div class="d" id="s-tax-d"></div></div>
+    <div class="card kpi"><h3>Aktiesparekonto</h3><div class="v" id="s-ask"></div><div class="d" id="s-ask-d"></div></div>
+  </div>
+  <div class="card mt">
+    <h3>Progressionsgrænsen <span class="yr"></span></h3>
+    <div class="hint" id="s-lim-hint"></div>
+    <div class="meter" id="meter"><div class="a"></div><div class="b"></div><div class="lim"></div></div>
+    <div class="legend"><span><i class="dot" style="background:#338ced"></i>Beskattes med 27 %</span><span><i class="dot" style="background:#eb6263"></i>Beskattes med 42 %</span><span><i class="dot" style="background:#fff"></i>Grænse</span></div>
+    <div id="c-ai-parts" class="chart sm mt"></div>
+  </div>
+  <div class="grid g21 mt">
+    <div class="card scroll">
+      <div class="row"><div><h3>Simulator: tab og gevinster</h3><div class="hint">Vælg salg på frit depot og se virkningen på årets skat. Lagerbeskattede fonde er udeladt, fordi de beskattes hvert år uanset salg.</div></div></div>
+      <table class="sim" id="t-sim"></table>
+    </div>
+    <div class="card">
+      <h3>Virkning</h3>
+      <div class="hint">Beregnet med 27 % / 42 % og grænsen <span id="sim-lim"></span> kr.</div>
+      <div class="stat"><span>Aktieindkomst før</span><b id="sim-a0"></b></div>
+      <div class="stat"><span>Valgte salg</span><b id="sim-sel"></b></div>
+      <div class="stat"><span>Aktieindkomst efter</span><b id="sim-a1"></b></div>
+      <div class="stat"><span>Skat før</span><b id="sim-t0"></b></div>
+      <div class="stat"><span>Skat efter</span><b id="sim-t1"></b></div>
+      <div style="margin-top:18px" class="mut">Ændring i årets skat</div>
+      <div class="save" id="sim-save"></div>
+      <div class="hint mt" id="sim-note"></div>
+      <div class="row mt"><div class="seg"><button id="sim-auto">Foreslå tab-høst</button><button id="sim-gain">Foreslå gevinst-høst</button><button id="sim-clear">Nulstil</button></div></div>
+    </div>
+  </div>
+  <div class="card mt scroll">
+    <h3>Skat pr. år</h3><div class="hint">Frit depot: aktieindkomst. Aktiesparekonto: 17 % af årets afkast. Tidligere år er beregnet ud fra dine handler og historiske kurser og kan afvige fra årsopgørelsen.</div>
+    <table id="t-years"></table>
+  </div>
+  <div class="card mt scroll">
+    <h3>Realiserede gevinster og tab</h3><div class="hint">Gevinst i DKK efter gennemsnitsmetoden. Nordnets eget tal står ved siden af i papirets valuta.</div>
+    <table id="t-real"></table>
+  </div>
+</section>
+
+<!-- AFKAST -->
+<section id="afkast">
+  <div class="grid g4" id="perf-kpis"></div>
+  <div class="grid g21 mt">
+    <div class="card"><div class="row"><div><h3>Tidsvægtet afkast mod <span class="bn"></span></h3><div class="hint">Afkast uden effekt af hvornår du har sat penge ind. Måles fra <span id="astart"></span>, hvor porteføljen fik sin nuværende størrelse.</div></div>
+      <div class="seg" id="rng2"><button data-r="365">1 år</button><button data-r="1095">3 år</button><button data-r="1825">5 år</button><button data-r="0" class="on">Alt</button></div></div><div id="c-twr" class="chart"></div></div>
+    <div class="card"><h3>Nøgletal</h3><div id="stats"></div></div>
+  </div>
+  <div class="grid g2 mt">
+    <div class="card"><h3>Fald fra toppen</h3><div class="hint">Hvor langt porteføljen har været under sit hidtidige højeste niveau.</div><div id="c-dd" class="chart"></div></div>
+    <div class="card"><h3>Månedsafkast</h3><div class="hint">Tidsvægtet afkast pr. måned.</div><div id="c-month" class="chart"></div></div>
+  </div>
+  <div class="card mt"><h3>Korrelation mellem dine største positioner</h3><div class="hint">Daglige afkast i DKK det seneste år. Høj korrelation betyder, at de falder samtidig.</div><div id="c-corr" class="chart tall"></div></div>
+</section>
+
+<!-- UDBYTTE -->
+<section id="udbytte">
+  <div class="grid g3">
+    <div class="card kpi"><h3>Udbytte i år</h3><div class="v" id="u-ytd"></div><div class="d" id="u-ytd-d"></div></div>
+    <div class="card kpi"><h3>Udbytte i alt</h3><div class="v" id="u-all"></div><div class="d" id="u-all-d"></div></div>
+    <div class="card kpi"><h3>Forventet næste 12 mdr.</h3><div class="v" id="u-fwd"></div><div class="d">Ud fra nuværende udbytteprocent</div></div>
+  </div>
+  <div class="grid g2 mt">
+    <div class="card"><h3>Udbytte pr. år</h3><div id="c-div" class="chart"></div></div>
+    <div class="card"><h3>Største udbyttebetalere</h3><div id="c-divtop" class="chart"></div></div>
+  </div>
+</section>
+
+<!-- HANDLER -->
+<section id="handler">
+  <div class="grid g2">
+    <div class="card"><h3>Kurtage pr. år</h3><div id="c-fees" class="chart sm"></div></div>
+    <div class="card"><h3>Køb og salg pr. år</h3><div id="c-flow" class="chart sm"></div></div>
+  </div>
+  <div class="card mt scroll"><h3>Seneste handler</h3><table id="t-trades"></table></div>
+</section>
+
+<div class="foot">Kun læsning. Værktøjet har ingen adgang til din Nordnet-konto og kan ikke handle eller flytte penge. Data fra dine CSV-eksporter og Yahoo Finance. Vejledende beregninger, ikke skatterådgivning.</div>
+</div>
+
+<script>{{ echarts|safe }}</script>
+<script>
+const D = {{ data|safe }};
+const C = ['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23','#9887ef','#eb6263'];
+const nf = new Intl.NumberFormat('da-DK',{maximumFractionDigits:0});
+const nf2 = new Intl.NumberFormat('da-DK',{maximumFractionDigits:2,minimumFractionDigits:2});
+const kr = v => v==null||isNaN(v) ? '–' : nf.format(Math.round(v))+' kr.';
+const num = v => v==null||isNaN(v) ? '–' : nf.format(Math.round(v));
+const pct = (v,d=1) => v==null||isNaN(v) ? '–' : (v>0?'+':'')+(v*100).toLocaleString('da-DK',{maximumFractionDigits:d,minimumFractionDigits:d})+' %';
+const sgn = v => v>0?'pos':(v<0?'neg':'mut');
+const $ = id => document.getElementById(id);
+const AX = {axisLine:{lineStyle:{color:'rgba(255,255,255,.12)'}},axisLabel:{color:'#6b7387'},splitLine:{lineStyle:{color:'rgba(255,255,255,.05)'}}};
+const TT = {backgroundColor:'rgba(15,20,32,.96)',borderColor:'rgba(255,255,255,.1)',textStyle:{color:'#eef1f7'},extraCssText:'border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.4)'};
+const charts = {};
+function mk(id, opt){ const el=$(id); if(!el) return; const c = charts[id] || echarts.init(el, null, {renderer:'canvas'}); c.setOption(Object.assign({color:C,backgroundColor:'transparent',textStyle:{fontFamily:'Inter,system-ui'},tooltip:TT},opt), true); charts[id]=c; return c; }
+window.addEventListener('resize',()=>Object.values(charts).forEach(c=>c.resize()));
+
+// ---------- navigation ----------
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.s));
+  setTimeout(()=>Object.values(charts).forEach(c=>c.resize()),30);
+});
+document.querySelectorAll('.bn').forEach(e=>e.textContent=D.benchmark.navn);
+document.querySelectorAll('.yr').forEach(e=>e.textContent=D.skat_i_aar.aar);
+$('meta').innerHTML = `Opdateret ${D.genereret} · ${D.positioner.length} positioner · ${Object.values(D.depoter).map(d=>d.navn).join(' og ')} &nbsp; <span class="badge">● Kun læsning</span>`;
+
+// ---------- KPI ----------
+const T = D.total, P = D.performance;
+$('k-total').textContent = kr(T.vaerdi);
+$('k-total-d').innerHTML = `<span class="${sgn(T.dag)}">${T.dag>=0?'+':''}${kr(T.dag)} i dag</span> · indskudt netto ${kr(P.indskudt_netto)} · gevinst i alt <span class="${sgn(P.gevinst_total)}">${kr(P.gevinst_total)}</span>`;
+$('k-unreal').innerHTML = `<span class="${sgn(T.urealiseret)}">${kr(T.urealiseret)}</span>`;
+$('k-unreal-d').textContent = `${pct(T.urealiseret/T.kostpris)} af kostprisen ${kr(T.kostpris)}`;
+$('k-ytd').innerHTML = `<span class="${sgn(P.afkast_ytd)}">${pct(P.afkast_ytd)}</span>`;
+$('k-ytd-d').innerHTML = `${D.benchmark.navn}: <span class="${sgn(P.bench_ytd)}">${pct(P.bench_ytd)}</span>`;
+
+// ---------- value chart ----------
+const H = D.historik;
+function drawValue(days){
+  let i0 = 0;
+  if(days>0){ const cut = new Date(Date.now()-days*864e5).toISOString().slice(0,10); i0 = H.dato.findIndex(d=>d>=cut); if(i0<0) i0=0; }
+  const sl = a => a? a.slice(i0).map((v,i)=>[H.dato[i0+i],v]):[];
+  const series = [
+    {name:'Din formue',type:'line',data:sl(H.total),itemStyle:{color:C[0]},showSymbol:false,lineStyle:{width:2,color:C[0]},
+     areaStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'rgba(51,140,237,.35)'},{offset:1,color:'rgba(51,140,237,0)'}])},z:3},
+    {name:'Indskudt',type:'line',step:'end',data:sl(H.indskud),showSymbol:false,itemStyle:{color:'#6b7387'},lineStyle:{width:1.5,color:'#6b7387',type:'dashed'}},
+  ];
+  if(H.bench) series.push({name:'Samme indskud i '+D.benchmark.navn,type:'line',data:sl(H.bench),showSymbol:false,itemStyle:{color:C[2]},lineStyle:{width:2,color:C[2]}});
+  mk('c-value',{grid:{left:70,right:20,top:40,bottom:30},legend:{top:0,textStyle:{color:'#9aa3b5'},icon:'roundRect'},
+    tooltip:{...TT,trigger:'axis',valueFormatter:v=>kr(v)},
+    xAxis:{type:'time',...AX,splitLine:{show:false}},
+    yAxis:{type:'value',...AX,axisLabel:{color:'#6b7387',formatter:v=>nf.format(v/1000)+'k'}},series});
+}
+drawValue(0);
+document.querySelectorAll('#rng button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#rng button').forEach(x=>x.classList.toggle('on',x===b));drawValue(+b.dataset.r)});
+
+// ---------- allocation ----------
+function drawAlloc(k){
+  let rows = D.fordeling[k].slice();
+  if(rows.length>8){ const rest = rows.slice(7).reduce((a,r)=>a+r[1],0); rows = rows.slice(0,7).concat([['Øvrige',rest]]); }
+  const tot = rows.reduce((a,r)=>a+r[1],0);
+  rows = rows.reverse();
+  mk('c-alloc',{grid:{left:10,right:60,top:10,bottom:10,containLabel:true},
+    tooltip:{...TT,trigger:'item',formatter:p=>`${p.name}<br><b>${kr(p.value)}</b> · ${pct(p.value/tot,1).replace('+','')}`},
+    xAxis:{type:'value',show:false},yAxis:{type:'category',data:rows.map(r=>r[0]),axisLine:{show:false},axisTick:{show:false},axisLabel:{color:'#c9cfdb'}},
+    series:[{type:'bar',data:rows.map((r,i)=>({value:r[1],itemStyle:{color:C[(rows.length-1-i)%8],borderRadius:[0,4,4,0]}})),barWidth:14,
+      label:{show:true,position:'right',color:'#9aa3b5',formatter:p=>(p.value/tot*100).toFixed(0)+' %'}}]});
+}
+drawAlloc('sektor');
+document.querySelectorAll('#allocSeg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#allocSeg button').forEach(x=>x.classList.toggle('on',x===b));drawAlloc(b.dataset.a)});
+
+// ---------- insights & warnings ----------
+const icon = {mulighed:'💡',risiko:'⚠️',god:'🚀',info:'ℹ️'};
+$('insights').innerHTML = D.indsigter.map(i=>`<div class="ins ${i.niveau}"><div class="t">${icon[i.niveau]||''} ${i.titel}</div><div class="x">${i.tekst}</div></div>`).join('');
+if(D.advarsler.length) $('warnings').innerHTML = `<div class="card"><h3>Datakvalitet</h3>${D.advarsler.map(w=>`<div class="warn">${w}</div>`).join('')}</div>`;
+
+// ---------- treemap ----------
+mk('c-tree',{tooltip:{...TT,formatter:p=>{const x=p.data.x;return x?`<b>${x.navn}</b><br>${kr(x.vaerdi)} · ${pct(x.vaegt).replace('+','')} af porteføljen<br>Urealiseret <span style="color:${x.urealiseret>=0?'#2fbf71':'#eb6263'}">${kr(x.urealiseret)} (${pct(x.urealiseret_pct)})</span>`:p.name}},
+  series:[{type:'treemap',roam:false,nodeClick:false,breadcrumb:{show:false},width:'100%',height:'100%',
+    itemStyle:{borderColor:'#07090f',borderWidth:2,gapWidth:2,borderRadius:6},
+    label:{show:true,formatter:p=>{const x=p.data.x;return x?`{n|${x.navn}}\n{p|${pct(x.urealiseret_pct,0)}}`:''},rich:{n:{fontSize:12,fontWeight:600,color:'#fff'},p:{fontSize:11,color:'rgba(255,255,255,.8)'}}},
+    data:D.positioner.map(x=>{const r=Math.max(-0.5,Math.min(0.5,x.urealiseret_pct||0));const c=r>=0?`rgba(47,191,113,${0.25+r*1.4})`:`rgba(235,98,99,${0.25-r*1.4})`;return {name:x.navn,value:x.vaerdi,x,itemStyle:{color:c}}})}]});
+
+// ---------- position table ----------
+function spark(arr){ if(!arr||arr.length<2) return ''; const w=90,h=26,mn=Math.min(...arr),mx=Math.max(...arr),r=mx-mn||1;
+  const pts=arr.map((v,i)=>`${(i/(arr.length-1)*w).toFixed(1)},${(h-(v-mn)/r*h).toFixed(1)}`).join(' ');
+  const col=arr[arr.length-1]>=arr[0]?'#2fbf71':'#eb6263'; return `<svg width="${w}" height="${h}"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.6"/></svg>`;}
+const posCols = [
+  ['Papir','navn',x=>`<div class="name">${x.navn}</div><div class="tick">${x.symbol||x.isin} · ${x.valuta}</div>`],
+  ['Konto','depot_navn',x=>`<span class="tag ${x.depot_type}">${x.depot_navn}</span>`],
+  ['Skat','klasse',x=>x.depot_type==='ask'?'<span class="tag ask">ASK 17 %</span>':`<span class="tag ${x.klasse}">${{aktie:'Realisation',lager:'Lager',udloddende:'Realisation'}[x.klasse]}</span>`],
+  ['Antal','antal',x=>nf2.format(x.antal),'r'],
+  ['Kurs','kurs_dkk',x=>nf2.format(x.kurs_dkk)+(x.kursKilde!=='Yahoo Finance'?' <span title="'+x.kursKilde+'">*</span>':''),'r'],
+  ['I dag','dag_pct',x=>`<span class="${sgn(x.dag_pct)}">${pct(x.dag_pct)}</span>`,'r'],
+  ['90 dage','spark',x=>spark(x.spark)],
+  ['Værdi','vaerdi',x=>num(x.vaerdi),'r'],
+  ['Vægt','vaegt',x=>`<span class="wbar"><i style="width:${Math.min(100,x.vaegt*100*3)}%"></i></span> ${(x.vaegt*100).toFixed(1)} %`,'r'],
+  ['Kostpris','kostpris',x=>num(x.kostpris)+(x.ukendt_kostpris?' ⚠️':''),'r'],
+  ['Urealiseret','urealiseret',x=>`<span class="${sgn(x.urealiseret)}">${num(x.urealiseret)}</span>`,'r'],
+  ['%','urealiseret_pct',x=>`<span class="${sgn(x.urealiseret_pct)}">${pct(x.urealiseret_pct)}</span>`,'r'],
+  ['P/E','pe',x=>x.pe?x.pe.toFixed(1):'–','r'],
+  ['Udb. %','udbytte_yield',x=>x.udbytte_yield?x.udbytte_yield.toFixed(1).replace('.',',')+' %':'–','r'],
+];
+function table(id, cols, rows, sortKey, dir=-1){
+  const el=$(id); let sk=sortKey, sd=dir;
+  function render(){
+    const r = rows.slice().sort((a,b)=>{const x=a[sk],y=b[sk]; if(typeof x==='string'||typeof y==='string') return sd*String(x||'').localeCompare(String(y||''),'da'); return sd*((x??-1e18)-(y??-1e18));});
+    el.innerHTML = `<thead><tr>${cols.map(c=>`<th class="${c[3]||''}" data-k="${c[1]}">${c[0]}${c[1]===sk?(sd>0?' ↑':' ↓'):''}</th>`).join('')}</tr></thead><tbody>${r.map(x=>`<tr>${cols.map(c=>`<td class="${c[3]||''}">${c[2](x)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+    el.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k; if(k===sk) sd=-sd; else {sk=k; sd=-1;} render();});
+  } render();
+}
+table('t-pos',posCols,D.positioner,'vaerdi');
+
+// ---------- tax ----------
+const S = D.skat_i_aar;
+const LIM = S.graense;
+const SPOUSE = Math.max(0,S.aegtefaelle||0);
+function ptax(inc){ inc=Math.max(0,inc); const tot=inc+SPOUSE; const t=Math.min(tot,LIM)*0.27+Math.max(0,tot-LIM)*0.42; return tot? t*inc/tot : 0; }
+function taxable(ai){ return Math.max(0, ai - (S.fremfoert_tab_brugt||0)); }
+$('s-ai').textContent = kr(S.aktieindkomst);
+$('s-ai-d').innerHTML = `Realiseret ${kr(S.realiseret)} · udbytte ${kr(S.udbytte)} · lager ${kr(S.lager)}`;
+$('s-tax').textContent = kr(S.skat);
+$('s-tax-d').innerHTML = S.rest_under_graense>=0 ? `<span class="pos">${kr(S.rest_under_graense)} under grænsen</span>` : `<span class="neg">${kr(-S.rest_under_graense)} over grænsen</span>`;
+if(D.ask){ $('s-ask').textContent = kr(S.ask_skat||0); $('s-ask-d').innerHTML = `17 % af årets afkast ${kr(S.ask_afkast)} · plads til ${kr(D.ask.plads)} mere (loft ${kr(D.ask.loft)})`; }
+$('s-lim-hint').textContent = `Grænsen for ${S.aar} er ${kr(LIM)}${D.gift?' (dobbelt, fordi du er gift'+(SPOUSE?', minus ægtefællens '+kr(SPOUSE):'')+')':''}. Skattepligtig aktieindkomst ${kr(S.skattepligtig)}.`;
+(function meter(){ const ai=S.skattepligtig+SPOUSE, mx=Math.max(LIM*1.25,ai*1.05); const m=$('meter');
+  m.querySelector('.a').style.width=(Math.min(ai,LIM)/mx*100)+'%';
+  m.querySelector('.b').style.left=(LIM/mx*100)+'%'; m.querySelector('.b').style.width=(Math.max(0,ai-LIM)/mx*100)+'%';
+  m.querySelector('.lim').style.left=(LIM/mx*100)+'%'; })();
+mk('c-ai-parts',{grid:{left:110,right:40,top:10,bottom:20},tooltip:{...TT,valueFormatter:v=>kr(v)},
+  xAxis:{type:'value',...AX,axisLabel:{color:'#6b7387',formatter:v=>nf.format(v/1000)+'k'}},
+  yAxis:{type:'category',data:['Lagerbeskatning','Udbytte','Realiseret'],axisLabel:{color:'#c9cfdb'},axisLine:{show:false},axisTick:{show:false}},
+  series:[{type:'bar',barWidth:14,data:[S.lager,S.udbytte,S.realiseret].map(v=>({value:Math.round(v),itemStyle:{color:v>=0?'#338ced':'#eb6263',borderRadius:4}})),
+    label:{show:true,position:'right',color:'#9aa3b5',formatter:p=>num(p.value)}}]});
+
+// simulator
+const cand = D.hoest.tab_kandidater.concat(D.hoest.gevinst_kandidater).sort((a,b)=>a.urealiseret-b.urealiseret);
+const sel = cand.map(()=>({on:false,f:1}));
+$('sim-lim').textContent = num(LIM);
+function simRender(){
+  $('t-sim').innerHTML = `<thead><tr><th></th><th>Papir</th><th class="r">Værdi</th><th class="r">Urealiseret</th><th>Andel</th><th class="r">Sælg stk.</th><th class="r">Realiseres</th></tr></thead><tbody>`+
+    cand.map((c,i)=>`<tr><td><input type="checkbox" data-i="${i}" ${sel[i].on?'checked':''}></td><td><div class="name">${c.navn}</div><div class="tick">${c.depot_navn}</div></td>
+    <td class="r">${num(c.vaerdi)}</td><td class="r ${sgn(c.urealiseret)}">${num(c.urealiseret)}</td>
+    <td><input type="range" min="0" max="100" value="${Math.round(sel[i].f*100)}" data-r="${i}"> ${Math.round(sel[i].f*100)} %</td>
+    <td class="r">${nf2.format(c.antal*sel[i].f)}</td><td class="r ${sgn(c.urealiseret)}">${sel[i].on?num(c.urealiseret*sel[i].f):'–'}</td></tr>`).join('')+'</tbody>';
+  $('t-sim').querySelectorAll('input[type=checkbox]').forEach(x=>x.onchange=()=>{sel[+x.dataset.i].on=x.checked;simRender();});
+  $('t-sim').querySelectorAll('input[type=range]').forEach(x=>x.oninput=()=>{sel[+x.dataset.r].f=x.value/100;sel[+x.dataset.r].on=true;simRender();});
+  const delta = cand.reduce((a,c,i)=>a+(sel[i].on?c.urealiseret*sel[i].f:0),0);
+  const a0=S.aktieindkomst, a1=a0+delta, t0=ptax(taxable(a0)), t1=ptax(taxable(a1));
+  $('sim-a0').textContent=kr(a0); $('sim-sel').innerHTML=`<span class="${sgn(delta)}">${kr(delta)}</span>`; $('sim-a1').textContent=kr(a1);
+  $('sim-t0').textContent=kr(t0); $('sim-t1').textContent=kr(t1);
+  const d=t1-t0; $('sim-save').innerHTML= Math.abs(d)<0.5 ? '<span class="mut">0 kr.</span>' : `<span class="${d<0?'pos':'neg'}">${d<0?'−':'+'}${kr(Math.abs(d))}</span>`;
+  const over = taxable(a1)+SPOUSE-LIM;
+  $('sim-note').innerHTML = (delta<0? 'Tab, der ikke bruges i år, fremføres til senere år. ' : '') + (over>0? `Efter valget ligger du ${kr(over)} over grænsen.` : `Efter valget er der ${kr(-over)} tilbage under grænsen.`) + (delta>0?' Ved gevinst-høst betaler du 27 % nu i stedet for måske 42 % senere, og du kan købe aktien tilbage med det samme.':'');
+}
+simRender();
+$('sim-clear').onclick=()=>{sel.forEach(s=>{s.on=false;s.f=1});simRender();};
+$('sim-auto').onclick=()=>{sel.forEach(s=>{s.on=false;s.f=1}); let need=taxable(S.aktieindkomst)+SPOUSE-LIM;
+  cand.forEach((c,i)=>{ if(need>0 && c.urealiseret<0){ const f=Math.min(1,need/(-c.urealiseret)); sel[i]={on:true,f}; need+=c.urealiseret*f; }}); simRender();};
+$('sim-gain').onclick=()=>{sel.forEach(s=>{s.on=false;s.f=1}); let room=LIM-taxable(S.aktieindkomst)-SPOUSE;
+  cand.slice().reverse().forEach(c=>{const i=cand.indexOf(c); if(room>0 && c.urealiseret>0){ const f=Math.min(1,room/c.urealiseret); sel[i]={on:true,f}; room-=c.urealiseret*f; }}); simRender();};
+
+table('t-years',[
+  ['År','aar',x=>x.aar],
+  ['Realiseret','realiseret',x=>num(x.realiseret),'r'],
+  ['Udbytte','udbytte',x=>num(x.udbytte),'r'],
+  ['Lager','lager',x=>num(x.lager)+(x.lager_estimat?'*':''),'r'],
+  ['Aktieindkomst','aktieindkomst',x=>`<b>${num(x.aktieindkomst)}</b>`,'r'],
+  ['Fremført tab brugt','fremfoert_tab_brugt',x=>num(x.fremfoert_tab_brugt),'r'],
+  ['Tab til fremførsel','fremfoert_tab_ud',x=>num(x.fremfoert_tab_ud),'r'],
+  ['Grænse','graense',x=>num(x.graense),'r'],
+  ['Skat (beregnet)','skat',x=>num(x.skat),'r'],
+  ['ASK afkast','ask_afkast',x=>num(x.ask_afkast),'r'],
+  ['ASK skat','ask_skat',x=>num(x.ask_skat),'r'],
+  ['ASK skat (Nordnet)','ask_skat_nordnet',x=>num(x.ask_skat_nordnet),'r'],
+], D.skat.filter(y=>y.aktieindkomst||y.ask_afkast), 'aar', -1);
+table('t-real',[
+  ['Dato','dato',x=>x.dato],['Papir','navn',x=>`<div class="name">${x.navn}</div>`],
+  ['Konto','depot_navn',x=>`<span class="tag">${x.depot_navn}</span>`],
+  ['Antal','antal',x=>nf2.format(x.antal),'r'],['Salgssum','salgssum',x=>num(x.salgssum),'r'],
+  ['Kostpris','kostpris',x=>num(x.kostpris)+(x.ukendt_kostpris?' ⚠️':''),'r'],
+  ['Gevinst DKK','gevinst',x=>`<span class="${sgn(x.gevinst)}">${num(x.gevinst)}</span>`,'r'],
+  ['Nordnet','nordnet',x=>x.nordnet==null?'–':`<span class="mut">${num(x.nordnet)} ${x.nordnet_valuta||''}</span>`,'r'],
+], D.realiseret, 'dato', -1);
+
+// ---------- performance ----------
+const kp = [['1 måned','1m'],['I år','ytd'],['1 år','1aar'],['3 år','3aar']];
+$('perf-kpis').innerHTML = kp.map(([l,k])=>`<div class="card kpi"><h3>${l}</h3><div class="v ${sgn(P['afkast_'+k])}">${pct(P['afkast_'+k])}</div><div class="d">${D.benchmark.navn}: <span class="${sgn(P['bench_'+k])}">${pct(P['bench_'+k])}</span></div></div>`).join('');
+function drawTwr(days){
+  const ok = H.dato.map((d,i)=>H.twr[i]!=null);
+  let i0 = ok.indexOf(true); if(i0<0) i0=0;
+  if(days>0){ const cut=new Date(Date.now()-days*864e5).toISOString().slice(0,10); const j=H.dato.findIndex(d=>d>=cut); if(j>i0) i0=j; }
+  const reb = a => { if(!a) return null; const b=a[i0]??0; return a.slice(i0).map((v,i)=>[H.dato[i0+i], v==null?null:(1+v)/(1+b)-1]); };
+  mk('c-twr',{grid:{left:60,right:20,top:36,bottom:30},legend:{top:0,textStyle:{color:'#9aa3b5'}},tooltip:{...TT,trigger:'axis',valueFormatter:v=>pct(v)},
+    xAxis:{type:'time',...AX,splitLine:{show:false}},yAxis:{type:'value',...AX,axisLabel:{color:'#6b7387',formatter:v=>Math.round(v*100)+' %'}},
+    series:[{name:'Din portefølje',type:'line',data:reb(H.twr),showSymbol:false,itemStyle:{color:C[0]},lineStyle:{width:2,color:C[0]}},
+            H.bench_twr?{name:D.benchmark.navn,type:'line',data:reb(H.bench_twr),showSymbol:false,itemStyle:{color:C[2]},lineStyle:{width:2,color:C[2]}}:null].filter(Boolean)});
+}
+drawTwr(0);
+document.querySelectorAll('#rng2 button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#rng2 button').forEach(x=>x.classList.toggle('on',x===b));drawTwr(+b.dataset.r)});
+$('astart').textContent=P.aktiv_start;
+const stats=[['Årligt afkast siden '+P.aktiv_start,pct(P.aarligt)],['Årligt afkast, '+D.benchmark.navn,pct(P.bench_aarligt)],['Volatilitet (år)',pct(P.volatilitet).replace('+','')],
+  ['Største fald',pct(P.max_drawdown)],['Sharpe-ratio',P.sharpe?P.sharpe.toFixed(2):'–'],['Beta mod benchmark (2 år)',P.beta?P.beta.toFixed(2):'–'],
+  ['Effektivt antal positioner',(1/T.hhi).toFixed(1)],['Kontanter',kr(T.kontanter)]];
+$('stats').innerHTML = stats.map(s=>`<div class="stat"><span class="mut">${s[0]}</span><b>${s[1]}</b></div>`).join('');
+mk('c-dd',{grid:{left:55,right:20,top:10,bottom:30},tooltip:{...TT,trigger:'axis',valueFormatter:v=>pct(v)},
+  xAxis:{type:'time',...AX,splitLine:{show:false}},yAxis:{type:'value',max:0,...AX,axisLabel:{color:'#6b7387',formatter:v=>Math.round(v*100)+' %'}},
+  series:[{type:'line',data:H.dato.map((d,i)=>[d,H.drawdown[i]]).filter(x=>x[1]!=null),showSymbol:false,lineStyle:{width:1.5,color:'#eb6263'},areaStyle:{color:'rgba(235,98,99,.18)'}}]});
+(function(){ const yrs=[...new Set(D.maanedsafkast.map(m=>m[0]))]; const mm=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
+  mk('c-month',{grid:{left:50,right:20,top:10,bottom:50},tooltip:{...TT,formatter:p=>`${mm[p.data[0]]} ${yrs[p.data[1]]}: <b>${pct(p.data[2])}</b>`},
+   xAxis:{type:'category',data:mm,...AX,splitArea:{show:false}},yAxis:{type:'category',data:yrs.map(String),...AX},
+   visualMap:{min:-0.1,max:0.1,calculable:false,orient:'horizontal',left:'center',bottom:0,itemHeight:120,textStyle:{color:'#9aa3b5'},formatter:v=>Math.round(v*100)+' %',inRange:{color:['#eb6263','#3a2a33','#232838','#1f3a33','#2fbf71']}},
+   series:[{type:'heatmap',data:D.maanedsafkast.map(m=>[m[1]-1,yrs.indexOf(m[0]),m[2]]),itemStyle:{borderColor:'#0f1420',borderWidth:2,borderRadius:4},
+     label:{show:true,color:'#dfe4ee',fontSize:10,formatter:p=>(p.data[2]*100).toFixed(1)}}]}); })();
+if(D.korrelation){ const K={...D.korrelation, navne:D.korrelation.navne.map(n=>n.length>24?n.slice(0,23)+'…':n)}, data=[]; K.matrix.forEach((r,i)=>r.forEach((v,j)=>data.push([j,i,v])));
+  mk('c-corr',{grid:{left:200,right:30,top:10,bottom:120},tooltip:{...TT,formatter:p=>`${K.navne[p.data[1]]} × ${K.navne[p.data[0]]}: <b>${p.data[2].toFixed(2)}</b>`},
+   xAxis:{type:'category',data:K.navne,axisLabel:{color:'#9aa3b5',rotate:40,fontSize:11},axisLine:{show:false}},yAxis:{type:'category',data:K.navne,axisLabel:{color:'#9aa3b5',fontSize:11},axisLine:{show:false}},
+   visualMap:{min:-1,max:1,show:false,inRange:{color:['#338ced','#1d2740','#232838','#4a2a2c','#eb6263']}},
+   series:[{type:'heatmap',data,itemStyle:{borderColor:'#0f1420',borderWidth:2,borderRadius:3},label:{show:true,color:'#dfe4ee',fontSize:10,formatter:p=>p.data[2].toFixed(1)}}]}); }
+else $('c-corr').innerHTML='<div class="mut" style="padding:40px">For lidt kursdata til korrelationer.</div>';
+
+// ---------- dividends ----------
+const UD = D.udbytte, yr=D.skat_i_aar.aar;
+const uy = UD.filter(u=>u.aar===yr).reduce((a,u)=>a+u.beloeb,0), uys=UD.filter(u=>u.aar===yr).reduce((a,u)=>a+u.skat,0);
+const ua = UD.reduce((a,u)=>a+u.beloeb,0), uas=UD.reduce((a,u)=>a+u.skat,0);
+$('u-ytd').textContent=kr(uy); $('u-ytd-d').textContent=`Udbytteskat trukket: ${kr(uys)}`;
+$('u-all').textContent=kr(ua); $('u-all-d').textContent=`Udbytteskat i alt: ${kr(uas)}`;
+$('u-fwd').textContent=kr(D.udbytte_forventet);
+if(D.udbytte_aar && D.udbytte_aar.aar){ const ser=Object.entries(D.udbytte_aar.serier);
+  mk('c-div',{grid:{left:50,right:20,top:36,bottom:30},legend:{top:0,textStyle:{color:'#9aa3b5'}},tooltip:{...TT,trigger:'axis',valueFormatter:v=>kr(v)},
+   xAxis:{type:'category',data:D.udbytte_aar.aar,...AX},yAxis:{type:'value',...AX},
+   series:ser.map(([n,v],i)=>({name:n,type:'bar',stack:'a',data:v,barWidth:'50%',itemStyle:{color:C[i===0?0:6],borderColor:'#0f1420',borderWidth:1,borderRadius:i===ser.length-1?[4,4,0,0]:0}}))}); }
+(function(){ const m={}; UD.forEach(u=>{m[u.navn]=(m[u.navn]||0)+u.beloeb}); const r=Object.entries(m).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10).reverse();
+  mk('c-divtop',{grid:{left:10,right:70,top:10,bottom:10,containLabel:true},tooltip:{...TT,valueFormatter:v=>kr(v)},xAxis:{type:'value',show:false},
+   yAxis:{type:'category',data:r.map(x=>x[0]),axisLabel:{color:'#c9cfdb'},axisLine:{show:false},axisTick:{show:false}},
+   series:[{type:'bar',barWidth:12,data:r.map(x=>Math.round(x[1])),itemStyle:{color:C[2],borderRadius:[0,4,4,0]},label:{show:true,position:'right',color:'#9aa3b5',formatter:p=>num(p.value)}}]}); })();
+
+// ---------- trades ----------
+const fy=Object.keys(D.gebyrer);
+mk('c-fees',{grid:{left:50,right:20,top:10,bottom:30},tooltip:{...TT,trigger:'axis',valueFormatter:v=>kr(v)},xAxis:{type:'category',data:fy,...AX},yAxis:{type:'value',...AX},
+  series:[{type:'bar',data:fy.map(y=>Math.round(D.gebyrer[y])),barWidth:'50%',itemStyle:{color:C[3],borderRadius:[4,4,0,0]}}]});
+(function(){ const b={},s={}; D.handler.forEach(t=>{const y=t.dato.slice(0,4); if(t.side==='KØB') b[y]=(b[y]||0)+t.beloeb_dkk; else s[y]=(s[y]||0)+t.beloeb_dkk;});
+  const ys=[...new Set(Object.keys(b).concat(Object.keys(s)))].sort();
+  mk('c-flow',{grid:{left:60,right:20,top:30,bottom:30},legend:{top:0,textStyle:{color:'#9aa3b5'}},tooltip:{...TT,trigger:'axis',valueFormatter:v=>kr(v)},xAxis:{type:'category',data:ys,...AX},yAxis:{type:'value',...AX,axisLabel:{color:'#6b7387',formatter:v=>nf.format(v/1000)+'k'}},
+   series:[{name:'Køb',type:'bar',data:ys.map(y=>Math.round(b[y]||0)),itemStyle:{color:C[0],borderRadius:[4,4,0,0]}},{name:'Salg',type:'bar',data:ys.map(y=>Math.round(s[y]||0)),itemStyle:{color:C[1],borderRadius:[4,4,0,0]}}]}); })();
+table('t-trades',[['Dato','dato',x=>x.dato],['','side',x=>`<span class="tag">${x.side}</span>`],['Papir','navn',x=>x.navn],['Antal','antal',x=>nf2.format(x.antal),'r'],['Kurs','kurs',x=>x.kurs==null?'–':nf2.format(x.kurs),'r'],['Beløb DKK','beloeb_dkk',x=>num(x.beloeb_dkk),'r'],['Kurtage','kurtage',x=>num(x.kurtage),'r']], D.handler, 'dato', -1);
+</script>
+</body>
+</html>

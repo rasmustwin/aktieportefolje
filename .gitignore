@@ -1,0 +1,15 @@
+# Personlige data: må aldrig i git
+data/
+output/
+config.toml
+*.csv
+*.xlsx
+!tests/fixtures/*.csv
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+.pytest_cache/
+.DS_Store

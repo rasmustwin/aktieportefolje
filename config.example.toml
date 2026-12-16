@@ -1,0 +1,36 @@
+# Kopiér til config.toml og ret til. config.toml ligger ikke i git.
+
+[person]
+gift = true                     # fordobler progressionsgrænsen
+aegtefaelle_aktieindkomst = 0   # ægtefællens forventede aktieindkomst i år (kr.)
+
+# Depotnumre fra Nordnet-eksporten (kolonnen "Depot")
+[depoter]
+"12345678" = { navn = "Frit depot", type = "frit" }
+"87654321" = { navn = "Aktiesparekonto", type = "ask" }
+
+[skat]
+# Overskriv satser hvis de ændres. Standardværdier står i portefolje/config.py
+# progressionsgraense = { 2027 = 95000 }
+# ask_loft = { 2027 = 257300 }
+
+# Anskaffelsessum i DKK for aktier, der er flyttet ind uden kostpris
+# (fx fra Computershare). Nøgle = ISIN, værdi = samlet kostpris for de flyttede aktier.
+[kostpris]
+# "DK0060534915" = 25000
+
+# Hvis Yahoo finder det forkerte papir: ISIN = Yahoo-symbol
+[symboler]
+# "US8740391003" = "TSM"
+
+# Manuel kurs for papirer uden kursdata
+[kurser]
+# "SE0017832397" = { kurs = 154.1, valuta = "DKK" }
+
+# Tving skattetype: "aktie", "lager" (ABIS) eller "udloddende"
+[klassifikation]
+# "SE0017832397" = "lager"
+
+[benchmark]
+symbol = "IWDA.AS"
+navn = "MSCI World (iShares IWDA)"
