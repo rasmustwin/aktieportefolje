@@ -117,3 +117,12 @@ def test_signals_momentum_and_drawdown():
     assert sig["fra_top"] == 0.0
     assert sig["over_200d"] > 0
     assert _signals(pd.Series(dtype=float)) == {}
+
+
+def test_sentiment_lexicon():
+    from portefolje.sentiment import score_text, summarize
+    assert score_text("Analyst upgrades Tesla after earnings beat") > 0.3
+    assert score_text("Shares plunge after FDA rejects drug, company cuts guidance") < -0.3
+    assert score_text("Company did not miss estimates") > 0
+    s = summarize([], [])
+    assert s["stemning"] is None and s["antal_7d"] == 0

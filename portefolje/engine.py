@@ -1,9 +1,10 @@
 """Samler data, kurser, skat og analyser til ét datasæt til dashboardet."""
 from __future__ import annotations
 
+import json
 import math
 from collections import defaultdict
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import numpy as np
@@ -14,6 +15,7 @@ from .ledger import Ledger, build_ledger
 from .nordnet_csv import load_exports
 from .prices import PriceStore, gbp_fix, value_at
 from .tax import YearTax, carry_forward, classify, harvest_plan
+from . import sentiment as senti
 
 TODAY = date.today()
 
@@ -695,8 +697,36 @@ class Portfolio:
                               sektor=SEKTOR_DA.get(m.get("sektor"), m.get("sektor")), land=LAND_DA.get(m.get("land"), m.get("land")),
                               kilde="din liste" if sym in self.cfg.overvaagning else "i dine fonde",
                               beskrivelse=(m.get("longBusinessSummary") or "")[:400], **_signals(raw), **_fund(m, last)))
+        # Nyheder og stemning for aktier (ikke fonde)
+        cache_p = Path(self.prices.dir) / "news.json"
+        try:
+            cache = json.loads(cache_p.read_text()) if cache_p.exists() else {}
+        except Exception:
+            cache = {}
+        try:
+            import yfinance as yf
+        except Exception:
+            yf = None
+        stale = (datetime.now() - timedelta(hours=4)).isoformat()
+        nyheder = {}
+        targets = [(p["symbol"], p["navn"], sig.get(p["depot"] + "|" + p["key"], {})) for p in positions if p["klasse"] == "aktie" and p.get("symbol")]
+        targets += [(w["symbol"], w["navn"], w) for w in watch]
+        for sym, navn, row in targets:
+            c = cache.get(sym)
+            if (not c or c.get("hentet", "") < stale) and not self.prices.offline and yf is not None:
+                c = {"hentet": datetime.now().isoformat(), "items": senti.fetch_news(yf, sym, navn)}
+                cache[sym] = c
+            items = (c or {}).get("items", [])
+            summ = senti.summarize(items, row.get("ratings"))
+            row.update({"stemning": summ["stemning"], "nyheds_stemning": summ["nyheder"], "buzz": summ["buzz"],
+                        "nyheder_7d": summ["antal_7d"], "nyheder_30d": summ["antal_30d"]})
+            nyheder[sym] = dict(**summ, items=items[:25], hentet=(c or {}).get("hentet"))
+        try:
+            cache_p.write_text(json.dumps(cache, ensure_ascii=False))
+        except Exception:
+            pass
         self.prices.save()
-        return dict(signaler=sig, eksponering=eksponering, overvaagning=watch, fonde_uden_data=fonde_uden_data)
+        return dict(signaler=sig, eksponering=eksponering, overvaagning=watch, fonde_uden_data=fonde_uden_data, nyheder=nyheder)
 
     def insights(self, positions, perf, cur: YearTax, harvest, ask_info, hhi, alloc) -> list[dict]:
         out = []

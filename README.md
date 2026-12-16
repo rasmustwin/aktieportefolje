@@ -110,5 +110,8 @@ Analyse-fanen viser signaler og nøgletal, ikke råd:
 - **Signaler pr. aktie:** kvalitet, pris, momentum, vækst og analytikere som score fra 0 til 100 inden for dine aktier og overvågningslisten.
 - **Advarselslamper** og hvad et salg betyder for skatten.
 - **Forslag til porteføljen** ud fra faste regler om spredning, skat og omkostninger.
+- **Nyheder og stemning:** overskrifter fra de seneste 30 dage pr. aktie, scoret fra −1 til +1 med en finansordliste og vægtet efter alder, plus analytikernes op- og nedjusteringer. Vises som nyhedspuls, samlet nyhedsfeed og i detaljevisningen. Nyhederne hentes højst hver 4. time og gemmes i `data/cache/news.json`.
 
 Nøgletal og analytikerdata hentes fra Yahoo Finance én gang om dagen. Tilføj egne aktier under `[overvaagning]` i `config.toml`.
+
+Tryk **Ctrl+K** (eller **⌘K** på Mac, eller **/**) for at søge efter aktier, faner og handlinger.
