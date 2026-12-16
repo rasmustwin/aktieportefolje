@@ -24,7 +24,7 @@ def main(argv: list[str] | None = None) -> int:
 
     cfg = load_config(a.config)
     pf = Portfolio(cfg, offline=a.offline)
-    print(f"Læser {len(pf.csv_files)} Nordnet-eksport(er), {len(pf.df)} posteringer ...")
+    print(f"Læser {len(pf.csv_files)} Nordnet-eksport(er), {len(pf.df)} posteringer ...", file=sys.stderr)
     data = pf.build()
 
     if a.kommando == "json":

@@ -191,6 +191,11 @@ class Portfolio:
                 price_last = price
             day_chg = (price_last / prev - 1) if prev else None
             klasse = classify(p.isin, p.navn, cfg, self.abis, m.get("type"))
+            maal_pct = None
+            if m.get("symbol") and m.get("targetMeanPrice"):
+                raw = self.prices.history(m["symbol"], self.start)
+                if not raw.empty and raw.iloc[-1]:
+                    maal_pct = float(m["targetMeanPrice"]) / float(raw.iloc[-1]) - 1
             spark = []
             if s is not None and not s.empty:
                 spark = [round(float(v), 2) for v in s[s.index >= pd.Timestamp(TODAY - timedelta(days=90))].values]
@@ -206,7 +211,9 @@ class Portfolio:
                 land=LAND_DA.get(m.get("land"), m.get("land")) or _country_from_isin(p.isin), klasse=klasse, kursKilde=kilde,
                 ukendt_kostpris=p.ukendt_kostpris, pe=m.get("trailingPE"), fpe=m.get("forwardPE"),
                 udbytte_yield=m.get("dividendYield"), beta=m.get("beta"),
-                maal=m.get("targetMeanPrice"), anbefaling=m.get("recommendationKey"),
+                maal=m.get("targetMeanPrice"), maal_pct=maal_pct, anbefaling=m.get("recommendationKey"),
+                fwd_pe=m.get("forwardPE"), markedsvaerdi=m.get("marketCap"), pb=m.get("priceToBook"),
+                branche=m.get("branche"), beskrivelse=(m.get("longBusinessSummary") or "")[:600],
                 spark=spark,
             ))
             total_mv += mv
@@ -311,7 +318,7 @@ class Portfolio:
         realised_rows = []
         for r in led.realisations:
             k = klass_of.get(r.key, "aktie")
-            row = dict(dato=str(r.dato), aar=r.dato.year, depot=r.depot, depot_navn=cfg.depot_navn(r.depot),
+            row = dict(dato=str(r.dato), aar=r.dato.year, depot=r.depot, depot_navn=cfg.depot_navn(r.depot), key=r.key,
                        navn=r.navn, isin=r.isin, antal=r.antal, salgssum=r.salgssum_dkk, kostpris=r.kostpris_dkk,
                        gevinst=r.gevinst_dkk, nordnet=r.nordnet_resultat, nordnet_valuta=r.nordnet_resultat_valuta,
                        klasse=k, ukendt_kostpris=r.ukendt_kostpris)
@@ -325,7 +332,7 @@ class Portfolio:
         div_rows = []
         for dv in led.dividends:
             y = (dv["betalt"] or dv["dato"]).year
-            div_rows.append(dict(dato=str(dv["betalt"] or dv["dato"]), aar=y, depot=dv["depot"],
+            div_rows.append(dict(dato=str(dv["betalt"] or dv["dato"]), aar=y, depot=dv["depot"], key=dv["key"],
                                  depot_navn=cfg.depot_navn(dv["depot"]), navn=dv["navn"],
                                  beloeb=dv["beloeb_dkk"], skat=dv["skat_dkk"]))
             if dv["depot"] in frit and y in year_tax:
@@ -491,6 +498,32 @@ class Portfolio:
 
         insights = self.insights(positions, perf, cur, harvest, ask_info, hhi, alloc)
 
+        # ---------- daglige serier til periodevalg i dashboardet ----------
+        benches = {}
+        for b in cfg.benchmarks:
+            px = self.bench_px(b["symbol"], days)
+            if px is not None:
+                benches[b["symbol"]] = dict(navn=b["navn"], px=_r(px, 4))
+        self.prices.save()
+        serie = dict(
+            dato=[d.strftime("%Y-%m-%d") for d in days],
+            total=_r(value_df["total"]), flow=_r(ext, 2),
+            depoter={cfg.depot_navn(d): _r(value_df[d]) for d in value_df.columns if d != "total"},
+            benchmarks=benches, aktiv_start=str(active_start.date()),
+        )
+        kurser = {}
+        open_keys = {p["key"] for p in positions}
+        for key in open_keys:
+            sk = series_dkk.get(key)
+            if sk is None or sk.empty:
+                continue
+            al = sk.reindex(days.union(sk.index)).ffill().reindex(days)
+            first = al.first_valid_index()
+            if first is None:
+                continue
+            i0 = days.get_loc(first)
+            kurser[key] = dict(i0=int(i0), px=_r(al.iloc[i0:], 2))
+
         return dict(
             genereret=str(pd.Timestamp.now().strftime("%Y-%m-%d %H:%M")),
             i_dag=str(TODAY), gift=cfg.gift,
@@ -512,10 +545,13 @@ class Portfolio:
             realiseret=realised_rows, udbytte=div_rows, udbytte_aar=div_year, udbytte_md=div_month,
             udbytte_forventet=fwd_div,
             gebyrer=dict(sorted(fees.items())), renter=dict(sorted(interest.items())),
-            handler=[dict(t, dato=str(pd.Timestamp(t["dato"]).date())) for t in led.trades][-200:],
+            handler=[dict(t, dato=str(pd.Timestamp(t["dato"]).date())) for t in led.trades],
             benchmark=dict(symbol=cfg.benchmark_symbol, navn=cfg.benchmark_navn,
                            vaerdi=bench.get("value").iloc[-1] if bench.get("value") is not None else None),
             indsigter=insights,
+            serie=serie, kurser=kurser,
+            graense_person={y: cfg.progressionsgraense.get(y, cfg.progressionsgraense[max(cfg.progressionsgraense)]) for y in sorted(set(years) | {TODAY.year + 1})},
+            benchmark_valg=cfg.benchmark_symbol,
             advarsler=list(dict.fromkeys(self.warnings)),
         )
 
@@ -567,24 +603,40 @@ class Portfolio:
             factor[mask] = f_use
         return s * factor
 
-    def benchmark(self, days, ext: pd.Series) -> dict:
-        """Hvad hvis hver indbetaling i stedet var gået i benchmark-indekset?"""
-        m = {"symbol": self.cfg.benchmark_symbol}
-        s = self.prices.history(self.cfg.benchmark_symbol, self.start)
+    def bench_px(self, symbol: str, days) -> pd.Series | None:
+        """Benchmarkens kurs i DKK pr. bankdag (forlænget med sidste kendte kurs)."""
+        s = self.prices.history(symbol, self.start)
         if s.empty:
-            return {}
-        try:
-            import yfinance as yf  # noqa
-            cur = self.prices.meta.get("_bench_cur") or (yf.Ticker(self.cfg.benchmark_symbol).fast_info.get("currency") if not self.prices.offline else None)
-        except Exception:
-            cur = None
-        cur = cur or ("EUR" if self.cfg.benchmark_symbol.endswith((".AS", ".DE")) else "USD")
-        self.prices.meta["_bench_cur"] = cur
+            return None
+        key = f"_cur_{symbol}"
+        cur = self.prices.meta.get(key)
+        if not cur and not self.prices.offline:
+            try:
+                import yfinance as yf
+                cur = yf.Ticker(symbol).fast_info.get("currency")
+            except Exception:
+                cur = None
+        if not cur:
+            cur = "DKK" if symbol.endswith(".CO") or symbol == "^OMXC25" else (
+                "EUR" if symbol.endswith((".AS", ".DE", ".PA")) else "USD")
+        self.prices.meta[key] = cur
+        factor = 1.0
+        if cur in ("GBp", "GBX"):
+            cur, factor = "GBP", 0.01
+        s = s * factor
         if cur != "DKK":
             fx = self.fx_series(cur)
+            if fx.empty:
+                return None
             fx = fx.reindex(s.index.union(fx.index)).ffill().reindex(s.index)
             s = (s * fx).dropna()
-        px = s.reindex(days.union(s.index)).ffill().bfill().reindex(days)
+        return s.reindex(days.union(s.index)).ffill().bfill().reindex(days)
+
+    def benchmark(self, days, ext: pd.Series) -> dict:
+        """Hvad hvis hver indbetaling i stedet var gået i benchmark-indekset?"""
+        px = self.bench_px(self.cfg.benchmark_symbol, days)
+        if px is None:
+            return {}
         units = (ext / px).cumsum()
         value = units * px
         twr = px.pct_change().fillna(0)
@@ -593,6 +645,7 @@ class Portfolio:
     def insights(self, positions, perf, cur: YearTax, harvest, ask_info, hhi, alloc) -> list[dict]:
         out = []
         fmt = lambda x: f"{x:,.0f}".replace(",", ".")
+        pf = lambda x: f"{x*100:.1f}".replace(".", ",")
         if harvest["over_graense"] > 0:
             if harvest["plan"]:
                 names = ", ".join(p["navn"] for p in harvest["plan"][:3])
@@ -605,10 +658,18 @@ class Portfolio:
                                 tekst=f"Du ligger {fmt(harvest['over_graense'])} kr. over grænsen, men har ingen "
                                       "urealiserede tab på frit depot at modregne."))
         elif harvest["plads_under_graense"] > 0 and harvest["gevinst_plan"]:
-            out.append(dict(niveau="mulighed", titel=f"{fmt(harvest['plads_under_graense'])} kr. plads under grænsen",
-                            tekst="Du kan realisere gevinster for dette beløb til 27 % i stedet for måske 42 % "
-                                  "senere. Sælg og køb tilbage, hvis du vil beholde aktien. Der er ingen "
-                                  "karensregel i Danmark."))
+            room = harvest.get("plads_inkl_tab", harvest["plads_under_graense"])
+            gains = sum(c["urealiseret"] for c in harvest["gevinst_kandidater"])
+            neg = max(0.0, -cur.aktieindkomst)
+            extra = f" De første {fmt(neg)} kr. er skattefri, fordi de modregnes i årets tab." if neg > 1 else ""
+            if gains <= room:
+                out.append(dict(niveau="mulighed", titel=f"Realisér op til {fmt(gains)} kr. gevinst til 27 %",
+                                tekst=f"Alle dine urealiserede gevinster i frit depot kan sælges i år uden at ramme 42 %."
+                                      f"{extra} Sælg og køb tilbage, hvis du vil beholde aktierne."))
+            else:
+                out.append(dict(niveau="mulighed", titel=f"{fmt(room)} kr. plads under grænsen",
+                                tekst=f"Du kan realisere gevinster for dette beløb til højst 27 % i stedet for måske 42 % senere."
+                                      f"{extra} Sælg og køb tilbage, hvis du vil beholde aktien."))
         if ask_info and ask_info["plads"] > 1000:
             out.append(dict(niveau="mulighed", titel=f"Plads til {fmt(ask_info['plads'])} kr. på aktiesparekontoen",
                             tekst="Afkast på aktiesparekontoen beskattes med 17 % i stedet for 27 til 42 %."))
@@ -617,7 +678,7 @@ class Portfolio:
             out.append(dict(niveau="risiko", titel=f"{top['navn']} fylder {top['vaegt']*100:.0f} %",
                             tekst="Over 20 % i ét papir giver høj koncentrationsrisiko."))
         if 1 / hhi < 8 if hhi else False:
-            out.append(dict(niveau="risiko", titel=f"Effektivt kun {1/hhi:.1f} positioner",
+            out.append(dict(niveau="risiko", titel=f"Effektivt kun {1/hhi:.1f} positioner".replace(".", ","),
                             tekst="Vægtningen svarer til en ligevægtet portefølje med så få papirer."))
         val = dict(alloc["valuta"])
         tot = sum(val.values()) or 1
@@ -628,8 +689,8 @@ class Portfolio:
         if perf.get("aarligt") is not None and perf.get("bench_aarligt") is not None:
             diff = perf["aarligt"] - perf["bench_aarligt"]
             out.append(dict(niveau="god" if diff >= 0 else "info",
-                            titel=f"{'Slår' if diff >= 0 else 'Halter efter'} benchmark med {abs(diff)*100:.1f} %-point om året",
-                            tekst=f"Tidsvægtet afkast {perf['aarligt']*100:.1f} % mod {perf['bench_aarligt']*100:.1f} % "
+                            titel=f"{'Slår' if diff >= 0 else 'Halter efter'} {self.cfg.benchmark_navn} med {pf(abs(diff))} procentpoint om året",
+                            tekst=f"Tidsvægtet afkast {pf(perf['aarligt'])} % mod {pf(perf['bench_aarligt'])} % "
                                   f"for {self.cfg.benchmark_navn} siden start."))
         if cur.lager_estimat:
             out.append(dict(niveau="info", titel="Lagerbeskatning er et estimat",

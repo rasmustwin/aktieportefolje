@@ -17,7 +17,9 @@ aegtefaelle_aktieindkomst = 0   # ægtefællens forventede aktieindkomst i år (
 # Anskaffelsessum i DKK for aktier, der er flyttet ind uden kostpris
 # (fx fra Computershare). Nøgle = ISIN, værdi = samlet kostpris for de flyttede aktier.
 [kostpris]
-# "DK0060534915" = 25000
+# Aktieløn: brug købesummen fra Skats værdipapiroversigt. Har du fået aktier
+# flere gange, så brug gennemsnittet: (samlet købesum / samlet antal) x antal flyttet.
+# "DK0060534915" = 50000
 
 # Hvis Yahoo finder det forkerte papir: ISIN = Yahoo-symbol
 [symboler]

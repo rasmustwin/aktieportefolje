@@ -40,8 +40,15 @@ class Config:
     kurser: dict[str, dict] = field(default_factory=dict)
     klassifikation: dict[str, str] = field(default_factory=dict)
     benchmark_symbol: str = "IWDA.AS"
-    benchmark_navn: str = "MSCI World (iShares IWDA)"
+    benchmark_navn: str = "MSCI World"
     risikofri_rente: float = 0.02
+    benchmarks: list[dict] = field(default_factory=lambda: [
+        {"symbol": "IWDA.AS", "navn": "MSCI World"},
+        {"symbol": "CSPX.L", "navn": "S&P 500"},
+        {"symbol": "CNDX.L", "navn": "Nasdaq 100"},
+        {"symbol": "^OMXC25", "navn": "OMXC25 (kursindeks)"},
+        {"symbol": "EMIM.AS", "navn": "Emerging Markets"},
+    ])
     data_dir: Path = Path("data")
 
     def depot_type(self, depot: str) -> str:
@@ -84,6 +91,10 @@ def load_config(path: str | Path = "config.toml") -> Config:
     b = raw.get("benchmark", {})
     cfg.benchmark_symbol = b.get("symbol", cfg.benchmark_symbol)
     cfg.benchmark_navn = b.get("navn", cfg.benchmark_navn)
+    if "liste" in b:
+        cfg.benchmarks = [{"symbol": x["symbol"], "navn": x.get("navn", x["symbol"])} for x in b["liste"]]
+    if not any(x["symbol"] == cfg.benchmark_symbol for x in cfg.benchmarks):
+        cfg.benchmarks.insert(0, {"symbol": cfg.benchmark_symbol, "navn": cfg.benchmark_navn})
     cfg.risikofri_rente = float(raw.get("analyse", {}).get("risikofri_rente", cfg.risikofri_rente))
     cfg.data_dir = Path(raw.get("data_dir", "data"))
     return cfg

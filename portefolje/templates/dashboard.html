@@ -1,477 +1,1134 @@
 <!DOCTYPE html>
-<html lang="da" data-theme="dark">
+<html lang="da">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aktieportefølje</title>
 <style>
 :root{
-  --bg:#07090f; --surface:#0f1420; --surface-2:#151b2a; --line:rgba(255,255,255,.07);
-  --text:#eef1f7; --text-2:#9aa3b5; --text-3:#6b7387;
+  --bg:#05070d; --surface:#0d121d; --surface-2:#141a28; --surface-3:#1b2233; --line:rgba(255,255,255,.07); --line-2:rgba(255,255,255,.12);
+  --text:#eef1f7; --text-2:#9aa3b5; --text-3:#687087;
   --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263;
-  --good:#2fbf71; --bad:#eb6263; --warn:#d28e05; --accent:#7c9cff;
-  --radius:18px;
+  --good:#2fbf71; --bad:#eb6263; --warn:#d28e05; --accent:#7c9cff; --accent-rgb:124,156,255;
+  --radius:20px; --ease:cubic-bezier(.2,.8,.2,1);
 }
 *{box-sizing:border-box}
+html{scroll-behavior:smooth}
 html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
-  background:radial-gradient(900px 500px at 10% -10%,rgba(51,140,237,.18),transparent 60%),
-             radial-gradient(700px 500px at 100% 0%,rgba(152,135,239,.14),transparent 60%),
-             radial-gradient(800px 600px at 50% 120%,rgba(0,168,136,.10),transparent 60%)}
-.wrap{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:28px 28px 80px}
-header{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:22px}
-.brand{display:flex;align-items:center;gap:14px}
-.logo{width:42px;height:42px;border-radius:12px;background:conic-gradient(from 200deg,#338ced,#9887ef,#00a888,#338ced);box-shadow:0 0 30px rgba(124,156,255,.35)}
-h1{font-size:22px;margin:0;letter-spacing:-.02em}
-.sub{color:var(--text-2);font-size:12.5px}
-.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(47,191,113,.12);color:#8fe3b5;font-size:12px;border:1px solid rgba(47,191,113,.25)}
-nav{display:flex;gap:6px;background:var(--surface);border:1px solid var(--line);padding:5px;border-radius:14px;flex-wrap:wrap}
-nav button{all:unset;cursor:pointer;padding:8px 14px;border-radius:10px;color:var(--text-2);font-weight:500}
-nav button:hover{color:var(--text)}
-nav button.on{background:var(--surface-2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
+body.noanim *,body.noanim *::before,body.noanim *::after{animation:none!important;transition:none!important}
+
+/* ---------- levende baggrund ---------- */
+.aurora{position:fixed;inset:-20vmax;z-index:0;pointer-events:none;filter:blur(70px) saturate(130%);opacity:.55}
+.aurora i{position:absolute;border-radius:50%;mix-blend-mode:screen;animation:drift 28s var(--ease) infinite alternate}
+.aurora i:nth-child(1){width:55vmax;height:55vmax;left:5%;top:0;background:radial-gradient(circle,rgba(51,140,237,.55),transparent 65%)}
+.aurora i:nth-child(2){width:45vmax;height:45vmax;right:0;top:10%;background:radial-gradient(circle,rgba(152,135,239,.45),transparent 65%);animation-duration:34s;animation-delay:-8s}
+.aurora i:nth-child(3){width:50vmax;height:50vmax;left:30%;bottom:-10%;background:radial-gradient(circle,rgba(0,168,136,.35),transparent 65%);animation-duration:40s;animation-delay:-15s}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(6vmax,4vmax) scale(1.12)}100%{transform:translate(-5vmax,-3vmax) scale(.95)}}
+.grain{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.035;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence baseFrequency='.9' numOctaves='3'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.progress{position:fixed;left:0;top:0;height:2px;z-index:60;background:linear-gradient(90deg,var(--s1),var(--accent),var(--s3));width:0;box-shadow:0 0 12px rgba(var(--accent-rgb),.8)}
+
+/* ---------- topbar ---------- */
+.top{position:sticky;top:0;z-index:50;backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);background:rgba(5,7,13,.62);border-bottom:1px solid transparent;transition:border-color .3s,background .3s}
+.top.stuck{border-bottom-color:var(--line);background:rgba(8,11,19,.82)}
+.top .in{max-width:1480px;margin:0 auto;padding:12px 28px;display:flex;align-items:center;gap:20px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{flex:none;width:36px;height:36px;border-radius:11px;background:conic-gradient(from 200deg,var(--s1),var(--s7),var(--s3),var(--s1));box-shadow:0 0 26px rgba(var(--accent-rgb),.45);animation:spin 14s linear infinite;position:relative}
+.logo::after{content:"";position:absolute;inset:7px;border-radius:7px;background:var(--bg)}
+@keyframes spin{to{filter:hue-rotate(360deg)}}
+.brand b{font-size:16px;letter-spacing:-.02em;white-space:nowrap}
+.mini{font-size:13px;color:var(--text-2);opacity:0;transform:translateY(6px);transition:all .35s var(--ease);white-space:nowrap;font-variant-numeric:tabular-nums}
+.top.stuck .mini{opacity:1;transform:none}
+nav{position:relative;display:flex;gap:2px;background:rgba(255,255,255,.035);border:1px solid var(--line);padding:4px;border-radius:14px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav .thumb{position:absolute;top:4px;bottom:4px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));box-shadow:inset 0 0 0 1px var(--line-2),0 6px 20px rgba(0,0,0,.35);transition:left .45s var(--ease),width .45s var(--ease)}
+nav button{all:unset;position:relative;z-index:1;cursor:pointer;padding:8px 14px;border-radius:10px;color:var(--text-2);font-weight:550;font-size:13.5px;white-space:nowrap;transition:color .2s}
+nav button:hover,nav button.on{color:var(--text)}
+.iconbtn{all:unset;cursor:pointer;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:var(--text-2);border:1px solid var(--line);background:rgba(255,255,255,.03);transition:all .2s;flex:none}
+.iconbtn:hover{color:var(--text);border-color:var(--line-2);transform:translateY(-1px)}
+
+/* ---------- layout ---------- */
+.wrap{position:relative;z-index:1;max-width:1480px;margin:0 auto;padding:22px 28px 90px}
+section{display:none} section.on{display:block;animation:secin .55s var(--ease)}
+@keyframes secin{from{opacity:0;transform:translateY(14px) scale(.995)}to{opacity:1;transform:none}}
+.shead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:10px 0 18px}
+.shead h2{margin:0;font-size:30px;letter-spacing:-.035em;font-weight:700;background:linear-gradient(90deg,#fff,#b8c3dd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.shead .sub{color:var(--text-2);font-size:13px;margin-top:4px}
 .grid{display:grid;gap:16px}
-.g4{grid-template-columns:repeat(4,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:repeat(2,1fr)}
-.g21{grid-template-columns:2fr 1fr} .g12{grid-template-columns:1fr 2fr}
-@media (max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.g3,.g21,.g12,.g2{grid-template-columns:1fr}}
-.card{background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(255,255,255,0)) ,var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;position:relative;overflow:hidden}
-.card h3{margin:0 0 4px;font-size:13px;font-weight:600;color:var(--text-2);letter-spacing:.02em;text-transform:uppercase}
-.card .hint{color:var(--text-3);font-size:12px;margin-bottom:10px}
-.kpi .v{font-size:30px;font-weight:650;letter-spacing:-.03em;margin-top:6px;font-variant-numeric:tabular-nums}
-.kpi .d{margin-top:4px;font-size:13px;color:var(--text-2)}
-.hero{padding:24px 26px}
-.hero .v{font-size:44px}
-.pos{color:var(--good)} .neg{color:var(--bad)} .mut{color:var(--text-2)}
-.chart{width:100%;height:320px} .chart.tall{height:420px} .chart.sm{height:220px}
-section{display:none;animation:fade .35s ease} section.on{display:block}
-@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))} .g3{grid-template-columns:repeat(3,minmax(0,1fr))} .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g21{grid-template-columns:minmax(0,2fr) minmax(0,1fr)} .g12{grid-template-columns:minmax(0,1fr) minmax(0,2fr)} .g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.span2{grid-column:span 2}
+@media (max-width:1150px){.g4,.g5{grid-template-columns:repeat(2,minmax(0,1fr))}.g3,.g21,.g12,.g2{grid-template-columns:minmax(0,1fr)}.span2{grid-column:auto}}
+@media (max-width:640px){.brand b{display:none}.g4,.g5{grid-template-columns:minmax(0,1fr)}.hero .v{font-size:40px}.wrap{padding:16px 14px 80px}.top .in{padding:10px 14px}.mini{display:none}}
 .mt{margin-top:16px}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-th{text-align:left;font-weight:500;color:var(--text-3);font-size:12px;padding:10px 10px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
-th.r,td.r{text-align:right}
-td{padding:10px;border-bottom:1px solid rgba(255,255,255,.04);white-space:nowrap}
-tr:hover td{background:rgba(255,255,255,.02)}
-.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;background:var(--surface-2);color:var(--text-2);border:1px solid var(--line)}
-.tag.ask{color:#b9a9ff;border-color:rgba(152,135,239,.35)}
-.tag.lager{color:#7fd6c3;border-color:rgba(0,168,136,.35)}
-.wbar{height:6px;border-radius:4px;background:var(--surface-2);width:90px;overflow:hidden;display:inline-block;vertical-align:middle}
-.wbar i{display:block;height:100%;background:var(--s1);border-radius:4px}
-.name{font-weight:550} .tick{color:var(--text-3);font-size:11.5px}
-.insights{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-.ins{border-radius:16px;padding:16px 18px;border:1px solid var(--line);background:var(--surface)}
-.ins .t{font-weight:600;margin-bottom:4px;display:flex;gap:8px;align-items:center}
-.ins .x{color:var(--text-2);font-size:13px}
-.ins.mulighed{background:linear-gradient(135deg,rgba(47,191,113,.12),transparent 60%),var(--surface);border-color:rgba(47,191,113,.25)}
-.ins.risiko{background:linear-gradient(135deg,rgba(235,98,99,.12),transparent 60%),var(--surface);border-color:rgba(235,98,99,.25)}
-.ins.god{background:linear-gradient(135deg,rgba(51,140,237,.12),transparent 60%),var(--surface);border-color:rgba(51,140,237,.25)}
-.ins.info{background:linear-gradient(135deg,rgba(210,142,5,.10),transparent 60%),var(--surface);border-color:rgba(210,142,5,.22)}
-.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
-.meter{position:relative;height:16px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin:14px 0 8px}
-.meter .a{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#338ced,#7c9cff)}
-.meter .b{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,#e76624,#eb6263)}
-.meter .lim{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff;box-shadow:0 0 8px #fff}
-.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--text-2);font-size:12px}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.sim td{padding:8px 10px}
-input[type=range]{width:120px;accent-color:#7c9cff}
-input[type=checkbox]{accent-color:#2fbf71;width:16px;height:16px}
-.save{font-size:34px;font-weight:700;letter-spacing:-.03em}
-.warn{border-left:3px solid var(--warn);padding:10px 14px;background:rgba(210,142,5,.07);border-radius:8px;margin-top:8px;color:#e9cf9a;font-size:13px}
-.stat{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--line)}
-.stat:last-child{border-bottom:0}
-.stat b{font-variant-numeric:tabular-nums}
-.foot{margin-top:40px;color:var(--text-3);font-size:12px;text-align:center}
-.seg{display:inline-flex;background:var(--surface-2);border-radius:10px;padding:3px;gap:2px;border:1px solid var(--line)}
-.seg button{all:unset;cursor:pointer;padding:5px 10px;border-radius:7px;font-size:12px;color:var(--text-2)}
-.seg button.on{background:var(--surface);color:var(--text)}
+
+/* ---------- kort ---------- */
+.card{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.008)),var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;overflow:hidden;transition:transform .35s var(--ease),border-color .3s,box-shadow .35s}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(var(--accent-rgb),.10),transparent 45%)}
+.card:hover::before{opacity:1}
+.card:hover{border-color:var(--line-2);box-shadow:0 18px 50px -20px rgba(0,0,0,.7)}
+.card.lift:hover{transform:translateY(-3px)}
+.card.click{cursor:pointer}
+.card h3{margin:0 0 3px;font-size:12px;font-weight:650;color:var(--text-2);letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.card .hint{color:var(--text-3);font-size:12.5px;margin-bottom:8px}
+.kpi .v{font-size:28px;font-weight:700;letter-spacing:-.035em;margin-top:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi .d{margin-top:4px;font-size:12.5px;color:var(--text-2)}
+.kpi .glow{position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;filter:blur(30px);opacity:.25;pointer-events:none}
+.hero{padding:26px 28px;min-height:190px;background:radial-gradient(600px 260px at 0% 0%,rgba(var(--accent-rgb),.20),transparent 60%),radial-gradient(500px 240px at 100% 100%,rgba(0,168,136,.14),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01)),var(--surface)}
+.hero .v{font-size:54px;letter-spacing:-.045em;line-height:1.05}
+.hero .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:12.5px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--text-2);font-variant-numeric:tabular-nums}
+.chip b{color:var(--text);font-weight:600}
+.chip.g{background:rgba(47,191,113,.10);border-color:rgba(47,191,113,.28);color:#9fe7c0}
+.chip.r{background:rgba(235,98,99,.10);border-color:rgba(235,98,99,.28);color:#f3a9aa}
+.pos{color:var(--good)} .neg{color:var(--bad)} .mut{color:var(--text-2)} .dim{color:var(--text-3)}
+.chart{width:100%;height:330px} .chart.tall{height:430px} .chart.sm{height:230px} .chart.xs{height:170px}
+
+/* ---------- periodevælger ---------- */
+.seg{position:relative;display:inline-flex;background:rgba(255,255,255,.04);border-radius:12px;padding:3px;gap:0;border:1px solid var(--line);flex-wrap:nowrap}
+.seg .thumb{position:absolute;top:3px;bottom:3px;border-radius:9px;background:rgba(var(--accent-rgb),.18);box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.45),0 0 18px rgba(var(--accent-rgb),.25);transition:left .4s var(--ease),width .4s var(--ease)}
+.seg button{all:unset;position:relative;z-index:1;cursor:pointer;padding:6px 12px;border-radius:9px;font-size:12.5px;color:var(--text-2);white-space:nowrap;font-weight:550;transition:color .2s}
+.seg button:hover,.seg button.on{color:var(--text)}
+.seg.small button{padding:4px 9px;font-size:12px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.row.start{justify-content:flex-start}
+
+/* ---------- tabeller ---------- */
 .scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:550;color:var(--text-3);font-size:11.5px;letter-spacing:.03em;text-transform:uppercase;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none;position:sticky;top:0;background:var(--surface)}
+th:hover{color:var(--text-2)} th.sorted{color:var(--accent)}
+th.r,td.r{text-align:right}
+td{padding:11px 8px;border-bottom:1px solid rgba(255,255,255,.04);white-space:nowrap}
+tbody tr{transition:background .2s}
+tbody tr:hover td{background:rgba(var(--accent-rgb),.05)}
+tbody tr.click{cursor:pointer}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;background:var(--surface-2);color:var(--text-2);border:1px solid var(--line)}
+.tag.ask{color:#c6baff;border-color:rgba(152,135,239,.4)}
+.tag.lager{color:#7fd6c3;border-color:rgba(0,168,136,.4)}
+.tag.koeb{color:#9fe7c0;border-color:rgba(47,191,113,.35)}
+.tag.salg{color:#f3a9aa;border-color:rgba(235,98,99,.35)}
+.wbar{height:6px;border-radius:4px;background:var(--surface-3);width:54px;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:8px}
+.wbar i{display:block;height:100%;background:linear-gradient(90deg,var(--s1),var(--accent));border-radius:4px}
+.name{font-weight:600} .tick{color:var(--text-3);font-size:11.5px}
+.spark{display:block}
+.logo-s{width:30px;height:30px;border-radius:9px;display:inline-grid;place-items:center;font-weight:700;font-size:12px;color:#fff;margin-right:10px;vertical-align:middle;flex:none}
+.cellname{display:flex;align-items:center}
+
+/* ---------- søg og filtre ---------- */
+.search{all:unset;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:8px 12px 8px 34px;min-width:220px;color:var(--text);font-size:13px;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%239aa3b5' stroke-width='2'><circle cx='7' cy='7' r='5'/><path d='M11 11l4 4'/></svg>");background-repeat:no-repeat;background-position:11px 50%;transition:border-color .2s}
+.search:focus{border-color:rgba(var(--accent-rgb),.6)}
+.fchips{display:flex;gap:6px;flex-wrap:wrap}
+.fchip{all:unset;cursor:pointer;padding:5px 11px;border-radius:999px;font-size:12px;border:1px solid var(--line);color:var(--text-2);background:rgba(255,255,255,.03);transition:all .2s}
+.fchip:hover{color:var(--text);border-color:var(--line-2)}
+.fchip.on{color:var(--text);background:rgba(var(--accent-rgb),.16);border-color:rgba(var(--accent-rgb),.5)}
+.fchip .x{margin-left:6px;opacity:.6}
+
+/* ---------- indsigter ---------- */
+.insights{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.ins{border-radius:18px;padding:16px 18px;border:1px solid var(--line);background:var(--surface);position:relative;overflow:hidden}
+.ins .t{font-weight:650;margin-bottom:5px;display:flex;gap:9px;align-items:center}
+.ins .x{color:var(--text-2);font-size:13px}
+.ins.mulighed{background:linear-gradient(135deg,rgba(47,191,113,.14),transparent 60%),var(--surface);border-color:rgba(47,191,113,.25)}
+.ins.risiko{background:linear-gradient(135deg,rgba(235,98,99,.14),transparent 60%),var(--surface);border-color:rgba(235,98,99,.25)}
+.ins.god{background:linear-gradient(135deg,rgba(51,140,237,.14),transparent 60%),var(--surface);border-color:rgba(51,140,237,.25)}
+.ins.info{background:linear-gradient(135deg,rgba(210,142,5,.12),transparent 60%),var(--surface);border-color:rgba(210,142,5,.22)}
+.ins .ic{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:12px;flex:none}
+
+/* ---------- diverse ---------- */
+.meter{position:relative;height:14px;border-radius:999px;background:var(--surface-3);overflow:hidden;margin:14px 0 8px}
+.meter .a{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--s1),var(--accent));border-radius:999px;transition:width 1s var(--ease)}
+.meter .b{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,var(--s2),var(--bad));transition:all 1s var(--ease)}
+.meter .lim{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 10px #fff}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--text-2);font-size:12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.stat{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.stat:last-child{border-bottom:0}
+.stat span{color:var(--text-2)}
+.stat b{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.warn{border-left:3px solid var(--warn);padding:10px 14px;background:rgba(210,142,5,.08);border-radius:10px;margin-top:8px;color:#ecd39f;font-size:13px}
+.note{border-left:3px solid var(--accent);padding:10px 14px;background:rgba(var(--accent-rgb),.07);border-radius:10px;color:var(--text-2);font-size:13px}
+.big{font-size:38px;font-weight:750;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.foot{margin-top:46px;color:var(--text-3);font-size:12px;text-align:center}
+.empty{color:var(--text-3);padding:30px;text-align:center}
+.bench-chips{display:flex;gap:6px;flex-wrap:wrap}
+.bench-chips .fchip .dot{margin-right:6px;vertical-align:middle}
+.range52{position:relative;height:6px;border-radius:4px;background:linear-gradient(90deg,var(--bad),#8a91a3,var(--good));margin:10px 0 4px}
+.range52 i{position:absolute;top:-5px;width:4px;height:16px;border-radius:3px;background:#fff;box-shadow:0 0 10px #fff;transform:translateX(-50%)}
+.ychips{display:flex;gap:6px;flex-wrap:wrap}
+
+/* ---------- reveal ---------- */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:var(--d,0ms)}
+.rv.in{opacity:1;transform:none}
+
+/* ---------- skuffe ---------- */
+.scrim{position:fixed;inset:0;background:rgba(2,4,8,.55);backdrop-filter:blur(4px);z-index:70;opacity:0;pointer-events:none;transition:opacity .35s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(760px,100vw);z-index:80;background:linear-gradient(180deg,#111827,#0a0f19);border-left:1px solid var(--line-2);box-shadow:-30px 0 80px rgba(0,0,0,.6);transform:translateX(105%);transition:transform .5s var(--ease);overflow-y:auto}
+.drawer.on{transform:none}
+.drawer .dh{position:sticky;top:0;z-index:2;padding:20px 24px 14px;background:rgba(14,20,32,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center}
+.drawer .dh h2{margin:0;font-size:22px;letter-spacing:-.02em}
+.drawer .db{padding:18px 24px 40px}
+.drawer .close{margin-left:auto}
+.drawer .card{background:rgba(255,255,255,.03)}
+.desc{color:var(--text-2);font-size:13px;line-height:1.6}
+
+/* ---------- admin ---------- */
+.set{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 0;border-bottom:1px solid var(--line)}
+.set:last-child{border-bottom:0}
+.set .l b{display:block;font-weight:600}
+.set .l span{color:var(--text-3);font-size:12.5px}
+.sw{position:relative;width:44px;height:26px;flex:none}
+.sw input{opacity:0;width:0;height:0}
+.sw i{position:absolute;inset:0;border-radius:999px;background:var(--surface-3);border:1px solid var(--line-2);transition:all .25s;cursor:pointer}
+.sw i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#cfd5e3;transition:all .3s var(--ease)}
+.sw input:checked+i{background:rgba(var(--accent-rgb),.55);border-color:rgba(var(--accent-rgb),.8)}
+.sw input:checked+i::after{left:21px;background:#fff}
+.inp{all:unset;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:7px 10px;width:150px;text-align:right;font-variant-numeric:tabular-nums;color:var(--text)}
+.inp:focus{border-color:rgba(var(--accent-rgb),.6)}
+select.inp{text-align:left;cursor:pointer;width:190px}
+select.inp option{background:#111827}
+.swatches{display:flex;gap:8px}
+.swatches button{all:unset;cursor:pointer;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.15);transition:transform .2s}
+.swatches button:hover{transform:scale(1.15)}
+.swatches button.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #fff}
+.btn{all:unset;cursor:pointer;padding:8px 14px;border-radius:10px;border:1px solid var(--line-2);background:rgba(255,255,255,.04);font-size:13px;font-weight:550;transition:all .2s}
+.btn:hover{background:rgba(255,255,255,.08)}
+.btn.danger{border-color:rgba(235,98,99,.4);color:#f3a9aa}
+pre.code{background:#070a12;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:12px;color:#c8d1e6;overflow-x:auto;white-space:pre}
+
+/* ---------- privat ---------- */
+body.priv .m{filter:blur(9px);transition:filter .3s}
+body.priv .m:hover{filter:none}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,30px);opacity:0;z-index:90;background:#1b2233;border:1px solid var(--line-2);padding:10px 16px;border-radius:12px;font-size:13px;transition:all .4s var(--ease);pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.aurora i,.logo{animation:none}.rv{opacity:1;transform:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header>
-  <div class="brand"><div class="logo"></div>
-    <div><h1>Aktieportefølje</h1>
-    <div class="sub" id="meta"></div></div>
-  </div>
-  <nav id="nav">
+<div class="aurora"><i></i><i></i><i></i></div><div class="grain"></div>
+<div class="progress" id="progress"></div>
+
+<div class="top" id="top"><div class="in">
+  <div class="brand"><div class="logo"></div><b>Aktieportefølje</b><span class="mini m" id="mini"></span></div>
+  <nav id="nav"><div class="thumb"></div>
     <button data-s="overblik" class="on">Overblik</button>
     <button data-s="beholdning">Beholdning</button>
-    <button data-s="skat">Skat</button>
     <button data-s="afkast">Afkast og risiko</button>
+    <button data-s="skat">Skat</button>
     <button data-s="udbytte">Udbytte</button>
     <button data-s="handler">Handler</button>
+    <button data-s="admin">Admin</button>
   </nav>
-</header>
+  <button class="iconbtn" id="privBtn" title="Skjul beløb"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+</div></div>
 
-<!-- OVERBLIK -->
+<div class="wrap">
+
+<!-- ================= OVERBLIK ================= -->
 <section id="overblik" class="on">
+  <div class="shead"><div><h2>Overblik</h2><div class="sub" id="ov-sub"></div></div><div class="seg pbar" data-tab="overblik"></div></div>
   <div class="grid g4">
-    <div class="card kpi hero" style="grid-column:span 2">
+    <div class="card hero kpi span2 rv">
       <h3>Samlet værdi</h3>
-      <div class="v" id="k-total"></div>
-      <div class="d" id="k-total-d"></div>
+      <div class="v m" id="ov-total"></div>
+      <div class="chips" id="ov-chips"></div>
     </div>
-    <div class="card kpi"><h3>Urealiseret gevinst</h3><div class="v" id="k-unreal"></div><div class="d" id="k-unreal-d"></div></div>
-    <div class="card kpi"><h3>Afkast i år</h3><div class="v" id="k-ytd"></div><div class="d" id="k-ytd-d"></div></div>
+    <div class="card kpi lift rv" style="--d:80ms"><div class="glow" style="background:var(--good)"></div><h3>Afkast i perioden</h3><div class="v" id="ov-twr"></div><div class="d" id="ov-twr-d"></div></div>
+    <div class="card kpi lift rv" style="--d:160ms"><div class="glow" style="background:var(--s1)"></div><h3>Gevinst i perioden</h3><div class="v m" id="ov-gain"></div><div class="d" id="ov-gain-d"></div></div>
+  </div>
+  <div class="grid g4 mt">
+    <div class="card kpi lift click rv" data-go="beholdning"><h3>Urealiseret</h3><div class="v m" id="ov-unreal"></div><div class="d" id="ov-unreal-d"></div></div>
+    <div class="card kpi lift click rv" style="--d:60ms" data-go="skat"><h3>Aktieskat i år</h3><div class="v m" id="ov-tax"></div><div class="d" id="ov-tax-d"></div></div>
+    <div class="card kpi lift click rv" style="--d:120ms" data-go="udbytte"><h3>Udbytte, næste 12 mdr.</h3><div class="v m" id="ov-div"></div><div class="d" id="ov-div-d"></div></div>
+    <div class="card kpi lift click rv" style="--d:180ms" data-go="skat"><h3>Plads på ASK</h3><div class="v m" id="ov-ask"></div><div class="d" id="ov-ask-d"></div></div>
   </div>
   <div class="grid g21 mt">
-    <div class="card">
-      <div class="row"><div><h3>Formue over tid</h3><div class="hint">Din værdi mod dine indskud, og hvad de samme indskud var blevet til i <span class="bn"></span></div></div>
-      <div class="seg" id="rng"><button data-r="365">1 år</button><button data-r="1095">3 år</button><button data-r="1825">5 år</button><button data-r="0" class="on">Alt</button></div></div>
+    <div class="card rv">
+      <div class="row"><div><h3>Formue over tid</h3><div class="hint" id="ov-value-hint"></div></div>
+        <div class="seg small" id="ov-mode"><button data-v="kr" class="on">Kroner</button><button data-v="depot">Pr. konto</button></div></div>
       <div id="c-value" class="chart tall"></div>
     </div>
-    <div class="card">
-      <h3>Fordeling</h3>
-      <div class="seg" id="allocSeg" style="margin:6px 0 4px"><button data-a="sektor" class="on">Sektor</button><button data-a="land">Land</button><button data-a="valuta">Valuta</button><button data-a="depot">Konto</button></div>
+    <div class="card rv" style="--d:100ms">
+      <div class="row"><h3>Fordeling</h3><div class="seg small" id="allocSeg"><button data-a="sektor" class="on">Sektor</button><button data-a="land">Land</button><button data-a="valuta">Valuta</button><button data-a="depot">Konto</button></div></div>
+      <div class="hint">Klik på et stykke for at se aktierne i det.</div>
       <div id="c-alloc" class="chart tall"></div>
     </div>
   </div>
-  <div class="mt"><div class="insights" id="insights"></div></div>
+  <div class="grid g2 mt">
+    <div class="card rv"><h3>Vindere og tabere i perioden</h3><div class="hint">Kursudvikling i procent for det, du ejer nu. Klik for detaljer.</div><div id="c-movers" class="chart"></div></div>
+    <div class="card rv" style="--d:100ms"><h3>Hvor kom gevinsten fra?</h3><div class="hint">Gevinst i kroner pr. aktie i perioden, ud fra beholdningen i dag.</div><div id="c-contrib" class="chart"></div></div>
+  </div>
+  <div class="mt rv" id="ov-ins-wrap"><div class="row" style="margin-bottom:10px"><h3 style="margin:0;font-size:12px;color:var(--text-2);letter-spacing:.06em;text-transform:uppercase">Indsigter</h3></div><div class="insights" id="insights"></div></div>
   <div id="warnings" class="mt"></div>
 </section>
 
-<!-- BEHOLDNING -->
+<!-- ================= BEHOLDNING ================= -->
 <section id="beholdning">
-  <div class="card">
-    <h3>Porteføljekort</h3><div class="hint">Størrelse er markedsværdi. Farven viser urealiseret gevinst eller tab i procent.</div>
+  <div class="shead"><div><h2>Beholdning</h2><div class="sub" id="bh-sub"></div></div><div class="seg pbar" data-tab="beholdning"></div></div>
+  <div class="grid g4">
+    <div class="card kpi rv"><h3>Markedsværdi</h3><div class="v m" id="bh-v"></div><div class="d" id="bh-v-d"></div></div>
+    <div class="card kpi rv" style="--d:60ms"><h3>Kostpris</h3><div class="v m" id="bh-k"></div><div class="d" id="bh-k-d"></div></div>
+    <div class="card kpi rv" style="--d:120ms"><h3>Urealiseret</h3><div class="v m" id="bh-u"></div><div class="d" id="bh-u-d"></div></div>
+    <div class="card kpi rv" style="--d:180ms"><h3>Kursudvikling i perioden</h3><div class="v m" id="bh-p"></div><div class="d" id="bh-p-d"></div></div>
+  </div>
+  <div class="card mt rv">
+    <div class="row"><div><h3>Porteføljekort</h3><div class="hint">Størrelse er markedsværdi. Farven viser kursudvikling i den valgte periode. Klik for detaljer.</div></div>
+      <div class="seg small" id="treeColor"><button data-c="periode" class="on">Periode</button><button data-c="urealiseret">Urealiseret</button></div></div>
     <div id="c-tree" class="chart tall"></div>
   </div>
-  <div class="card mt scroll">
-    <h3>Beholdning</h3><div class="hint">Klik på en kolonne for at sortere. Kurser i DKK.</div>
-    <table id="t-pos"></table>
+  <div class="card mt rv">
+    <div class="row" style="margin-bottom:10px">
+      <input class="search" id="bh-search" placeholder="Søg i navn, ticker, sektor ...">
+      <div class="fchips" id="bh-filters"></div>
+    </div>
+    <div class="scroll"><table id="t-pos"></table></div>
   </div>
 </section>
 
-<!-- SKAT -->
-<section id="skat">
-  <div class="grid g3">
-    <div class="card kpi"><h3>Aktieindkomst <span class="yr"></span></h3><div class="v" id="s-ai"></div><div class="d" id="s-ai-d"></div></div>
-    <div class="card kpi"><h3>Forventet skat <span class="yr"></span></h3><div class="v" id="s-tax"></div><div class="d" id="s-tax-d"></div></div>
-    <div class="card kpi"><h3>Aktiesparekonto</h3><div class="v" id="s-ask"></div><div class="d" id="s-ask-d"></div></div>
-  </div>
-  <div class="card mt">
-    <h3>Progressionsgrænsen <span class="yr"></span></h3>
-    <div class="hint" id="s-lim-hint"></div>
-    <div class="meter" id="meter"><div class="a"></div><div class="b"></div><div class="lim"></div></div>
-    <div class="legend"><span><i class="dot" style="background:#338ced"></i>Beskattes med 27 %</span><span><i class="dot" style="background:#eb6263"></i>Beskattes med 42 %</span><span><i class="dot" style="background:#fff"></i>Grænse</span></div>
-    <div id="c-ai-parts" class="chart sm mt"></div>
-  </div>
-  <div class="grid g21 mt">
-    <div class="card scroll">
-      <div class="row"><div><h3>Simulator: tab og gevinster</h3><div class="hint">Vælg salg på frit depot og se virkningen på årets skat. Lagerbeskattede fonde er udeladt, fordi de beskattes hvert år uanset salg.</div></div></div>
-      <table class="sim" id="t-sim"></table>
-    </div>
-    <div class="card">
-      <h3>Virkning</h3>
-      <div class="hint">Beregnet med 27 % / 42 % og grænsen <span id="sim-lim"></span> kr.</div>
-      <div class="stat"><span>Aktieindkomst før</span><b id="sim-a0"></b></div>
-      <div class="stat"><span>Valgte salg</span><b id="sim-sel"></b></div>
-      <div class="stat"><span>Aktieindkomst efter</span><b id="sim-a1"></b></div>
-      <div class="stat"><span>Skat før</span><b id="sim-t0"></b></div>
-      <div class="stat"><span>Skat efter</span><b id="sim-t1"></b></div>
-      <div style="margin-top:18px" class="mut">Ændring i årets skat</div>
-      <div class="save" id="sim-save"></div>
-      <div class="hint mt" id="sim-note"></div>
-      <div class="row mt"><div class="seg"><button id="sim-auto">Foreslå tab-høst</button><button id="sim-gain">Foreslå gevinst-høst</button><button id="sim-clear">Nulstil</button></div></div>
-    </div>
-  </div>
-  <div class="card mt scroll">
-    <h3>Skat pr. år</h3><div class="hint">Frit depot: aktieindkomst. Aktiesparekonto: 17 % af årets afkast. Tidligere år er beregnet ud fra dine handler og historiske kurser og kan afvige fra årsopgørelsen.</div>
-    <table id="t-years"></table>
-  </div>
-  <div class="card mt scroll">
-    <h3>Realiserede gevinster og tab</h3><div class="hint">Gevinst i DKK efter gennemsnitsmetoden. Nordnets eget tal står ved siden af i papirets valuta.</div>
-    <table id="t-real"></table>
-  </div>
-</section>
-
-<!-- AFKAST -->
+<!-- ================= AFKAST ================= -->
 <section id="afkast">
-  <div class="grid g4" id="perf-kpis"></div>
+  <div class="shead"><div><h2>Afkast og risiko</h2><div class="sub" id="af-sub"></div></div><div class="seg pbar" data-tab="afkast"></div></div>
+  <div class="grid g5" id="af-kpis"></div>
+  <div class="card mt rv">
+    <div class="row"><div><h3>Tidsvægtet afkast mod markedet</h3><div class="hint">Alle linjer starter i 0 % ved periodens start. Indskud og hævninger påvirker ikke din linje. Klik på et indeks for at vise eller skjule det.</div></div>
+      <div class="bench-chips" id="af-bench"></div></div>
+    <div id="c-twr" class="chart tall"></div>
+  </div>
+  <div class="grid g2 mt">
+    <div class="card rv"><h3>Fald fra toppen</h3><div class="hint">Hvor langt porteføljen var under sin hidtidige top i perioden.</div><div id="c-dd" class="chart sm"></div></div>
+    <div class="card rv" style="--d:100ms"><h3>Rullende 12 måneders afkast</h3><div class="hint">Afkastet de seneste 12 måneder, målt hver dag.</div><div id="c-roll" class="chart sm"></div></div>
+  </div>
   <div class="grid g21 mt">
-    <div class="card"><div class="row"><div><h3>Tidsvægtet afkast mod <span class="bn"></span></h3><div class="hint">Afkast uden effekt af hvornår du har sat penge ind. Måles fra <span id="astart"></span>, hvor porteføljen fik sin nuværende størrelse.</div></div>
-      <div class="seg" id="rng2"><button data-r="365">1 år</button><button data-r="1095">3 år</button><button data-r="1825">5 år</button><button data-r="0" class="on">Alt</button></div></div><div id="c-twr" class="chart"></div></div>
-    <div class="card"><h3>Nøgletal</h3><div id="stats"></div></div>
+    <div class="card rv"><h3>Månedsafkast</h3><div class="hint">Tidsvægtet afkast pr. måned. Hold musen over en celle.</div><div id="c-heat" class="chart"></div></div>
+    <div class="card rv" style="--d:100ms"><h3>Daglige udsving</h3><div class="hint">Hvor mange dage porteføljen bevægede sig så meget.</div><div id="c-hist" class="chart"></div></div>
   </div>
-  <div class="grid g2 mt">
-    <div class="card"><h3>Fald fra toppen</h3><div class="hint">Hvor langt porteføljen har været under sit hidtidige højeste niveau.</div><div id="c-dd" class="chart"></div></div>
-    <div class="card"><h3>Månedsafkast</h3><div class="hint">Tidsvægtet afkast pr. måned.</div><div id="c-month" class="chart"></div></div>
-  </div>
-  <div class="card mt"><h3>Korrelation mellem dine største positioner</h3><div class="hint">Daglige afkast i DKK det seneste år. Høj korrelation betyder, at de falder samtidig.</div><div id="c-corr" class="chart tall"></div></div>
+  <div class="card mt rv"><h3>Korrelation mellem dine største aktier</h3><div class="hint">Tæt på 1 betyder, at de bevæger sig ens, og så spreder de ikke risikoen. Ud fra de seneste 2 år.</div><div id="c-corr" class="chart tall"></div></div>
 </section>
 
-<!-- UDBYTTE -->
+<!-- ================= SKAT ================= -->
+<section id="skat">
+  <div class="shead"><div><h2>Skat</h2><div class="sub" id="sk-sub"></div></div><div class="ychips seg" id="sk-years"></div></div>
+  <div class="grid g4" id="sk-kpis"></div>
+  <div class="grid g21 mt">
+    <div class="card rv">
+      <h3>Aktieindkomst pr. år</h3><div class="hint">Søjlerne er din aktieindkomst. Linjen er grænsen for 27 %. Klik på et år for at se det.</div>
+      <div id="c-taxyears" class="chart"></div>
+    </div>
+    <div class="card rv" style="--d:100ms">
+      <h3>Sådan er året sammensat</h3><div class="hint" id="sk-comp-hint"></div>
+      <div id="c-taxcomp" class="chart"></div>
+    </div>
+  </div>
+  <div class="grid g2 mt">
+    <div class="card rv">
+      <h3>Hvor tæt er du på grænsen?</h3>
+      <div class="meter" id="sk-meter"><div class="a"></div><div class="b"></div><div class="lim"></div></div>
+      <div class="legend" id="sk-meter-l"></div>
+      <div class="mt"><h3>Simulér et salg</h3><div class="hint">Træk for at se skatten, hvis du realiserer mere gevinst (+) eller tab (−) i året.</div>
+        <input type="range" id="sk-sim" min="-100000" max="300000" step="1000" value="0">
+        <div class="row"><div class="big m" id="sk-sim-v"></div><div style="text-align:right"><div class="mut">Skat i alt</div><div class="big m" id="sk-sim-t"></div></div></div>
+        <div class="hint" id="sk-sim-n"></div>
+      </div>
+    </div>
+    <div class="card rv" style="--d:100ms">
+      <h3>Aktiesparekonto</h3><div class="hint">Lagerbeskattet med 17 %. Skatten trækkes automatisk på kontoen.</div>
+      <div id="sk-ask"></div>
+    </div>
+  </div>
+  <div class="grid g2 mt">
+    <div class="card rv"><h3>Tabsgivende aktier i frit depot</h3><div class="hint">Sælger du dem, modregnes tabet i årets aktieindkomst.</div><div class="scroll"><table id="t-loss"></table></div></div>
+    <div class="card rv" style="--d:100ms"><h3>Udnyt grænsen til 27 %</h3><div class="hint" id="sk-plan-hint"></div><div class="scroll"><table id="t-plan"></table></div></div>
+  </div>
+  <div class="card mt rv"><h3>Realiserede gevinster og tab</h3><div class="hint" id="sk-real-hint"></div><div class="scroll"><table id="t-real"></table></div></div>
+  <div class="note mt">Tallene er et estimat ud fra dine Nordnet-eksporter. Det er Skattestyrelsens årsopgørelse, der gælder. Tjek især aktier, der er flyttet ind fra en anden bank eller et aktieprogram.</div>
+</section>
+
+<!-- ================= UDBYTTE ================= -->
 <section id="udbytte">
-  <div class="grid g3">
-    <div class="card kpi"><h3>Udbytte i år</h3><div class="v" id="u-ytd"></div><div class="d" id="u-ytd-d"></div></div>
-    <div class="card kpi"><h3>Udbytte i alt</h3><div class="v" id="u-all"></div><div class="d" id="u-all-d"></div></div>
-    <div class="card kpi"><h3>Forventet næste 12 mdr.</h3><div class="v" id="u-fwd"></div><div class="d">Ud fra nuværende udbytteprocent</div></div>
+  <div class="shead"><div><h2>Udbytte</h2><div class="sub" id="ud-sub"></div></div><div class="seg pbar" data-tab="udbytte"></div></div>
+  <div class="grid g4" id="ud-kpis"></div>
+  <div class="grid g21 mt">
+    <div class="card rv"><h3>Udbytte over tid</h3><div class="hint" id="ud-hint"></div><div id="c-div" class="chart"></div></div>
+    <div class="card rv" style="--d:100ms"><h3>Fra hvem?</h3><div class="hint">Udbytte i perioden pr. selskab.</div><div id="c-divco" class="chart"></div></div>
   </div>
-  <div class="grid g2 mt">
-    <div class="card"><h3>Udbytte pr. år</h3><div id="c-div" class="chart"></div></div>
-    <div class="card"><h3>Største udbyttebetalere</h3><div id="c-divtop" class="chart"></div></div>
-  </div>
+  <div class="card mt rv"><h3>Forventet udbytte de næste 12 måneder</h3><div class="hint">Ud fra den nuværende udbytteprocent fra Yahoo Finance.</div><div id="c-divfwd" class="chart sm"></div></div>
+  <div class="card mt rv"><h3>Udbetalinger</h3><div class="scroll"><table id="t-div"></table></div></div>
 </section>
 
-<!-- HANDLER -->
+<!-- ================= HANDLER ================= -->
 <section id="handler">
-  <div class="grid g2">
-    <div class="card"><h3>Kurtage pr. år</h3><div id="c-fees" class="chart sm"></div></div>
-    <div class="card"><h3>Køb og salg pr. år</h3><div id="c-flow" class="chart sm"></div></div>
+  <div class="shead"><div><h2>Handler og indskud</h2><div class="sub" id="ha-sub"></div></div><div class="seg pbar" data-tab="handler"></div></div>
+  <div class="grid g4" id="ha-kpis"></div>
+  <div class="grid g2 mt">
+    <div class="card rv"><h3>Køb og salg pr. måned</h3><div class="hint">Køb er over nul, salg under nul.</div><div id="c-trades" class="chart"></div></div>
+    <div class="card rv" style="--d:100ms"><h3>Indskud og hævninger</h3><div class="hint">Penge og aktier flyttet ind (+) eller ud (−) pr. måned.</div><div id="c-flows" class="chart"></div></div>
   </div>
-  <div class="card mt scroll"><h3>Seneste handler</h3><table id="t-trades"></table></div>
+  <div class="card mt rv">
+    <div class="row" style="margin-bottom:10px"><input class="search" id="ha-search" placeholder="Søg i handler ..."><div class="fchips" id="ha-filters"></div></div>
+    <div class="scroll"><table id="t-trades"></table></div>
+  </div>
 </section>
 
-<div class="foot">Kun læsning. Værktøjet har ingen adgang til din Nordnet-konto og kan ikke handle eller flytte penge. Data fra dine CSV-eksporter og Yahoo Finance. Vejledende beregninger, ikke skatterådgivning.</div>
+<!-- ================= ADMIN ================= -->
+<section id="admin">
+  <div class="shead"><div><h2>Admin</h2><div class="sub">Indstillingerne gemmes i din browser på denne computer. Intet sendes nogen steder hen.</div></div></div>
+  <div class="grid g2">
+    <div class="card rv">
+      <h3>Visning</h3>
+      <div class="set"><div class="l"><b>Standardperiode</b><span>Den periode, alle faner åbner med.</span></div><select class="inp" id="a-period"></select></div>
+      <div class="set"><div class="l"><b>Skjul beløb</b><span>Slør kronebeløb, fx når du deler skærm. Hold musen over for at se.</span></div><label class="sw"><input type="checkbox" id="a-priv"><i></i></label></div>
+      <div class="set"><div class="l"><b>Animationer</b><span>Tal der tæller op, effekter ved scroll og levende baggrund.</span></div><label class="sw"><input type="checkbox" id="a-anim"><i></i></label></div>
+      <div class="set"><div class="l"><b>Vis indsigter</b><span>Kortene med tips på Overblik.</span></div><label class="sw"><input type="checkbox" id="a-ins"><i></i></label></div>
+      <div class="set"><div class="l"><b>Accentfarve</b><span>Farven på knapper og fremhævninger.</span></div><div class="swatches" id="a-accent"></div></div>
+    </div>
+    <div class="card rv" style="--d:80ms">
+      <h3>Sammenligning med markedet</h3>
+      <div class="set"><div class="l"><b>Vis sammenligning på Overblik</b><span>Linjen "samme indskud i ..." i grafen over formuen.</span></div><label class="sw"><input type="checkbox" id="a-visbench"><i></i></label></div>
+      <div class="set"><div class="l"><b>Indeks på Overblik</b><span>Hvad dine indskud sammenlignes med.</span></div><select class="inp" id="a-bench"></select></div>
+      <div class="set"><div class="l"><b>Indeks på Afkast</b><span>Hvilke indeks der vises fra start.</span></div><div class="fchips" id="a-benches"></div></div>
+      <div class="set"><div class="l"><b>Risikofri rente</b><span>Bruges til Sharpe-tallet, i procent om året.</span></div><input class="inp" id="a-rf" type="number" step="0.1"></div>
+    </div>
+    <div class="card rv">
+      <h3>Skat</h3>
+      <div class="set"><div class="l"><b>Gift</b><span>Giver dobbelt grænse for 27 %.</span></div><label class="sw"><input type="checkbox" id="a-gift"><i></i></label></div>
+      <div class="set"><div class="l"><b>Ægtefælles aktieindkomst i år</b><span>Bruger af jeres fælles grænse. Negativ ægtefælle-indkomst kan modregnes.</span></div><input class="inp" id="a-spouse" type="number" step="1000"></div>
+      <div class="set"><div class="l"><b>Egen grænse for næste år</b><span>Tom = gældende lov. Fx 95000 pr. person, hvis aftalen for 2027 vedtages.</span></div><input class="inp" id="a-lim" type="number" step="100" placeholder="automatisk"></div>
+    </div>
+    <div class="card rv" style="--d:80ms">
+      <h3>Data</h3>
+      <div id="a-data"></div>
+      <div class="row start mt" style="gap:8px"><button class="btn" id="a-export">Eksportér indstillinger</button><button class="btn danger" id="a-reset">Nulstil indstillinger</button></div>
+    </div>
+  </div>
+  <div class="card mt rv" id="a-kost-wrap">
+    <h3>Kostpriser og rettelser</h3>
+    <div class="hint">Kostpriser for aktier uden købspris (fx fra aktieløn) skal stå i config.toml, fordi de bruges til skatten. Kør derefter opdateringen igen.</div>
+    <div id="a-kost"></div>
+  </div>
+</section>
+
+<div class="foot" id="foot"></div>
 </div>
 
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer"><div class="dh" id="dr-h"></div><div class="db" id="dr-b"></div></aside>
+<div class="toast" id="toast"></div>
 <script>{{ echarts|safe }}</script>
 <script>
 const D = {{ data|safe }};
+/* ==================== grunddata ==================== */
+const S = D.serie, N = S.dato.length;
+const DATES = S.dato.map(d => new Date(d + 'T00:00:00'));
+const T = S.total, F = S.flow;
 const C = ['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23','#9887ef','#eb6263'];
-const nf = new Intl.NumberFormat('da-DK',{maximumFractionDigits:0});
-const nf2 = new Intl.NumberFormat('da-DK',{maximumFractionDigits:2,minimumFractionDigits:2});
-const kr = v => v==null||isNaN(v) ? '–' : nf.format(Math.round(v))+' kr.';
-const num = v => v==null||isNaN(v) ? '–' : nf.format(Math.round(v));
-const pct = (v,d=1) => v==null||isNaN(v) ? '–' : (v>0?'+':'')+(v*100).toLocaleString('da-DK',{maximumFractionDigits:d,minimumFractionDigits:d})+' %';
-const sgn = v => v>0?'pos':(v<0?'neg':'mut');
+const GOOD = '#2fbf71', BAD = '#eb6263', NEUTRAL = '#3a4152';
+const BENCH_KEYS = Object.keys(S.benchmarks || {});
+const BCOL = {}; BENCH_KEYS.forEach((k, i) => BCOL[k] = C[(i + 1) % C.length]);
+const CUR_YEAR = (D.skat_i_aar && D.skat_i_aar.aar) || new Date(D.i_dag).getFullYear();
+const A = Math.max(0, S.dato.findIndex(d => d >= S.aktiv_start));
+const PPY = (N - 1) / Math.max(1, (DATES[N - 1] - DATES[0]) / (365.25 * 864e5));
+
+/* ==================== indstillinger ==================== */
+const KEY = 'aktieportefolje.indstillinger.v1';
+const DEF = {period: '1y', priv: false, anim: true, ins: true, accent: '#7c9cff', visBench: true,
+  bench: D.benchmark_valg || BENCH_KEYS[0], afBench: [D.benchmark_valg || BENCH_KEYS[0]], rf: 2,
+  gift: !!D.gift, spouse: 0, lim: null};
+let ST;
+try { ST = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { ST = Object.assign({}, DEF); }
+if (!S.benchmarks[ST.bench]) ST.bench = DEF.bench;
+ST.afBench = (ST.afBench || []).filter(k => S.benchmarks[k]);
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} };
+if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches && localStorage.getItem(KEY) == null) ST.anim = false;
+
+/* ==================== format ==================== */
+const nf0 = new Intl.NumberFormat('da-DK', {maximumFractionDigits: 0});
+const nf1 = new Intl.NumberFormat('da-DK', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+const nf2 = new Intl.NumberFormat('da-DK', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const dfmt = new Intl.DateTimeFormat('da-DK', {day: 'numeric', month: 'short', year: 'numeric'});
+const mfmt = new Intl.DateTimeFormat('da-DK', {month: 'short', year: 'numeric'});
+const MONTHS = ['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
+const ok = v => v != null && isFinite(v);
+const kr = (v, sign) => !ok(v) ? '–' : (sign && v > 0 ? '+' : '') + nf0.format(Math.round(v)) + ' kr.';
+const krT = (v, sign) => ST.priv ? '•••• kr.' : kr(v, sign);
+const num = (v, d = 0) => !ok(v) ? '–' : (d === 0 ? nf0 : d === 1 ? nf1 : nf2).format(v);
+const pct = (v, sign = true, d = 1) => !ok(v) ? '–' : (sign && v > 0 ? '+' : '') + (v * 100).toFixed(d).replace('.', ',').replace('-', '−') + ' %';
+const cls = v => !ok(v) ? 'mut' : v > 0 ? 'pos' : v < 0 ? 'neg' : 'mut';
+const fd = s => dfmt.format(typeof s === 'string' ? new Date(s + 'T00:00:00') : s);
+const kshort = v => { if (ST.priv) return ''; const a = Math.abs(v);
+  return a >= 1e6 ? nf1.format(v / 1e6) + ' mio.' : a >= 1e4 ? nf0.format(v / 1e3) + ' t.' : a >= 1e3 ? nf1.format(v / 1e3) + ' t.' : nf0.format(v); };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const $ = id => document.getElementById(id);
-const AX = {axisLine:{lineStyle:{color:'rgba(255,255,255,.12)'}},axisLabel:{color:'#6b7387'},splitLine:{lineStyle:{color:'rgba(255,255,255,.05)'}}};
-const TT = {backgroundColor:'rgba(15,20,32,.96)',borderColor:'rgba(255,255,255,.1)',textStyle:{color:'#eef1f7'},extraCssText:'border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.4)'};
+const hash = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
+const initials = n => String(n).replace(/[^A-Za-zÆØÅæøå0-9 ]/g, '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const logo = n => `<span class="logo-s" style="background:linear-gradient(135deg,${C[hash(n) % 8]},${C[(hash(n) + 3) % 8]})">${esc(initials(n))}</span>`;
+const dot = c => `<span class="dot" style="background:${c}"></span>`;
+const ANBEF = {strong_buy: 'Stærkt køb', buy: 'Køb', hold: 'Hold', underperform: 'Undervægt', sell: 'Sælg', strong_sell: 'Stærkt salg', outperform: 'Overvægt', none: '–'};
+
+/* ==================== perioder ==================== */
+const PERIODS = [['1m', '1 md.'], ['ytd', 'I år'], ['1y', '1 år'], ['3y', '3 år'], ['5y', '5 år'], ['alt', 'Alt']];
+const PNAME = {'1m': 'den seneste måned', ytd: 'i år', '1y': 'det seneste år', '3y': 'de seneste 3 år', '5y': 'de seneste 5 år', alt: 'hele perioden'};
+const per = {}; ['overblik', 'beholdning', 'afkast', 'udbytte', 'handler'].forEach(t => per[t] = ST.period);
+const LAST = DATES[N - 1];
+function pStart(p) {
+  const d = new Date(LAST);
+  if (p === '1m') d.setMonth(d.getMonth() - 1);
+  else if (p === 'ytd') return new Date(LAST.getFullYear(), 0, 1);
+  else if (p === '1y') d.setFullYear(d.getFullYear() - 1);
+  else if (p === '3y') d.setFullYear(d.getFullYear() - 3);
+  else if (p === '5y') d.setFullYear(d.getFullYear() - 5);
+  else return DATES[0];
+  return d;
+}
+function idxOnOrAfter(date) { let lo = 0, hi = N - 1; if (date <= DATES[0]) return 0; if (date > DATES[hi]) return hi;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (DATES[m] < date) lo = m + 1; else hi = m; } return lo; }
+const baseIdx = p => p === 'alt' ? 0 : Math.max(0, idxOnOrAfter(pStart(p)) - 1);
+const retBase = p => Math.max(baseIdx(p), A);
+
+/* ==================== afkast ==================== */
+const R = new Array(N).fill(0);
+for (let i = 1; i < N; i++) { const den = T[i - 1] + F[i]; const r = den > 500 ? T[i] / den - 1 : 0; R[i] = (Math.abs(r) < .35 && ok(r)) ? r : 0; }
+const G = new Array(N).fill(1); for (let i = A + 1; i < N; i++) G[i] = G[i - 1] * (1 + R[i]);
+const CUMF = []; F.reduce((s, f, i) => (CUMF[i] = s + (f || 0)), 0);
+const bpx = (sym, i) => { const b = S.benchmarks[sym]; const v = b && b.px[i]; return v > 0 ? v : null; };
+function benchFirst(sym, b) { for (let i = b; i < N; i++) if (bpx(sym, i)) return i; return null; }
+function benchTwr(sym, b) { const s = benchFirst(sym, b); if (s == null) return null; const p0 = bpx(sym, s); let last = 0;
+  return DATES.slice(b).map((_, k) => { const i = b + k; const v = bpx(sym, i); if (i < s) return null; if (v) last = v / p0 - 1; return last; }); }
+function benchMoney(sym, b) { let u = null, last = null; const out = [];
+  for (let i = b; i < N; i++) { const p = bpx(sym, i);
+    if (!p) { out.push(last); continue; }
+    if (u == null) u = T[i] / p; else u += (F[i] || 0) / p;
+    last = u * p; out.push(last); }
+  return out; }
+function stats(b, sym) {
+  const e = N - 1; let g = 1, peak = 1, mdd = 0, mddI = b; const rs = [], bs = [];
+  for (let i = b + 1; i <= e; i++) { g *= 1 + R[i]; if (g > peak) peak = g; const dd = g / peak - 1; if (dd < mdd) { mdd = dd; mddI = i; } rs.push(R[i]);
+    const p1 = bpx(sym, i), p0 = bpx(sym, i - 1); bs.push(p1 && p0 ? p1 / p0 - 1 : null); }
+  const yrs = (DATES[e] - DATES[b]) / (365.25 * 864e5);
+  const mean = rs.reduce((s, x) => s + x, 0) / Math.max(1, rs.length);
+  const sd = Math.sqrt(rs.reduce((s, x) => s + (x - mean) ** 2, 0) / Math.max(1, rs.length - 1));
+  const vol = sd * Math.sqrt(PPY);
+  const ann = yrs >= .98 ? Math.pow(g, 1 / yrs) - 1 : null;
+  const sharpe = vol > 0 ? (mean * PPY - ST.rf / 100) / vol : null;
+  let cv = 0, vb = 0, n = 0, mp = 0, mb = 0; const pairs = rs.map((r, k) => [r, bs[k]]).filter(x => x[1] != null);
+  pairs.forEach(([r, q]) => { mp += r; mb += q; }); n = pairs.length; mp /= n || 1; mb /= n || 1;
+  pairs.forEach(([r, q]) => { cv += (r - mp) * (q - mb); vb += (q - mb) ** 2; });
+  const beta = vb > 0 ? cv / vb : null;
+  const bt = benchTwr(sym, b); const btot = bt ? bt[bt.length - 1] : null;
+  const bann = btot != null && yrs >= .98 ? Math.pow(1 + btot, 1 / yrs) - 1 : null;
+  let flows = 0; for (let i = b + 1; i <= e; i++) flows += F[i] || 0;
+  return {tot: g - 1, ann, vol, mdd, mddI, sharpe, beta, btot, bann, yrs, flows, gain: T[e] - T[b] - flows, v0: T[b], v1: T[e]};
+}
+
+/* ==================== udbytte samlet pr. udbetaling ==================== */
+const DIV = (() => { const m = new Map(); (D.udbytte || []).forEach(u => { const k = u.dato + '|' + u.depot + '|' + u.key;
+  const o = m.get(k) || Object.assign({}, u, {beloeb: 0, skat: 0}); o.beloeb += u.beloeb || 0; o.skat += u.skat || 0; m.set(k, o); });
+  return [...m.values()].filter(u => Math.abs(u.beloeb) > .005 || Math.abs(u.skat) > .005); })();
+
+/* ==================== aktier ==================== */
+const P = D.positioner || [];
+const firstBuy = {};
+(D.handler || []).forEach(h => { if (h.side !== 'KØB') return; const k = h.depot + '|' + h.key; const i = idxOnOrAfter(new Date(h.dato + 'T00:00:00'));
+  if (firstBuy[k] == null || i < firstBuy[k]) firstBuy[k] = i; });
+const kp = (key, j) => { const K = D.kurser[key]; if (!K || j < K.i0) return null; const v = K.px[j - K.i0]; return v > 0 ? v : null; };
+function posPer(p, b) {
+  const K = D.kurser[p.key]; if (!K) return null;
+  const s = Math.max(b, K.i0); const p0 = kp(p.key, s), p1 = kp(p.key, N - 1); if (!p0 || !p1) return null;
+  const s2 = Math.max(s, firstBuy[p.depot + '|' + p.key] || 0); const q0 = kp(p.key, s2) || p0;
+  return {pct: p1 / p0 - 1, kr: p.vaerdi - p.antal * q0 * (p.kurs_dkk / p1), since: s2};
+}
+function spark(key, b, w = 92, h = 28) {
+  const K = D.kurser[key]; if (!K) return '';
+  const s = Math.max(b, K.i0); const pts = []; const step = Math.max(1, Math.floor((N - s) / 60));
+  for (let j = s; j < N; j += step) { const v = kp(key, j); if (v) pts.push(v); }
+  const lv = kp(key, N - 1); if (lv) pts.push(lv);
+  if (pts.length < 2) return '';
+  const mn = Math.min(...pts), mx = Math.max(...pts), rg = mx - mn || 1;
+  const xy = pts.map((v, i) => `${(i / (pts.length - 1) * w).toFixed(1)},${(h - 2 - (v - mn) / rg * (h - 4)).toFixed(1)}`).join(' ');
+  const col = pts[pts.length - 1] >= pts[0] ? GOOD : BAD; const id = 'g' + hash(key + b);
+  return `<svg class="spark" width="${w}" height="${h}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".35"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><polygon points="0,${h} ${xy} ${w},${h}" fill="url(#${id})"/><polyline points="${xy}" fill="none" stroke="${col}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+}
+function divColor(v, m) { const t = Math.max(-1, Math.min(1, (v || 0) / (m || 1)));
+  const mix = (a, b, k) => { const pa = [1, 3, 5].map(i => parseInt(a.substr(i, 2), 16)), pb = [1, 3, 5].map(i => parseInt(b.substr(i, 2), 16));
+    return '#' + pa.map((x, i) => Math.round(x + (pb[i] - x) * k).toString(16).padStart(2, '0')).join(''); };
+  return t >= 0 ? mix(NEUTRAL, '#1f9d5c', Math.pow(t, .8)) : mix(NEUTRAL, '#c94a4b', Math.pow(-t, .8)); }
+
+/* ==================== skat ==================== */
+const prog = (x, lim) => x <= 0 ? 0 : .27 * Math.min(x, lim) + .42 * Math.max(0, x - lim);
+function limitFor(year) { const pp = (D.graense_person || {})[year]; const row = (D.skat || []).find(r => r.aar === year);
+  const person = pp || (row ? row.graense / (D.gift ? 2 : 1) : 79400); return person * (ST.gift ? 2 : 1); }
+function taxFor(ai, year) { const lim = limitFor(year); const sp = ST.gift ? (year === CUR_YEAR ? (+ST.spouse || 0) : 0) : 0;
+  const tot = prog(Math.max(0, ai + sp), lim) - prog(Math.max(0, sp), lim);
+  return {lim, sp, tax: Math.max(0, tot), rest: Math.max(0, lim - Math.max(0, ai + sp)), over: Math.max(0, ai + sp - lim)}; }
+
+/* ==================== ECharts-hjælpere ==================== */
+const AX = {axisLine: {lineStyle: {color: 'rgba(255,255,255,.12)'}}, axisTick: {show: false}, axisLabel: {color: '#7b839a', fontSize: 11}, splitLine: {lineStyle: {color: 'rgba(255,255,255,.05)'}}};
+const ax = o => Object.assign({}, JSON.parse(JSON.stringify(AX)), o || {});
+const TT = o => Object.assign({trigger: 'axis', confine: true, backgroundColor: 'rgba(12,17,28,.96)', borderColor: 'rgba(255,255,255,.12)', borderWidth: 1, padding: [10, 12],
+  textStyle: {color: '#eef1f7', fontSize: 12}, extraCssText: 'border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.55);',
+  axisPointer: {type: 'line', lineStyle: {color: 'rgba(255,255,255,.28)', type: 'dashed'}, label: {backgroundColor: '#1b2233'}}}, o || {});
+const ttRow = (c, l, v, k) => `<div style="display:flex;justify-content:space-between;gap:22px;align-items:center;margin-top:3px"><span style="display:flex;align-items:center;gap:7px;color:#b5bccb">${c ? dot(c) : ''}${l}</span><b style="font-variant-numeric:tabular-nums" class="${k || ''}">${v}</b></div>`;
+const ttHead = s => `<div style="font-weight:650;margin-bottom:4px">${s}</div>`;
+const base = o => Object.assign({backgroundColor: 'transparent', textStyle: {fontFamily: 'Inter,ui-sans-serif,system-ui,sans-serif'}, color: C,
+  animation: ST.anim, animationDuration: 900, animationDurationUpdate: 600, animationEasing: 'cubicOut',
+  grid: {left: 6, right: 18, top: 24, bottom: 6, containLabel: true}}, o);
+const LEG = {top: 0, right: 0, icon: 'roundRect', itemWidth: 12, itemHeight: 4, textStyle: {color: '#9aa3b5', fontSize: 12}};
 const charts = {};
-function mk(id, opt){ const el=$(id); if(!el) return; const c = charts[id] || echarts.init(el, null, {renderer:'canvas'}); c.setOption(Object.assign({color:C,backgroundColor:'transparent',textStyle:{fontFamily:'Inter,system-ui'},tooltip:TT},opt), true); charts[id]=c; return c; }
-window.addEventListener('resize',()=>Object.values(charts).forEach(c=>c.resize()));
+function chart(id) { const el = $(id); if (!el) return null; let c = echarts.getInstanceByDom(el); if (!c) { c = echarts.init(el, null, {renderer: 'canvas'}); charts[id] = c; } return c; }
+function draw(id, opt) { const c = chart(id); if (c) { c.off('click'); c.setOption(base(opt), true); } return c; }
+const gradient = (c, a1 = .38, a2 = 0) => new echarts.graphic.LinearGradient(0, 0, 0, 1, [{offset: 0, color: c + Math.round(a1 * 255).toString(16).padStart(2, '0')}, {offset: 1, color: c + Math.round(a2 * 255).toString(16).padStart(2, '0')}]);
+const xDates = b => S.dato.slice(b);
+function dateAxis(b, data) { const xs = data || xDates(b); const n = xs.length; const yrs = n > PPY * 2.2; const step = n > PPY * 7 ? 2 : 1;
+  const show = i => { if (n < 40) return i % 4 === 2; if (i === 0) return false; const a = xs[i - 1], c = xs[i]; if (yrs) return a.slice(0, 4) !== c.slice(0, 4) && (+c.slice(0, 4)) % step === 0;
+    if (a.slice(0, 7) === c.slice(0, 7)) return false; const m = +c.slice(5, 7); return n > PPY * 1.2 ? m % 3 === 1 : n < 40 ? true : true; };
+  return ax({type: 'category', data: xs, boundaryGap: false, axisTick: {show: false},
+    axisLabel: {color: '#7b839a', fontSize: 11, interval: (i) => show(i), formatter: v => { const d = new Date(v + 'T00:00:00'); if (n < 40) return d.getDate() + '. ' + MONTHS[d.getMonth()]; return yrs ? d.getFullYear() + '' : MONTHS[d.getMonth()] + (d.getMonth() === 0 ? ' ' + d.getFullYear() : ''); }}}); }
+const moneyAxis = o => ax(Object.assign({type: 'value', scale: true, axisLabel: {color: '#7b839a', fontSize: 11, formatter: v => kshort(v)}}, o || {}));
+const pctAxis = o => ax(Object.assign({type: 'value', axisLabel: {color: '#7b839a', fontSize: 11, formatter: v => pct(v, false, 0)}}, o || {}));
 
-// ---------- navigation ----------
-document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));
-  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.s));
-  setTimeout(()=>Object.values(charts).forEach(c=>c.resize()),30);
-});
-document.querySelectorAll('.bn').forEach(e=>e.textContent=D.benchmark.navn);
-document.querySelectorAll('.yr').forEach(e=>e.textContent=D.skat_i_aar.aar);
-$('meta').innerHTML = `Opdateret ${D.genereret} · ${D.positioner.length} positioner · ${Object.values(D.depoter).map(d=>d.navn).join(' og ')} &nbsp; <span class="badge">● Kun læsning</span>`;
-
-// ---------- KPI ----------
-const T = D.total, P = D.performance;
-$('k-total').textContent = kr(T.vaerdi);
-$('k-total-d').innerHTML = `<span class="${sgn(T.dag)}">${T.dag>=0?'+':''}${kr(T.dag)} i dag</span> · indskudt netto ${kr(P.indskudt_netto)} · gevinst i alt <span class="${sgn(P.gevinst_total)}">${kr(P.gevinst_total)}</span>`;
-$('k-unreal').innerHTML = `<span class="${sgn(T.urealiseret)}">${kr(T.urealiseret)}</span>`;
-$('k-unreal-d').textContent = `${pct(T.urealiseret/T.kostpris)} af kostprisen ${kr(T.kostpris)}`;
-$('k-ytd').innerHTML = `<span class="${sgn(P.afkast_ytd)}">${pct(P.afkast_ytd)}</span>`;
-$('k-ytd-d').innerHTML = `${D.benchmark.navn}: <span class="${sgn(P.bench_ytd)}">${pct(P.bench_ytd)}</span>`;
-
-// ---------- value chart ----------
-const H = D.historik;
-function drawValue(days){
-  let i0 = 0;
-  if(days>0){ const cut = new Date(Date.now()-days*864e5).toISOString().slice(0,10); i0 = H.dato.findIndex(d=>d>=cut); if(i0<0) i0=0; }
-  const sl = a => a? a.slice(i0).map((v,i)=>[H.dato[i0+i],v]):[];
-  const series = [
-    {name:'Din formue',type:'line',data:sl(H.total),itemStyle:{color:C[0]},showSymbol:false,lineStyle:{width:2,color:C[0]},
-     areaStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'rgba(51,140,237,.35)'},{offset:1,color:'rgba(51,140,237,0)'}])},z:3},
-    {name:'Indskudt',type:'line',step:'end',data:sl(H.indskud),showSymbol:false,itemStyle:{color:'#6b7387'},lineStyle:{width:1.5,color:'#6b7387',type:'dashed'}},
-  ];
-  if(H.bench) series.push({name:'Samme indskud i '+D.benchmark.navn,type:'line',data:sl(H.bench),showSymbol:false,itemStyle:{color:C[2]},lineStyle:{width:2,color:C[2]}});
-  mk('c-value',{grid:{left:70,right:20,top:40,bottom:30},legend:{top:0,textStyle:{color:'#9aa3b5'},icon:'roundRect'},
-    tooltip:{...TT,trigger:'axis',valueFormatter:v=>kr(v)},
-    xAxis:{type:'time',...AX,splitLine:{show:false}},
-    yAxis:{type:'value',...AX,axisLabel:{color:'#6b7387',formatter:v=>nf.format(v/1000)+'k'}},series});
+/* ==================== animationer og UI ==================== */
+function countTo(el, v, fmt) {
+  if (!el) return; const from = el._v == null ? 0 : el._v; el._v = v;
+  if (!ST.anim || !ok(v) || !ok(from)) { el.textContent = fmt(v); return; }
+  const t0 = performance.now(), dur = 1000; cancelAnimationFrame(el._raf);
+  const step = t => { const k = Math.min(1, (t - t0) / dur); const e = 1 - Math.pow(2, -10 * k); el.textContent = fmt(from + (v - from) * (k >= 1 ? 1 : e)); if (k < 1) el._raf = requestAnimationFrame(step); };
+  el._raf = requestAnimationFrame(step);
 }
-drawValue(0);
-document.querySelectorAll('#rng button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#rng button').forEach(x=>x.classList.toggle('on',x===b));drawValue(+b.dataset.r)});
-
-// ---------- allocation ----------
-function drawAlloc(k){
-  let rows = D.fordeling[k].slice();
-  if(rows.length>8){ const rest = rows.slice(7).reduce((a,r)=>a+r[1],0); rows = rows.slice(0,7).concat([['Øvrige',rest]]); }
-  const tot = rows.reduce((a,r)=>a+r[1],0);
-  rows = rows.reverse();
-  mk('c-alloc',{grid:{left:10,right:60,top:10,bottom:10,containLabel:true},
-    tooltip:{...TT,trigger:'item',formatter:p=>`${p.name}<br><b>${kr(p.value)}</b> · ${pct(p.value/tot,1).replace('+','')}`},
-    xAxis:{type:'value',show:false},yAxis:{type:'category',data:rows.map(r=>r[0]),axisLine:{show:false},axisTick:{show:false},axisLabel:{color:'#c9cfdb'}},
-    series:[{type:'bar',data:rows.map((r,i)=>({value:r[1],itemStyle:{color:C[(rows.length-1-i)%8],borderRadius:[0,4,4,0]}})),barWidth:14,
-      label:{show:true,position:'right',color:'#9aa3b5',formatter:p=>(p.value/tot*100).toFixed(0)+' %'}}]});
+function setK(id, v, fmt, klass) { const el = $(id); if (!el) return; countTo(el, v, fmt); if (klass !== undefined) el.className = el.className.replace(/\b(pos|neg|mut)\b/g, '').trim() + ' ' + klass; }
+function html(id, s) { const el = $(id); if (el) el.innerHTML = s; }
+function seg(el, items, value, onChange) {
+  el.innerHTML = '<div class="thumb"></div>' + items.map(([v, l]) => `<button data-v="${v}" class="${v === value ? 'on' : ''}">${l}</button>`).join('');
+  const move = () => { const on = el.querySelector('button.on'), th = el.querySelector('.thumb'); if (on && th) { th.style.left = on.offsetLeft + 'px'; th.style.width = on.offsetWidth + 'px'; } };
+  el._move = move;
+  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; el.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); move(); onChange(b.dataset.v); };
+  requestAnimationFrame(move);
 }
-drawAlloc('sektor');
-document.querySelectorAll('#allocSeg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#allocSeg button').forEach(x=>x.classList.toggle('on',x===b));drawAlloc(b.dataset.a)});
-
-// ---------- insights & warnings ----------
-const icon = {mulighed:'💡',risiko:'⚠️',god:'🚀',info:'ℹ️'};
-$('insights').innerHTML = D.indsigter.map(i=>`<div class="ins ${i.niveau}"><div class="t">${icon[i.niveau]||''} ${i.titel}</div><div class="x">${i.tekst}</div></div>`).join('');
-if(D.advarsler.length) $('warnings').innerHTML = `<div class="card"><h3>Datakvalitet</h3>${D.advarsler.map(w=>`<div class="warn">${w}</div>`).join('')}</div>`;
-
-// ---------- treemap ----------
-mk('c-tree',{tooltip:{...TT,formatter:p=>{const x=p.data.x;return x?`<b>${x.navn}</b><br>${kr(x.vaerdi)} · ${pct(x.vaegt).replace('+','')} af porteføljen<br>Urealiseret <span style="color:${x.urealiseret>=0?'#2fbf71':'#eb6263'}">${kr(x.urealiseret)} (${pct(x.urealiseret_pct)})</span>`:p.name}},
-  series:[{type:'treemap',roam:false,nodeClick:false,breadcrumb:{show:false},width:'100%',height:'100%',
-    itemStyle:{borderColor:'#07090f',borderWidth:2,gapWidth:2,borderRadius:6},
-    label:{show:true,formatter:p=>{const x=p.data.x;return x?`{n|${x.navn}}\n{p|${pct(x.urealiseret_pct,0)}}`:''},rich:{n:{fontSize:12,fontWeight:600,color:'#fff'},p:{fontSize:11,color:'rgba(255,255,255,.8)'}}},
-    data:D.positioner.map(x=>{const r=Math.max(-0.5,Math.min(0.5,x.urealiseret_pct||0));const c=r>=0?`rgba(47,191,113,${0.25+r*1.4})`:`rgba(235,98,99,${0.25-r*1.4})`;return {name:x.navn,value:x.vaerdi,x,itemStyle:{color:c}}})}]});
-
-// ---------- position table ----------
-function spark(arr){ if(!arr||arr.length<2) return ''; const w=90,h=26,mn=Math.min(...arr),mx=Math.max(...arr),r=mx-mn||1;
-  const pts=arr.map((v,i)=>`${(i/(arr.length-1)*w).toFixed(1)},${(h-(v-mn)/r*h).toFixed(1)}`).join(' ');
-  const col=arr[arr.length-1]>=arr[0]?'#2fbf71':'#eb6263'; return `<svg width="${w}" height="${h}"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.6"/></svg>`;}
-const posCols = [
-  ['Papir','navn',x=>`<div class="name">${x.navn}</div><div class="tick">${x.symbol||x.isin} · ${x.valuta}</div>`],
-  ['Konto','depot_navn',x=>`<span class="tag ${x.depot_type}">${x.depot_navn}</span>`],
-  ['Skat','klasse',x=>x.depot_type==='ask'?'<span class="tag ask">ASK 17 %</span>':`<span class="tag ${x.klasse}">${{aktie:'Realisation',lager:'Lager',udloddende:'Realisation'}[x.klasse]}</span>`],
-  ['Antal','antal',x=>nf2.format(x.antal),'r'],
-  ['Kurs','kurs_dkk',x=>nf2.format(x.kurs_dkk)+(x.kursKilde!=='Yahoo Finance'?' <span title="'+x.kursKilde+'">*</span>':''),'r'],
-  ['I dag','dag_pct',x=>`<span class="${sgn(x.dag_pct)}">${pct(x.dag_pct)}</span>`,'r'],
-  ['90 dage','spark',x=>spark(x.spark)],
-  ['Værdi','vaerdi',x=>num(x.vaerdi),'r'],
-  ['Vægt','vaegt',x=>`<span class="wbar"><i style="width:${Math.min(100,x.vaegt*100*3)}%"></i></span> ${(x.vaegt*100).toFixed(1)} %`,'r'],
-  ['Kostpris','kostpris',x=>num(x.kostpris)+(x.ukendt_kostpris?' ⚠️':''),'r'],
-  ['Urealiseret','urealiseret',x=>`<span class="${sgn(x.urealiseret)}">${num(x.urealiseret)}</span>`,'r'],
-  ['%','urealiseret_pct',x=>`<span class="${sgn(x.urealiseret_pct)}">${pct(x.urealiseret_pct)}</span>`,'r'],
-  ['P/E','pe',x=>x.pe?x.pe.toFixed(1):'–','r'],
-  ['Udb. %','udbytte_yield',x=>x.udbytte_yield?x.udbytte_yield.toFixed(1).replace('.',',')+' %':'–','r'],
-];
-function table(id, cols, rows, sortKey, dir=-1){
-  const el=$(id); let sk=sortKey, sd=dir;
-  function render(){
-    const r = rows.slice().sort((a,b)=>{const x=a[sk],y=b[sk]; if(typeof x==='string'||typeof y==='string') return sd*String(x||'').localeCompare(String(y||''),'da'); return sd*((x??-1e18)-(y??-1e18));});
-    el.innerHTML = `<thead><tr>${cols.map(c=>`<th class="${c[3]||''}" data-k="${c[1]}">${c[0]}${c[1]===sk?(sd>0?' ↑':' ↓'):''}</th>`).join('')}</tr></thead><tbody>${r.map(x=>`<tr>${cols.map(c=>`<td class="${c[3]||''}">${c[2](x)}</td>`).join('')}</tr>`).join('')}</tbody>`;
-    el.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k; if(k===sk) sd=-sd; else {sk=k; sd=-1;} render();});
-  } render();
+function simpleSeg(el, onChange) {
+  if (!el.querySelector('.thumb')) el.insertAdjacentHTML('afterbegin', '<div class="thumb"></div>');
+  const move = () => { const on = el.querySelector('button.on'), th = el.querySelector('.thumb'); if (on && th) { th.style.left = on.offsetLeft + 'px'; th.style.width = on.offsetWidth + 'px'; } };
+  el._move = move;
+  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; el.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); move(); onChange(b.dataset, b); };
+  requestAnimationFrame(move);
 }
-table('t-pos',posCols,D.positioner,'vaerdi');
-
-// ---------- tax ----------
-const S = D.skat_i_aar;
-const LIM = S.graense;
-const SPOUSE = Math.max(0,S.aegtefaelle||0);
-function ptax(inc){ inc=Math.max(0,inc); const tot=inc+SPOUSE; const t=Math.min(tot,LIM)*0.27+Math.max(0,tot-LIM)*0.42; return tot? t*inc/tot : 0; }
-function taxable(ai){ return Math.max(0, ai - (S.fremfoert_tab_brugt||0)); }
-$('s-ai').textContent = kr(S.aktieindkomst);
-$('s-ai-d').innerHTML = `Realiseret ${kr(S.realiseret)} · udbytte ${kr(S.udbytte)} · lager ${kr(S.lager)}`;
-$('s-tax').textContent = kr(S.skat);
-$('s-tax-d').innerHTML = S.rest_under_graense>=0 ? `<span class="pos">${kr(S.rest_under_graense)} under grænsen</span>` : `<span class="neg">${kr(-S.rest_under_graense)} over grænsen</span>`;
-if(D.ask){ $('s-ask').textContent = kr(S.ask_skat||0); $('s-ask-d').innerHTML = `17 % af årets afkast ${kr(S.ask_afkast)} · plads til ${kr(D.ask.plads)} mere (loft ${kr(D.ask.loft)})`; }
-$('s-lim-hint').textContent = `Grænsen for ${S.aar} er ${kr(LIM)}${D.gift?' (dobbelt, fordi du er gift'+(SPOUSE?', minus ægtefællens '+kr(SPOUSE):'')+')':''}. Skattepligtig aktieindkomst ${kr(S.skattepligtig)}.`;
-(function meter(){ const ai=S.skattepligtig+SPOUSE, mx=Math.max(LIM*1.25,ai*1.05); const m=$('meter');
-  m.querySelector('.a').style.width=(Math.min(ai,LIM)/mx*100)+'%';
-  m.querySelector('.b').style.left=(LIM/mx*100)+'%'; m.querySelector('.b').style.width=(Math.max(0,ai-LIM)/mx*100)+'%';
-  m.querySelector('.lim').style.left=(LIM/mx*100)+'%'; })();
-mk('c-ai-parts',{grid:{left:110,right:40,top:10,bottom:20},tooltip:{...TT,valueFormatter:v=>kr(v)},
-  xAxis:{type:'value',...AX,axisLabel:{color:'#6b7387',formatter:v=>nf.format(v/1000)+'k'}},
-  yAxis:{type:'category',data:['Lagerbeskatning','Udbytte','Realiseret'],axisLabel:{color:'#c9cfdb'},axisLine:{show:false},axisTick:{show:false}},
-  series:[{type:'bar',barWidth:14,data:[S.lager,S.udbytte,S.realiseret].map(v=>({value:Math.round(v),itemStyle:{color:v>=0?'#338ced':'#eb6263',borderRadius:4}})),
-    label:{show:true,position:'right',color:'#9aa3b5',formatter:p=>num(p.value)}}]});
-
-// simulator
-const cand = D.hoest.tab_kandidater.concat(D.hoest.gevinst_kandidater).sort((a,b)=>a.urealiseret-b.urealiseret);
-const sel = cand.map(()=>({on:false,f:1}));
-$('sim-lim').textContent = num(LIM);
-function simRender(){
-  $('t-sim').innerHTML = `<thead><tr><th></th><th>Papir</th><th class="r">Værdi</th><th class="r">Urealiseret</th><th>Andel</th><th class="r">Sælg stk.</th><th class="r">Realiseres</th></tr></thead><tbody>`+
-    cand.map((c,i)=>`<tr><td><input type="checkbox" data-i="${i}" ${sel[i].on?'checked':''}></td><td><div class="name">${c.navn}</div><div class="tick">${c.depot_navn}</div></td>
-    <td class="r">${num(c.vaerdi)}</td><td class="r ${sgn(c.urealiseret)}">${num(c.urealiseret)}</td>
-    <td><input type="range" min="0" max="100" value="${Math.round(sel[i].f*100)}" data-r="${i}"> ${Math.round(sel[i].f*100)} %</td>
-    <td class="r">${nf2.format(c.antal*sel[i].f)}</td><td class="r ${sgn(c.urealiseret)}">${sel[i].on?num(c.urealiseret*sel[i].f):'–'}</td></tr>`).join('')+'</tbody>';
-  $('t-sim').querySelectorAll('input[type=checkbox]').forEach(x=>x.onchange=()=>{sel[+x.dataset.i].on=x.checked;simRender();});
-  $('t-sim').querySelectorAll('input[type=range]').forEach(x=>x.oninput=()=>{sel[+x.dataset.r].f=x.value/100;sel[+x.dataset.r].on=true;simRender();});
-  const delta = cand.reduce((a,c,i)=>a+(sel[i].on?c.urealiseret*sel[i].f:0),0);
-  const a0=S.aktieindkomst, a1=a0+delta, t0=ptax(taxable(a0)), t1=ptax(taxable(a1));
-  $('sim-a0').textContent=kr(a0); $('sim-sel').innerHTML=`<span class="${sgn(delta)}">${kr(delta)}</span>`; $('sim-a1').textContent=kr(a1);
-  $('sim-t0').textContent=kr(t0); $('sim-t1').textContent=kr(t1);
-  const d=t1-t0; $('sim-save').innerHTML= Math.abs(d)<0.5 ? '<span class="mut">0 kr.</span>' : `<span class="${d<0?'pos':'neg'}">${d<0?'−':'+'}${kr(Math.abs(d))}</span>`;
-  const over = taxable(a1)+SPOUSE-LIM;
-  $('sim-note').innerHTML = (delta<0? 'Tab, der ikke bruges i år, fremføres til senere år. ' : '') + (over>0? `Efter valget ligger du ${kr(over)} over grænsen.` : `Efter valget er der ${kr(-over)} tilbage under grænsen.`) + (delta>0?' Ved gevinst-høst betaler du 27 % nu i stedet for måske 42 % senere, og du kan købe aktien tilbage med det samme.':'');
+function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 1800); }
+let io;
+function reveal(root) {
+  const els = (root || document).querySelectorAll('.rv:not(.in)');
+  if (!ST.anim || !('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
+  if (!io) io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .08, rootMargin: '0px 0px -30px 0px'});
+  els.forEach(e => io.observe(e));
 }
-simRender();
-$('sim-clear').onclick=()=>{sel.forEach(s=>{s.on=false;s.f=1});simRender();};
-$('sim-auto').onclick=()=>{sel.forEach(s=>{s.on=false;s.f=1}); let need=taxable(S.aktieindkomst)+SPOUSE-LIM;
-  cand.forEach((c,i)=>{ if(need>0 && c.urealiseret<0){ const f=Math.min(1,need/(-c.urealiseret)); sel[i]={on:true,f}; need+=c.urealiseret*f; }}); simRender();};
-$('sim-gain').onclick=()=>{sel.forEach(s=>{s.on=false;s.f=1}); let room=LIM-taxable(S.aktieindkomst)-SPOUSE;
-  cand.slice().reverse().forEach(c=>{const i=cand.indexOf(c); if(room>0 && c.urealiseret>0){ const f=Math.min(1,room/c.urealiseret); sel[i]={on:true,f}; room-=c.urealiseret*f; }}); simRender();};
-
-table('t-years',[
-  ['År','aar',x=>x.aar],
-  ['Realiseret','realiseret',x=>num(x.realiseret),'r'],
-  ['Udbytte','udbytte',x=>num(x.udbytte),'r'],
-  ['Lager','lager',x=>num(x.lager)+(x.lager_estimat?'*':''),'r'],
-  ['Aktieindkomst','aktieindkomst',x=>`<b>${num(x.aktieindkomst)}</b>`,'r'],
-  ['Fremført tab brugt','fremfoert_tab_brugt',x=>num(x.fremfoert_tab_brugt),'r'],
-  ['Tab til fremførsel','fremfoert_tab_ud',x=>num(x.fremfoert_tab_ud),'r'],
-  ['Grænse','graense',x=>num(x.graense),'r'],
-  ['Skat (beregnet)','skat',x=>num(x.skat),'r'],
-  ['ASK afkast','ask_afkast',x=>num(x.ask_afkast),'r'],
-  ['ASK skat','ask_skat',x=>num(x.ask_skat),'r'],
-  ['ASK skat (Nordnet)','ask_skat_nordnet',x=>num(x.ask_skat_nordnet),'r'],
-], D.skat.filter(y=>y.aktieindkomst||y.ask_afkast), 'aar', -1);
-table('t-real',[
-  ['Dato','dato',x=>x.dato],['Papir','navn',x=>`<div class="name">${x.navn}</div>`],
-  ['Konto','depot_navn',x=>`<span class="tag">${x.depot_navn}</span>`],
-  ['Antal','antal',x=>nf2.format(x.antal),'r'],['Salgssum','salgssum',x=>num(x.salgssum),'r'],
-  ['Kostpris','kostpris',x=>num(x.kostpris)+(x.ukendt_kostpris?' ⚠️':''),'r'],
-  ['Gevinst DKK','gevinst',x=>`<span class="${sgn(x.gevinst)}">${num(x.gevinst)}</span>`,'r'],
-  ['Nordnet','nordnet',x=>x.nordnet==null?'–':`<span class="mut">${num(x.nordnet)} ${x.nordnet_valuta||''}</span>`,'r'],
-], D.realiseret, 'dato', -1);
-
-// ---------- performance ----------
-const kp = [['1 måned','1m'],['I år','ytd'],['1 år','1aar'],['3 år','3aar']];
-$('perf-kpis').innerHTML = kp.map(([l,k])=>`<div class="card kpi"><h3>${l}</h3><div class="v ${sgn(P['afkast_'+k])}">${pct(P['afkast_'+k])}</div><div class="d">${D.benchmark.navn}: <span class="${sgn(P['bench_'+k])}">${pct(P['bench_'+k])}</span></div></div>`).join('');
-function drawTwr(days){
-  const ok = H.dato.map((d,i)=>H.twr[i]!=null);
-  let i0 = ok.indexOf(true); if(i0<0) i0=0;
-  if(days>0){ const cut=new Date(Date.now()-days*864e5).toISOString().slice(0,10); const j=H.dato.findIndex(d=>d>=cut); if(j>i0) i0=j; }
-  const reb = a => { if(!a) return null; const b=a[i0]??0; return a.slice(i0).map((v,i)=>[H.dato[i0+i], v==null?null:(1+v)/(1+b)-1]); };
-  mk('c-twr',{grid:{left:60,right:20,top:36,bottom:30},legend:{top:0,textStyle:{color:'#9aa3b5'}},tooltip:{...TT,trigger:'axis',valueFormatter:v=>pct(v)},
-    xAxis:{type:'time',...AX,splitLine:{show:false}},yAxis:{type:'value',...AX,axisLabel:{color:'#6b7387',formatter:v=>Math.round(v*100)+' %'}},
-    series:[{name:'Din portefølje',type:'line',data:reb(H.twr),showSymbol:false,itemStyle:{color:C[0]},lineStyle:{width:2,color:C[0]}},
-            H.bench_twr?{name:D.benchmark.navn,type:'line',data:reb(H.bench_twr),showSymbol:false,itemStyle:{color:C[2]},lineStyle:{width:2,color:C[2]}}:null].filter(Boolean)});
+function sortable(table, rows, cols, rowHtml, opts) {
+  opts = opts || {}; let sk = opts.sort || null, sd = opts.dir || -1;
+  const render = () => {
+    const r = rows.slice(); if (sk) { const c = cols.find(c => c.k === sk); const g = c.v || (x => x[sk]);
+      r.sort((a, b) => { const x = g(a), y = g(b); if (x == null) return 1; if (y == null) return -1; return (typeof x === 'string' ? x.localeCompare(y, 'da') : x - y) * sd; }); }
+    table.innerHTML = '<thead><tr>' + cols.map(c => `<th data-k="${c.k}" class="${c.r ? 'r' : ''} ${c.k === sk ? 'sorted' : ''}">${c.l}${c.k === sk ? (sd > 0 ? ' ↑' : ' ↓') : ''}</th>`).join('') + '</tr></thead><tbody>' +
+      (r.length ? r.map(rowHtml).join('') : `<tr><td colspan="${cols.length}" class="empty">Intet at vise i perioden</td></tr>`) + '</tbody>' + (opts.foot ? opts.foot(r) : '');
+    table.querySelectorAll('th').forEach(th => th.onclick = () => { const k = th.dataset.k; if (sk === k) sd = -sd; else { sk = k; sd = -1; } render(); });
+    if (opts.onRow) table.querySelectorAll('tbody tr[data-i]').forEach(tr => tr.onclick = () => opts.onRow(+tr.dataset.i));
+  };
+  render();
 }
-drawTwr(0);
-document.querySelectorAll('#rng2 button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#rng2 button').forEach(x=>x.classList.toggle('on',x===b));drawTwr(+b.dataset.r)});
-$('astart').textContent=P.aktiv_start;
-const stats=[['Årligt afkast siden '+P.aktiv_start,pct(P.aarligt)],['Årligt afkast, '+D.benchmark.navn,pct(P.bench_aarligt)],['Volatilitet (år)',pct(P.volatilitet).replace('+','')],
-  ['Største fald',pct(P.max_drawdown)],['Sharpe-ratio',P.sharpe?P.sharpe.toFixed(2):'–'],['Beta mod benchmark (2 år)',P.beta?P.beta.toFixed(2):'–'],
-  ['Effektivt antal positioner',(1/T.hhi).toFixed(1)],['Kontanter',kr(T.kontanter)]];
-$('stats').innerHTML = stats.map(s=>`<div class="stat"><span class="mut">${s[0]}</span><b>${s[1]}</b></div>`).join('');
-mk('c-dd',{grid:{left:55,right:20,top:10,bottom:30},tooltip:{...TT,trigger:'axis',valueFormatter:v=>pct(v)},
-  xAxis:{type:'time',...AX,splitLine:{show:false}},yAxis:{type:'value',max:0,...AX,axisLabel:{color:'#6b7387',formatter:v=>Math.round(v*100)+' %'}},
-  series:[{type:'line',data:H.dato.map((d,i)=>[d,H.drawdown[i]]).filter(x=>x[1]!=null),showSymbol:false,lineStyle:{width:1.5,color:'#eb6263'},areaStyle:{color:'rgba(235,98,99,.18)'}}]});
-(function(){ const yrs=[...new Set(D.maanedsafkast.map(m=>m[0]))]; const mm=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
-  mk('c-month',{grid:{left:50,right:20,top:10,bottom:50},tooltip:{...TT,formatter:p=>`${mm[p.data[0]]} ${yrs[p.data[1]]}: <b>${pct(p.data[2])}</b>`},
-   xAxis:{type:'category',data:mm,...AX,splitArea:{show:false}},yAxis:{type:'category',data:yrs.map(String),...AX},
-   visualMap:{min:-0.1,max:0.1,calculable:false,orient:'horizontal',left:'center',bottom:0,itemHeight:120,textStyle:{color:'#9aa3b5'},formatter:v=>Math.round(v*100)+' %',inRange:{color:['#eb6263','#3a2a33','#232838','#1f3a33','#2fbf71']}},
-   series:[{type:'heatmap',data:D.maanedsafkast.map(m=>[m[1]-1,yrs.indexOf(m[0]),m[2]]),itemStyle:{borderColor:'#0f1420',borderWidth:2,borderRadius:4},
-     label:{show:true,color:'#dfe4ee',fontSize:10,formatter:p=>(p.data[2]*100).toFixed(1)}}]}); })();
-if(D.korrelation){ const K={...D.korrelation, navne:D.korrelation.navne.map(n=>n.length>24?n.slice(0,23)+'…':n)}, data=[]; K.matrix.forEach((r,i)=>r.forEach((v,j)=>data.push([j,i,v])));
-  mk('c-corr',{grid:{left:200,right:30,top:10,bottom:120},tooltip:{...TT,formatter:p=>`${K.navne[p.data[1]]} × ${K.navne[p.data[0]]}: <b>${p.data[2].toFixed(2)}</b>`},
-   xAxis:{type:'category',data:K.navne,axisLabel:{color:'#9aa3b5',rotate:40,fontSize:11},axisLine:{show:false}},yAxis:{type:'category',data:K.navne,axisLabel:{color:'#9aa3b5',fontSize:11},axisLine:{show:false}},
-   visualMap:{min:-1,max:1,show:false,inRange:{color:['#338ced','#1d2740','#232838','#4a2a2c','#eb6263']}},
-   series:[{type:'heatmap',data,itemStyle:{borderColor:'#0f1420',borderWidth:2,borderRadius:3},label:{show:true,color:'#dfe4ee',fontSize:10,formatter:p=>p.data[2].toFixed(1)}}]}); }
-else $('c-corr').innerHTML='<div class="mut" style="padding:40px">For lidt kursdata til korrelationer.</div>';
 
-// ---------- dividends ----------
-const UD = D.udbytte, yr=D.skat_i_aar.aar;
-const uy = UD.filter(u=>u.aar===yr).reduce((a,u)=>a+u.beloeb,0), uys=UD.filter(u=>u.aar===yr).reduce((a,u)=>a+u.skat,0);
-const ua = UD.reduce((a,u)=>a+u.beloeb,0), uas=UD.reduce((a,u)=>a+u.skat,0);
-$('u-ytd').textContent=kr(uy); $('u-ytd-d').textContent=`Udbytteskat trukket: ${kr(uys)}`;
-$('u-all').textContent=kr(ua); $('u-all-d').textContent=`Udbytteskat i alt: ${kr(uas)}`;
-$('u-fwd').textContent=kr(D.udbytte_forventet);
-if(D.udbytte_aar && D.udbytte_aar.aar){ const ser=Object.entries(D.udbytte_aar.serier);
-  mk('c-div',{grid:{left:50,right:20,top:36,bottom:30},legend:{top:0,textStyle:{color:'#9aa3b5'}},tooltip:{...TT,trigger:'axis',valueFormatter:v=>kr(v)},
-   xAxis:{type:'category',data:D.udbytte_aar.aar,...AX},yAxis:{type:'value',...AX},
-   series:ser.map(([n,v],i)=>({name:n,type:'bar',stack:'a',data:v,barWidth:'50%',itemStyle:{color:C[i===0?0:6],borderColor:'#0f1420',borderWidth:1,borderRadius:i===ser.length-1?[4,4,0,0]:0}}))}); }
-(function(){ const m={}; UD.forEach(u=>{m[u.navn]=(m[u.navn]||0)+u.beloeb}); const r=Object.entries(m).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10).reverse();
-  mk('c-divtop',{grid:{left:10,right:70,top:10,bottom:10,containLabel:true},tooltip:{...TT,valueFormatter:v=>kr(v)},xAxis:{type:'value',show:false},
-   yAxis:{type:'category',data:r.map(x=>x[0]),axisLabel:{color:'#c9cfdb'},axisLine:{show:false},axisTick:{show:false}},
-   series:[{type:'bar',barWidth:12,data:r.map(x=>Math.round(x[1])),itemStyle:{color:C[2],borderRadius:[0,4,4,0]},label:{show:true,position:'right',color:'#9aa3b5',formatter:p=>num(p.value)}}]}); })();
+/* ==================== OVERBLIK ==================== */
+let ovMode = 'kr', allocKey = 'sektor';
+function renderOverblik() {
+  const p = per.overblik, b = baseIdx(p), rb = retBase(p), st = stats(rb, ST.bench), bn = S.benchmarks[ST.bench];
+  const tot = D.total, pf = D.performance || {};
+  html('ov-sub', `Opdateret ${esc(D.genereret)} · ${P.length} aktier og fonde på ${Object.keys(D.depoter).length} konti`);
+  countTo($('ov-total'), tot.vaerdi, v => kr(v));
+  const dagPct = tot.dag / Math.max(1, tot.vaerdi - tot.dag);
+  html('ov-chips', `<span class="chip ${tot.dag >= 0 ? 'g' : 'r'}">I dag <b class="m">${kr(tot.dag, true)}</b> ${pct(dagPct, true, 2)}</span>
+    <span class="chip">Beholdning <b class="m">${kr(tot.beholdning)}</b></span><span class="chip">Kontanter <b class="m">${kr(tot.kontanter)}</b></span>
+    <span class="chip">Indskudt netto <b class="m">${kr(CUMF[N - 1])}</b></span>`);
+  setK('ov-twr', st.tot, v => pct(v), cls(st.tot));
+  const diff = st.btot != null ? st.tot - st.btot : null;
+  html('ov-twr-d', bn ? `${esc(bn.navn)} ${pct(st.btot)} · <span class="${cls(diff)}">${diff == null ? '' : (diff >= 0 ? 'foran med ' : 'bagud med ') + pct(Math.abs(diff), false)}</span>${rb > b ? '<br><span class="dim">Målt fra ' + fd(S.dato[rb]) + '</span>' : ''}` : '');
+  const g2 = T[N - 1] - T[b] - (CUMF[N - 1] - CUMF[b]);
+  setK('ov-gain', g2, v => kr(v, true), cls(g2));
+  html('ov-gain-d', `Værdi ${PNAME[p]} efter indskud og hævninger.<br>Netto indskudt i perioden: <span class="m">${kr(CUMF[N - 1] - CUMF[b], true)}</span>`);
+  setK('ov-unreal', tot.urealiseret, v => kr(v, true), cls(tot.urealiseret));
+  html('ov-unreal-d', `${pct(tot.urealiseret / Math.max(1, tot.kostpris))} af kostprisen ${kr(tot.kostpris)}`);
+  const sy = D.skat_i_aar || {}; const tx = taxFor(sy.aktieindkomst || 0, CUR_YEAR);
+  setK('ov-tax', tx.tax, v => kr(v));
+  html('ov-tax-d', (sy.aktieindkomst || 0) < 0 ? `Aktieindkomst ${kr(sy.aktieindkomst)} Du har ${kr(tx.rest + -sy.aktieindkomst)} til 27 %.` : `Aktieindkomst ${kr(sy.aktieindkomst)} · ${kr(tx.rest)} under grænsen`);
+  setK('ov-div', D.udbytte_forventet, v => kr(v));
+  html('ov-div-d', `Direkte afkast ${pct(D.udbytte_forventet / Math.max(1, tot.beholdning), false, 2)}`);
+  const ask = D.ask || {};
+  setK('ov-ask', ask.plads, v => kr(v));
+  html('ov-ask-d', ask.loft ? `Loft ${kr(ask.loft)} · næste år ${kr(ask.loft_naeste)}` : 'Ingen aktiesparekonto');
+  html('ov-value-hint', ST.visBench && bn ? `Din værdi, dine samlede indskud, og hvad de samme indskud var blevet til i ${esc(bn.navn)} fra periodens start.` : 'Din værdi mod dine samlede indskud.');
 
-// ---------- trades ----------
-const fy=Object.keys(D.gebyrer);
-mk('c-fees',{grid:{left:50,right:20,top:10,bottom:30},tooltip:{...TT,trigger:'axis',valueFormatter:v=>kr(v)},xAxis:{type:'category',data:fy,...AX},yAxis:{type:'value',...AX},
-  series:[{type:'bar',data:fy.map(y=>Math.round(D.gebyrer[y])),barWidth:'50%',itemStyle:{color:C[3],borderRadius:[4,4,0,0]}}]});
-(function(){ const b={},s={}; D.handler.forEach(t=>{const y=t.dato.slice(0,4); if(t.side==='KØB') b[y]=(b[y]||0)+t.beloeb_dkk; else s[y]=(s[y]||0)+t.beloeb_dkk;});
-  const ys=[...new Set(Object.keys(b).concat(Object.keys(s)))].sort();
-  mk('c-flow',{grid:{left:60,right:20,top:30,bottom:30},legend:{top:0,textStyle:{color:'#9aa3b5'}},tooltip:{...TT,trigger:'axis',valueFormatter:v=>kr(v)},xAxis:{type:'category',data:ys,...AX},yAxis:{type:'value',...AX,axisLabel:{color:'#6b7387',formatter:v=>nf.format(v/1000)+'k'}},
-   series:[{name:'Køb',type:'bar',data:ys.map(y=>Math.round(b[y]||0)),itemStyle:{color:C[0],borderRadius:[4,4,0,0]}},{name:'Salg',type:'bar',data:ys.map(y=>Math.round(s[y]||0)),itemStyle:{color:C[1],borderRadius:[4,4,0,0]}}]}); })();
-table('t-trades',[['Dato','dato',x=>x.dato],['','side',x=>`<span class="tag">${x.side}</span>`],['Papir','navn',x=>x.navn],['Antal','antal',x=>nf2.format(x.antal),'r'],['Kurs','kurs',x=>x.kurs==null?'–':nf2.format(x.kurs),'r'],['Beløb DKK','beloeb_dkk',x=>num(x.beloeb_dkk),'r'],['Kurtage','kurtage',x=>num(x.kurtage),'r']], D.handler, 'dato', -1);
+  // formue over tid
+  const xs = xDates(b), series = [];
+  if (ovMode === 'depot') {
+    Object.entries(S.depoter).forEach(([n, arr], i) => series.push({name: n, type: 'line', stack: 'd', smooth: .2, symbol: 'none', sampling: 'lttb', data: arr.slice(b),
+      lineStyle: {width: 1.5, color: [C[0], C[6], C[2]][i]}, itemStyle: {color: [C[0], C[6], C[2]][i]}, areaStyle: {color: gradient([C[0], C[6], C[2]][i], .45, .05)}}));
+  } else {
+    series.push({name: 'Værdi', type: 'line', smooth: .15, symbol: 'none', sampling: 'lttb', data: T.slice(b), z: 3,
+      lineStyle: {width: 2.2, color: C[0], shadowBlur: 14, shadowColor: 'rgba(51,140,237,.6)'}, itemStyle: {color: C[0]}, areaStyle: {color: gradient(C[0], .42, 0)}});
+    series.push({name: 'Indskudt netto', type: 'line', step: 'end', symbol: 'none', data: CUMF.slice(b), lineStyle: {width: 1.4, color: '#8a91a3', type: 'dashed'}, itemStyle: {color: '#8a91a3'}});
+    if (ST.visBench && bn) { const bm = benchMoney(ST.bench, b);
+      series.push({name: 'Samme indskud i ' + bn.navn, type: 'line', smooth: .15, symbol: 'none', sampling: 'lttb', data: bm, lineStyle: {width: 1.8, color: C[1]}, itemStyle: {color: C[1]}}); }
+  }
+  const c = draw('c-value', {legend: Object.assign({}, LEG), grid: {left: 6, right: 18, top: 34, bottom: 46, containLabel: true},
+    tooltip: TT({formatter: ps => { const i = b + ps[0].dataIndex; let s = ttHead(fd(S.dato[i]));
+      ps.forEach(x => s += ttRow(x.color, x.seriesName, krT(x.value)));
+      if (ovMode !== 'depot') { const g = T[i] - CUMF[i]; s += `<div style="border-top:1px solid rgba(255,255,255,.1);margin:6px 0 2px"></div>` + ttRow(null, 'Gevinst i alt', krT(g, true), cls(g));
+        const bmv = ps.find(x => x.seriesName.startsWith('Samme')); if (bmv && ok(bmv.value)) s += ttRow(null, 'Forskel til indeks', krT(T[i] - bmv.value, true), cls(T[i] - bmv.value)); }
+      return s; }}),
+    xAxis: dateAxis(b), yAxis: moneyAxis(), series,
+    dataZoom: [{type: 'inside'}, {type: 'slider', height: 22, bottom: 6, borderColor: 'transparent', backgroundColor: 'rgba(255,255,255,.03)', fillerColor: 'rgba(124,156,255,.12)',
+      dataBackground: {lineStyle: {color: 'rgba(124,156,255,.5)'}, areaStyle: {color: 'rgba(124,156,255,.12)'}}, handleStyle: {color: '#7c9cff', borderColor: '#7c9cff'}, textStyle: {color: '#7b839a'}, labelFormatter: (_, v) => v ? fd(v) : ''}]});
+
+  // fordeling
+  const AF = {sektor: 'sektor', land: 'land', valuta: 'valuta', depot: 'depot_navn', klasse: 'klasse'};
+  const al = (D.fordeling[allocKey] || []).slice().sort((a, b2) => b2[1] - a[1]);
+  const sum = al.reduce((s, x) => s + x[1], 0);
+  const ac = draw('c-alloc', {tooltip: {trigger: 'item', confine: true, backgroundColor: 'rgba(12,17,28,.96)', borderColor: 'rgba(255,255,255,.12)', textStyle: {color: '#eef1f7'}, extraCssText: 'border-radius:12px;',
+      formatter: x => { const names = P.filter(q => String(q[AF[allocKey]]) === x.name).sort((a, b2) => b2.vaerdi - a.vaerdi).slice(0, 6);
+        return ttHead(esc(x.name)) + ttRow(x.color, 'Værdi', krT(x.value)) + ttRow(null, 'Andel', pct(x.value / sum, false)) + (names.length ? '<div style="margin-top:6px;color:#7b839a">' + names.map(q => esc(q.navn)).join('<br>') + '</div>' : ''); }},
+    legend: {bottom: 0, left: 'center', icon: 'circle', itemWidth: 8, itemHeight: 8, textStyle: {color: '#9aa3b5', fontSize: 11.5}, type: 'scroll', pageTextStyle: {color: '#9aa3b5'}},
+    series: [{type: 'pie', radius: ['50%', '76%'], center: ['50%', '44%'], padAngle: 2, itemStyle: {borderRadius: 6, borderColor: '#0d121d', borderWidth: 2},
+      label: {show: true, position: 'center', formatter: () => `{a|${ST.priv ? '••••' : kshort(sum)}}\n{b|i alt}`, rich: {a: {fontSize: 22, fontWeight: 700, color: '#eef1f7'}, b: {fontSize: 12, color: '#7b839a', padding: [4, 0, 0, 0]}}},
+      emphasis: {scale: true, scaleSize: 8, label: {show: true, formatter: x => `{a|${pct(x.value / sum, false, 0)}}\n{b|${x.name}}`}}, labelLine: {show: false},
+      data: al.map((x, i) => ({name: String(x[0]), value: x[1], itemStyle: {color: C[i % C.length]}}))}]});
+  ac.on('click', x => { bhFilter = {f: AF[allocKey], v: x.name}; go('beholdning'); });
+
+  // vindere og tabere
+  const mv = P.map(q => Object.assign({q}, posPer(q, b) || {})).filter(x => ok(x.pct));
+  const byPct = mv.slice().sort((a, b2) => a.pct - b2.pct);
+  const m1 = draw('c-movers', {grid: {left: 6, right: 54, top: 6, bottom: 6, containLabel: true},
+    tooltip: TT({trigger: 'item', formatter: x => { const o = byPct[x.dataIndex]; return ttHead(esc(o.q.navn)) + ttRow(null, 'Kursudvikling', pct(o.pct), cls(o.pct)) + ttRow(null, 'Gevinst i kr. (ca.)', krT(o.kr, true), cls(o.kr)) + ttRow(null, 'Værdi nu', krT(o.q.vaerdi)) + '<div style="color:#7b839a;margin-top:6px">Klik for detaljer</div>'; }}),
+    xAxis: pctAxis({splitLine: {show: false}, axisLabel: {show: false}}), yAxis: ax({type: 'category', data: byPct.map(o => o.q.navn.length > 22 ? o.q.navn.slice(0, 21) + '…' : o.q.navn), axisLabel: {color: '#b5bccb', fontSize: 11.5}}),
+    series: [{type: 'bar', barWidth: '62%', data: byPct.map(o => ({value: o.pct, itemStyle: {color: o.pct >= 0 ? GOOD : BAD, borderRadius: o.pct >= 0 ? [0, 4, 4, 0] : [4, 0, 0, 4]}})),
+      label: {show: true, position: 'right', color: '#b5bccb', fontSize: 11, formatter: x => pct(x.value, true, 0)}, emphasis: {itemStyle: {shadowBlur: 16, shadowColor: 'rgba(255,255,255,.25)'}}}]});
+  $('c-movers').style.height = Math.max(260, byPct.length * 24 + 20) + 'px'; m1.resize();
+  m1.on('click', x => openDrawer(P.indexOf(byPct[x.dataIndex].q)));
+  const byKr = mv.slice().sort((a, b2) => a.kr - b2.kr);
+  const m2 = draw('c-contrib', {grid: {left: 6, right: 70, top: 6, bottom: 6, containLabel: true},
+    tooltip: TT({trigger: 'item', formatter: x => { const o = byKr[x.dataIndex]; return ttHead(esc(o.q.navn)) + ttRow(null, 'Gevinst i kr. (ca.)', krT(o.kr, true), cls(o.kr)) + ttRow(null, 'Andel af porteføljen', pct(o.q.vaegt, false)) + (o.since > b ? ttRow(null, 'Købt', fd(S.dato[o.since])) : ''); }}),
+    xAxis: moneyAxis({scale: false, splitLine: {show: false}, axisLabel: {show: false}}), yAxis: ax({type: 'category', data: byKr.map(o => o.q.navn.length > 22 ? o.q.navn.slice(0, 21) + '…' : o.q.navn), axisLabel: {color: '#b5bccb', fontSize: 11.5}}),
+    series: [{type: 'bar', barWidth: '62%', data: byKr.map(o => ({value: o.kr, itemStyle: {color: o.kr >= 0 ? C[0] : C[1], borderRadius: o.kr >= 0 ? [0, 4, 4, 0] : [4, 0, 0, 4]}})),
+      label: {show: true, position: 'right', color: '#b5bccb', fontSize: 11, formatter: x => ST.priv ? '' : kshort(x.value)}}]});
+  $('c-contrib').style.height = $('c-movers').style.height; m2.resize();
+  m2.on('click', x => openDrawer(P.indexOf(byKr[x.dataIndex].q)));
+
+  // indsigter
+  $('ov-ins-wrap').style.display = ST.ins ? '' : 'none';
+  const IC = {mulighed: ['↗', GOOD], risiko: ['!', BAD], god: ['✓', C[0]], info: ['i', C[3]]};
+  html('insights', (D.indsigter || []).map((x, i) => { const ic = IC[x.niveau] || IC.info;
+    return `<div class="ins ${esc(x.niveau)} card lift rv" style="--d:${i * 70}ms"><div class="t"><span class="ic" style="background:${ic[1]}33;color:${ic[1]}">${ic[0]}</span>${esc(x.titel)}</div><div class="x">${esc(x.tekst)}</div></div>`; }).join(''));
+  html('warnings', (D.advarsler || []).map(w => `<div class="warn">${esc(w)}</div>`).join(''));
+}
+
+/* ==================== BEHOLDNING ==================== */
+let bhFilter = null, bhDepot = 'alle', bhSearch = '', treeMode = 'periode';
+function renderBeholdning() {
+  const p = per.beholdning, b = baseIdx(p);
+  const rows = P.map((q, i) => Object.assign({}, q, {i, per: posPer(q, b)}));
+  const tot = D.total;
+  html('bh-sub', `${P.length} positioner · kursudvikling ${PNAME[p]}`);
+  setK('bh-v', tot.beholdning, v => kr(v)); html('bh-v-d', `Plus kontanter ${kr(tot.kontanter)}`);
+  setK('bh-k', tot.kostpris, v => kr(v)); html('bh-k-d', 'Det, du har betalt inkl. kurtage');
+  setK('bh-u', tot.urealiseret, v => kr(v, true), cls(tot.urealiseret)); html('bh-u-d', pct(tot.urealiseret / Math.max(1, tot.kostpris)) + ' samlet');
+  const pk = rows.reduce((s, r) => s + (r.per ? r.per.kr : 0), 0);
+  setK('bh-p', pk, v => kr(v, true), cls(pk)); html('bh-p-d', 'Ca. gevinst ' + PNAME[p] + ' på det, du ejer nu');
+
+  // filtre
+  const deps = [['alle', 'Alle konti']].concat(Object.values(D.depoter).map(d => [d.navn, d.navn]));
+  html('bh-filters', deps.map(([v, l]) => `<button class="fchip ${bhDepot === v ? 'on' : ''}" data-d="${esc(v)}">${esc(l)}</button>`).join('') +
+    (bhFilter ? `<button class="fchip on" data-x="1">${esc(bhFilter.v)}<span class="x">✕</span></button>` : ''));
+  $('bh-filters').onclick = e => { const t = e.target.closest('.fchip'); if (!t) return; if (t.dataset.x) bhFilter = null; else bhDepot = t.dataset.d; renderBeholdning(); };
+  const q = bhSearch.toLowerCase();
+  const vis = rows.filter(r => (bhDepot === 'alle' || r.depot_navn === bhDepot) && (!bhFilter || String(r[bhFilter.f]) === bhFilter.v) &&
+    (!q || [r.navn, r.symbol, r.sektor, r.land, r.isin, r.branche].join(' ').toLowerCase().includes(q)));
+
+  // treemap
+  const mval = treeMode === 'periode' ? Math.max(.05, Math.min(.6, Math.max(...vis.map(r => Math.abs(r.per ? r.per.pct : 0))))) : Math.max(.1, Math.min(1.2, Math.max(...vis.map(r => Math.abs(r.urealiseret_pct || 0)))));
+  const tc = draw('c-tree', {tooltip: {confine: true, backgroundColor: 'rgba(12,17,28,.96)', borderColor: 'rgba(255,255,255,.12)', textStyle: {color: '#eef1f7'}, extraCssText: 'border-radius:12px;',
+      formatter: x => { const r = vis[x.data.i]; if (!r) return ''; return ttHead(esc(r.navn)) + ttRow(null, 'Værdi', krT(r.vaerdi)) + ttRow(null, 'Andel', pct(r.vaegt, false)) +
+        ttRow(null, 'Kurs ' + PNAME[p], pct(r.per && r.per.pct), cls(r.per && r.per.pct)) + ttRow(null, 'Urealiseret', krT(r.urealiseret, true) + ' · ' + pct(r.urealiseret_pct), cls(r.urealiseret)) + ttRow(null, 'Konto', esc(r.depot_navn)); }},
+    series: [{type: 'treemap', roam: false, nodeClick: false, breadcrumb: {show: false}, width: '100%', height: '100%', top: 0, left: 0,
+      itemStyle: {borderColor: '#0d121d', borderWidth: 3, gapWidth: 3, borderRadius: 10},
+      label: {show: true, formatter: x => { const r = vis[x.data.i]; const v = treeMode === 'periode' ? (r.per && r.per.pct) : r.urealiseret_pct; return `{n|${r.navn}}\n{p|${pct(v, true, 1)}}`; },
+        rich: {n: {fontSize: 13, fontWeight: 650, color: '#fff', lineHeight: 18}, p: {fontSize: 12, color: 'rgba(255,255,255,.85)'}}, overflow: 'truncate'},
+      upperLabel: {show: false}, emphasis: {itemStyle: {borderColor: '#fff', borderWidth: 2}},
+      data: vis.map((r, k) => ({name: r.navn, value: r.vaerdi, i: k, itemStyle: {color: divColor(treeMode === 'periode' ? (r.per && r.per.pct) : r.urealiseret_pct, mval)}}))}]});
+  tc.on('click', x => { const r = vis[x.data && x.data.i]; if (r) openDrawer(r.i); });
+
+  // tabel
+  const cols = [{k: 'navn', l: 'Navn'}, {k: 'depot_navn', l: 'Konto'}, {k: 'antal', l: 'Antal', r: 1},
+    {k: 'vaerdi', l: 'Værdi', r: 1}, {k: 'vaegt', l: 'Andel', r: 1}, {k: 'kostpris', l: 'Kostpris', r: 1}, {k: 'urealiseret', l: 'Urealiseret', r: 1},
+    {k: 'urealiseret_pct', l: '%', r: 1}, {k: 'dag_pct', l: 'I dag', r: 1}, {k: 'pp', l: PERIODS.find(x => x[0] === p)[1], r: 1, v: r => r.per && r.per.pct}, {k: 'sp', l: 'Udvikling', v: r => r.per && r.per.pct}];
+  const mw = Math.max(...vis.map(r => r.vaegt || 0), .01);
+  sortable($('t-pos'), vis, cols, r => `<tr class="click" data-i="${r.i}">
+    <td><div class="cellname">${logo(r.navn)}<div><div class="name">${esc(r.navn)}${r.ukendt_kostpris ? ' <span class="tag" style="color:#ecd39f">mangler kostpris</span>' : ''}</div><div class="tick">${esc(r.symbol || r.isin)} · ${esc(r.sektor || '')}</div></div></div></td>
+    <td><span class="tag ${r.depot_type === 'ask' ? 'ask' : ''}">${r.depot_type === 'ask' ? 'ASK' : 'Frit'}</span>${r.klasse === 'lager' ? ' <span class="tag lager">lager</span>' : ''}</td>
+    <td class="r">${num(r.antal, r.antal % 1 ? 2 : 0)}</td>
+    <td class="r m"><b>${kr(r.vaerdi)}</b></td><td class="r">${pct(r.vaegt, false)}<span class="wbar"><i style="width:${(r.vaegt / mw * 100).toFixed(0)}%"></i></span></td>
+    <td class="r m">${kr(r.kostpris)}</td><td class="r m ${cls(r.urealiseret)}">${kr(r.urealiseret, true)}</td><td class="r ${cls(r.urealiseret_pct)}">${pct(r.urealiseret_pct)}</td>
+    <td class="r ${cls(r.dag_pct)}">${pct(r.dag_pct, true, 2)}</td><td class="r ${cls(r.per && r.per.pct)}"><b>${pct(r.per && r.per.pct)}</b></td><td>${spark(r.key, b)}</td></tr>`,
+    {sort: 'vaerdi', onRow: i => openDrawer(i), foot: rs => `<tfoot><tr><td colspan="3" class="mut">${rs.length} positioner</td><td class="r m"><b>${kr(rs.reduce((s, r) => s + r.vaerdi, 0))}</b></td><td></td><td class="r m">${kr(rs.reduce((s, r) => s + r.kostpris, 0))}</td><td class="r m ${cls(rs.reduce((s, r) => s + r.urealiseret, 0))}"><b>${kr(rs.reduce((s, r) => s + r.urealiseret, 0), true)}</b></td><td colspan="4"></td></tr></tfoot>`});
+}
+
+/* ==================== SKUFFE (detaljer pr. aktie) ==================== */
+let drIdx = null, drPer = null;
+function openDrawer(i) { if (i == null || i < 0 || !P[i]) return; drIdx = i; drPer = drPer || per[cur] || ST.period; renderDrawer(); $('drawer').classList.add('on'); $('scrim').classList.add('on'); }
+function closeDrawer() { $('drawer').classList.remove('on'); $('scrim').classList.remove('on'); drIdx = null; }
+function renderDrawer() {
+  const q = P[drIdx]; if (!q) return; const b = baseIdx(drPer), K = D.kurser[q.key], pp = posPer(q, b);
+  html('dr-h', `${logo(q.navn)}<div><h2>${esc(q.navn)}</h2><div class="tick">${esc(q.symbol || '')} · ${esc(q.isin)} · <span class="tag ${q.depot_type === 'ask' ? 'ask' : ''}">${esc(q.depot_navn)}</span></div></div><button class="iconbtn close" id="dr-x" title="Luk">✕</button>`);
+  $('dr-x').onclick = closeDrawer;
+  const trades = (D.handler || []).filter(h => h.key === q.key && h.depot === q.depot);
+  const divs = DIV.filter(u => u.key === q.key && u.depot === q.depot);
+  const divSum = divs.reduce((s, u) => s + u.beloeb, 0);
+  let lo = null, hi = null; if (K) { for (let j = Math.max(K.i0, N - 1 - Math.round(PPY)); j < N; j++) { const v = kp(q.key, j); if (v) { lo = lo == null ? v : Math.min(lo, v); hi = hi == null ? v : Math.max(hi, v); } } }
+  const pos52 = lo != null && hi > lo ? (q.kurs_dkk - lo) / (hi - lo) : null;
+  html('dr-b', `<div class="row" style="margin-bottom:14px"><div class="seg" id="dr-seg"></div><span class="dim">${esc(q.kursKilde || '')}</span></div>
+    <div class="grid g4"><div class="card kpi"><h3>Værdi</h3><div class="v m" style="font-size:22px">${kr(q.vaerdi)}</div><div class="d">${num(q.antal, q.antal % 1 ? 2 : 0)} stk. · ${pct(q.vaegt, false)} af alt</div></div>
+    <div class="card kpi"><h3>Urealiseret</h3><div class="v m ${cls(q.urealiseret)}" style="font-size:22px">${kr(q.urealiseret, true)}</div><div class="d ${cls(q.urealiseret_pct)}">${pct(q.urealiseret_pct)}</div></div>
+    <div class="card kpi"><h3>Kurs ${PERIODS.find(x => x[0] === drPer)[1].toLowerCase()}</h3><div class="v ${cls(pp && pp.pct)}" style="font-size:22px">${pct(pp && pp.pct)}</div><div class="d m">${pp ? kr(pp.kr, true) : ''}</div></div>
+    <div class="card kpi"><h3>Udbytte i alt</h3><div class="v m" style="font-size:22px">${kr(divSum)}</div><div class="d">${divs.length} udbetalinger</div></div></div>
+    <div class="card mt"><h3>Kurs i kroner</h3><div class="hint">Trekanter er dine køb og salg. Den stiplede linje er din gennemsnitlige kostpris.</div><div id="c-dr" class="chart"></div></div>
+    <div class="grid g2 mt"><div class="card"><h3>Nøgletal</h3>
+      ${[['Kurs', num(q.kurs_dkk, 2) + ' kr.'], ['Gns. kostpris', num(q.gns_kostpris, 2) + ' kr.'], ['I dag', `<span class="${cls(q.dag_pct)}">${pct(q.dag_pct, true, 2)}</span>`],
+        ['P/E', num(q.pe, 1)], ['Forventet P/E', num(q.fwd_pe, 1)], ['P/B', num(q.pb, 1)], ['Udbytte', q.udbytte_yield != null ? num(q.udbytte_yield, 2) + ' %' : '–'],
+        ['Beta', num(q.beta, 2)], ['Markedsværdi', q.markedsvaerdi ? kshort(q.markedsvaerdi).replace(' t.', ' t.') + (q.valuta ? ' ' + esc(q.valuta) : '') : '–'],
+        ['Analytikernes kursmål', q.maal ? num(q.maal, 2) + ' ' + esc(q.valuta || '') + ` <span class="${cls(q.maal_pct)}">(${pct(q.maal_pct)})</span>` : '–'],
+        ['Anbefaling', ANBEF[q.anbefaling] || esc(q.anbefaling || '–')], ['Sektor', esc(q.sektor || '–')], ['Branche', esc(q.branche || '–')], ['Land', esc(q.land || '–')], ['Skat', q.depot_type === 'ask' ? 'ASK, 17 % lager' : q.klasse === 'lager' ? 'Lager, aktieindkomst' : 'Realisation, aktieindkomst']]
+        .map(([k, v]) => `<div class="stat"><span>${k}</span><b>${v}</b></div>`).join('')}</div>
+      <div class="card"><h3>52 ugers spænd</h3>${pos52 != null ? `<div class="range52"><i style="left:${(pos52 * 100).toFixed(1)}%"></i></div><div class="row"><span class="dim">${num(lo, 2)} kr.</span><span class="dim">${num(hi, 2)} kr.</span></div>
+        <div class="hint" style="margin-top:6px">Kursen er ${pct(q.kurs_dkk / hi - 1)} fra toppen og ${pct(q.kurs_dkk / lo - 1)} fra bunden det seneste år.</div>` : '<div class="dim">Ingen kursdata</div>'}
+        ${q.beskrivelse ? `<h3 class="mt">Om selskabet</h3><div class="desc">${esc(q.beskrivelse.length > 700 ? q.beskrivelse.slice(0, 700) + ' …' : q.beskrivelse)}</div>` : ''}</div></div>
+    <div class="card mt"><h3>Dine handler</h3><div class="scroll"><table id="t-dr"></table></div></div>`);
+  seg($('dr-seg'), PERIODS, drPer, v => { drPer = v; renderDrawer(); });
+  sortable($('t-dr'), trades, [{k: 'dato', l: 'Dato'}, {k: 'side', l: 'Type'}, {k: 'antal', l: 'Antal', r: 1}, {k: 'kurs', l: 'Kurs', r: 1}, {k: 'beloeb_dkk', l: 'Beløb', r: 1}, {k: 'kurtage', l: 'Kurtage', r: 1}],
+    h => `<tr><td>${fd(h.dato)}</td><td><span class="tag ${h.side === 'KØB' ? 'koeb' : 'salg'}">${h.side === 'KØB' ? 'Køb' : 'Salg'}</span></td><td class="r">${num(h.antal, h.antal % 1 ? 2 : 0)}</td><td class="r">${num(h.kurs, 2)}</td><td class="r m">${kr(h.beloeb_dkk)}</td><td class="r">${num(h.kurtage, 2)}</td></tr>`, {sort: 'dato'});
+  // graf
+  if (!K) { html('c-dr', '<div class="empty">Ingen kursdata for dette papir</div>'); return; }
+  const s = Math.max(b, K.i0), xs = S.dato.slice(s), ys = xs.map((_, k) => kp(q.key, s + k));
+  const pts = trades.map(h => { const j = idxOnOrAfter(new Date(h.dato + 'T00:00:00')); return j >= s ? {h, k: j - s} : null; }).filter(Boolean);
+  setTimeout(() => {
+    const up = ys[ys.length - 1] >= ys.find(v => v != null); const col = up ? GOOD : BAD;
+    draw('c-dr', {grid: {left: 6, right: 18, top: 20, bottom: 6, containLabel: true},
+      tooltip: TT({formatter: ps => { const x = ps.find(z => z.seriesType === 'line') || ps[0]; const k = x.dataIndex; let s2 = ttHead(fd(xs[k])) + ttRow(col, 'Kurs', num(ys[k], 2) + ' kr.');
+        if (q.gns_kostpris) s2 += ttRow(null, 'Over kostpris', pct(ys[k] / q.gns_kostpris - 1), cls(ys[k] / q.gns_kostpris - 1));
+        pts.filter(t => t.k === k).forEach(t => s2 += ttRow(t.h.side === 'KØB' ? GOOD : BAD, t.h.side === 'KØB' ? 'Købt' : 'Solgt', num(t.h.antal) + ' stk. · ' + krT(t.h.beloeb_dkk)));
+        return s2; }}),
+      xAxis: dateAxis(s, xs), yAxis: ax({type: 'value', scale: true, axisLabel: {color: '#7b839a', fontSize: 11, formatter: v => num(v)}}),
+      series: [{type: 'line', data: ys, symbol: 'none', smooth: .1, sampling: 'lttb', lineStyle: {width: 2, color: col}, areaStyle: {color: gradient(col, .3, 0)},
+          markLine: q.gns_kostpris ? {symbol: 'none', silent: true, lineStyle: {color: '#d9dde8', type: 'dashed', width: 1}, label: {color: '#b5bccb', formatter: 'Kostpris ' + num(q.gns_kostpris, 0), position: 'insideEndTop'}, data: [{yAxis: q.gns_kostpris}]} : undefined},
+        {type: 'scatter', data: pts.map(t => ({value: [t.k, ys[t.k]], symbol: 'triangle', symbolRotate: t.h.side === 'KØB' ? 0 : 180, itemStyle: {color: t.h.side === 'KØB' ? GOOD : BAD, borderColor: '#0d121d', borderWidth: 2}})), symbolSize: 14, z: 5}]});
+  }, 60);
+}
+
+/* ==================== AFKAST ==================== */
+function kpiCard(t, v, d, k, i, money) { return `<div class="card kpi lift rv in" style="--d:${i * 60}ms"><h3>${t}</h3><div class="v ${k || ''} ${money ? 'm' : ''}">${v}</div><div class="d">${d || ''}</div></div>`; }
+function renderAfkast() {
+  const p = per.afkast, b = retBase(p), st = stats(b, ST.bench), bn = S.benchmarks[ST.bench] || {navn: ''};
+  html('af-sub', `Tidsvægtet afkast ${PNAME[p]}, fra ${fd(S.dato[b])}${baseIdx(p) < A ? ' (første år med en reel portefølje)' : ''}`);
+  const diff = st.btot != null ? st.tot - st.btot : null;
+  html('af-kpis', [
+    kpiCard('Afkast', pct(st.tot), `${esc(bn.navn)}: ${pct(st.btot)}<br><span class="${cls(diff)}">${diff == null ? '' : (diff >= 0 ? 'Foran med ' : 'Bagud med ') + pct(Math.abs(diff), false)}</span>`, cls(st.tot), 0),
+    kpiCard('Pr. år', st.ann == null ? '–' : pct(st.ann), st.ann == null ? 'Vises for perioder over et år' : `${esc(bn.navn)}: ${pct(st.bann)} pr. år`, cls(st.ann), 1),
+    kpiCard('Udsving (volatilitet)', pct(st.vol, false), `Beta mod ${esc(bn.navn)}: ${num(st.beta, 2)}<br><span class="dim">Under 1 = svinger mindre end markedet</span>`, '', 2),
+    kpiCard('Største fald', pct(st.mdd), st.mdd < 0 ? 'Bunden var ' + fd(S.dato[st.mddI]) : 'Intet fald i perioden', 'neg', 3),
+    kpiCard('Sharpe', num(st.sharpe, 2), `Afkast pr. risiko, med ${num(ST.rf, 1)} % risikofri rente<br><span class="dim">Over 1 er rigtig godt</span>`, '', 4)].join(''));
+
+  // benchmark-knapper
+  html('af-bench', BENCH_KEYS.map(k => `<button class="fchip ${ST.afBench.includes(k) ? 'on' : ''}" data-k="${esc(k)}">${dot(BCOL[k])}${esc(S.benchmarks[k].navn)}</button>`).join(''));
+  $('af-bench').onclick = e => { const t = e.target.closest('.fchip'); if (!t) return; const k = t.dataset.k;
+    ST.afBench = ST.afBench.includes(k) ? ST.afBench.filter(x => x !== k) : ST.afBench.concat(k); save(); renderAfkast(); };
+  const tw = [0]; for (let i = b + 1; i < N; i++) tw.push((1 + tw[tw.length - 1]) * (1 + R[i]) - 1);
+  const series = [{name: 'Din portefølje', type: 'line', data: tw, symbol: 'none', sampling: 'lttb', smooth: .1, z: 5,
+    lineStyle: {width: 2.6, color: C[0], shadowBlur: 14, shadowColor: 'rgba(51,140,237,.55)'}, itemStyle: {color: C[0]}, areaStyle: {color: gradient(C[0], .22, 0)},
+    endLabel: {show: true, formatter: x => pct(x.value), color: '#eef1f7', fontWeight: 650, backgroundColor: 'rgba(51,140,237,.25)', padding: [3, 6], borderRadius: 6}}];
+  ST.afBench.forEach(k => { const t = benchTwr(k, b); if (t) series.push({name: S.benchmarks[k].navn, type: 'line', data: t, symbol: 'none', sampling: 'lttb', smooth: .1,
+    lineStyle: {width: 1.6, color: BCOL[k]}, itemStyle: {color: BCOL[k]}, endLabel: {show: true, formatter: x => pct(x.value), color: BCOL[k], fontSize: 11}}); });
+  draw('c-twr', {legend: Object.assign({}, LEG), grid: {left: 6, right: 70, top: 34, bottom: 40, containLabel: true},
+    tooltip: TT({formatter: ps => ttHead(fd(S.dato[b + ps[0].dataIndex])) + ps.slice().sort((a, c) => c.value - a.value).map(x => ttRow(x.color, x.seriesName, pct(x.value), cls(x.value))).join('')}),
+    xAxis: dateAxis(b), yAxis: pctAxis(), series,
+    dataZoom: [{type: 'inside'}, {type: 'slider', height: 18, bottom: 4, borderColor: 'transparent', backgroundColor: 'rgba(255,255,255,.03)', fillerColor: 'rgba(124,156,255,.12)', showDetail: false,
+      dataBackground: {lineStyle: {color: 'rgba(124,156,255,.4)'}, areaStyle: {color: 'rgba(124,156,255,.1)'}}, handleStyle: {color: '#7c9cff'}}]});
+
+  // fald fra toppen
+  let pk = 1, gg = 1; const dd = [0]; for (let i = b + 1; i < N; i++) { gg *= 1 + R[i]; pk = Math.max(pk, gg); dd.push(gg / pk - 1); }
+  draw('c-dd', {tooltip: TT({formatter: ps => ttHead(fd(S.dato[b + ps[0].dataIndex])) + ttRow(BAD, 'Under toppen', pct(ps[0].value), 'neg')}),
+    xAxis: dateAxis(b), yAxis: pctAxis({max: 0}),
+    series: [{type: 'line', data: dd, symbol: 'none', sampling: 'lttb', lineStyle: {width: 1.4, color: BAD}, areaStyle: {color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{offset: 0, color: 'rgba(235,98,99,.05)'}, {offset: 1, color: 'rgba(235,98,99,.45)'}])},
+      markPoint: st.mdd < 0 ? {symbol: 'circle', symbolSize: 10, itemStyle: {color: BAD, borderColor: '#fff', borderWidth: 2}, label: {show: true, position: 'bottom', color: '#f3a9aa', formatter: pct(st.mdd)}, data: [{coord: [st.mddI - b, st.mdd]}]} : undefined}]});
+
+  // rullende 12 mdr.
+  const rs = [], rb2 = [], rx = []; let j = A;
+  for (let i = Math.max(b, A); i < N; i++) { const target = new Date(DATES[i]); target.setFullYear(target.getFullYear() - 1); if (target < DATES[A]) continue;
+    while (j < i && DATES[j + 1] <= target) j++; rx.push(S.dato[i]); rs.push(G[i] / G[j] - 1); const p1 = bpx(ST.bench, i), p0 = bpx(ST.bench, j); rb2.push(p1 && p0 ? p1 / p0 - 1 : null); }
+  if (rs.length < 5) html('c-roll', '<div class="empty">Vælg en længere periode for at se rullende afkast.</div>');
+  else { const el = $('c-roll'); if (!echarts.getInstanceByDom(el)) el.innerHTML = '';
+    draw('c-roll', {legend: Object.assign({}, LEG), grid: {left: 6, right: 18, top: 30, bottom: 6, containLabel: true},
+      tooltip: TT({formatter: ps => ttHead(fd(rx[ps[0].dataIndex]) + ', seneste 12 mdr.') + ps.map(x => ttRow(x.color, x.seriesName, pct(x.value), cls(x.value))).join('')}),
+      xAxis: dateAxis(0, rx), yAxis: pctAxis(),
+      series: [{name: 'Din portefølje', type: 'line', data: rs, symbol: 'none', sampling: 'lttb', lineStyle: {width: 1.8, color: C[0]}, itemStyle: {color: C[0]}, areaStyle: {color: gradient(C[0], .3, .02), origin: 0},
+          markLine: {symbol: 'none', silent: true, label: {show: false}, lineStyle: {color: 'rgba(255,255,255,.3)', type: 'solid'}, data: [{yAxis: 0}]}},
+        {name: bn.navn, type: 'line', data: rb2, symbol: 'none', sampling: 'lttb', lineStyle: {width: 1.2, type: 'dashed', color: BCOL[ST.bench]}, itemStyle: {color: BCOL[ST.bench]}}]}); }
+
+  // månedsafkast
+  const mon = {}; for (let i = b + 1; i < N; i++) { const d = DATES[i], k = d.getFullYear() + '-' + d.getMonth(); mon[k] = (mon[k] || 1) * (1 + R[i]); }
+  const years = [...new Set(Object.keys(mon).map(k => +k.split('-')[0]))].sort();
+  const hd = []; years.forEach((y, yi) => { let yr = 1, any = false; for (let m = 0; m < 12; m++) { const v = mon[y + '-' + m]; if (v != null) { hd.push([m, yi, +(v - 1).toFixed(4)]); yr *= v; any = true; } } if (any) hd.push([12, yi, +(yr - 1).toFixed(4)]); });
+  $('c-heat').style.height = Math.max(200, years.length * 38 + 70) + 'px';
+  const hc = draw('c-heat', {grid: {left: 6, right: 6, top: 6, bottom: 46, containLabel: true},
+    tooltip: {confine: true, backgroundColor: 'rgba(12,17,28,.96)', borderColor: 'rgba(255,255,255,.12)', textStyle: {color: '#eef1f7'}, extraCssText: 'border-radius:12px;',
+      formatter: x => ttHead((x.value[0] === 12 ? 'Hele ' : MONTHS[x.value[0]] + ' ') + years[x.value[1]]) + ttRow(null, x.value[0] === 12 ? 'Året (i perioden)' : 'Afkast', pct(x.value[2]), cls(x.value[2]))},
+    xAxis: {type: 'category', data: MONTHS.concat(['År']), splitArea: {show: false}, axisLine: {show: false}, axisTick: {show: false}, axisLabel: {color: '#7b839a'}},
+    yAxis: {type: 'category', data: years.map(String), axisLine: {show: false}, axisTick: {show: false}, axisLabel: {color: '#9aa3b5'}},
+    visualMap: {min: -.08, max: .08, calculable: false, orient: 'horizontal', left: 'center', bottom: 0, itemHeight: 160, itemWidth: 10, text: ['+8 %', '−8 %'], textStyle: {color: '#7b839a'}, inRange: {color: ['#c94a4b', '#5a2e37', NEUTRAL, '#1d5a3f', '#1f9d5c']}},
+    series: [{type: 'heatmap', data: hd, itemStyle: {borderColor: '#0d121d', borderWidth: 3, borderRadius: 6}, label: {show: true, fontSize: 10.5, color: 'rgba(255,255,255,.9)', formatter: x => (x.value[2] * 100).toFixed(1).replace('.', ',')},
+      emphasis: {itemStyle: {borderColor: '#fff', borderWidth: 2}}}]});
+
+  // histogram
+  const bins = []; for (let x = -5; x < 5; x += .5) bins.push(x); const cnt = bins.map(() => 0);
+  for (let i = b + 1; i < N; i++) { if (!R[i]) continue; const v = Math.max(-4.99, Math.min(4.99, R[i] * 100)); cnt[Math.floor((v + 5) / .5)]++; }
+  draw('c-hist', {grid: {left: 6, right: 10, top: 16, bottom: 6, containLabel: true},
+    tooltip: TT({axisPointer: {type: 'shadow'}, formatter: ps => { const x = bins[ps[0].dataIndex]; return ttHead(`${x === -5 ? 'Under ' + nf1.format(x + .5) : x === 4.5 ? 'Over ' + nf1.format(x) : nf1.format(x) + ' til ' + nf1.format(x + .5)} %`) + ttRow(null, 'Dage', num(ps[0].value)); }}),
+    xAxis: ax({type: 'category', data: bins.map(x => nf1.format(x + .25)), axisLabel: {color: '#7b839a', fontSize: 10.5, interval: 1}}), yAxis: ax({type: 'value'}),
+    series: [{type: 'bar', data: cnt.map((v, k) => ({value: v, itemStyle: {color: bins[k] < 0 ? BAD : GOOD, borderRadius: [4, 4, 0, 0]}})), barCategoryGap: '12%'}]});
+
+  // korrelation
+  const kr2 = D.korrelation || {navne: [], matrix: []}; const cd = [];
+  kr2.matrix.forEach((row, i) => row.forEach((v, j2) => { if (v != null) cd.push([j2, i, +v.toFixed(2)]); }));
+  const short = n => n.length > 16 ? n.slice(0, 15) + '…' : n;
+  draw('c-corr', {grid: {left: 6, right: 6, top: 6, bottom: 50, containLabel: true},
+    tooltip: {confine: true, backgroundColor: 'rgba(12,17,28,.96)', borderColor: 'rgba(255,255,255,.12)', textStyle: {color: '#eef1f7'}, extraCssText: 'border-radius:12px;',
+      formatter: x => ttHead(esc(kr2.navne[x.value[1]]) + ' og ' + esc(kr2.navne[x.value[0]])) + ttRow(null, 'Korrelation', num(x.value[2], 2)) + `<div style="color:#7b839a;margin-top:4px">${x.value[2] > .7 ? 'Bevæger sig meget ens' : x.value[2] > .4 ? 'Noget ens' : x.value[2] > .1 ? 'Lidt ens' : 'Uafhængige, god spredning'}</div>`},
+    xAxis: {type: 'category', data: kr2.navne.map(short), axisLabel: {color: '#7b839a', rotate: 40, fontSize: 10.5}, axisLine: {show: false}, axisTick: {show: false}},
+    yAxis: {type: 'category', inverse: true, data: kr2.navne.map(short), axisLabel: {color: '#9aa3b5', fontSize: 11}, axisLine: {show: false}, axisTick: {show: false}},
+    visualMap: {min: -.2, max: 1, orient: 'horizontal', left: 'center', bottom: 0, itemHeight: 160, itemWidth: 10, text: ['1', '−0,2'], textStyle: {color: '#7b839a'}, inRange: {color: ['#1f6fc5', NEUTRAL, '#e76624']}},
+    series: [{type: 'heatmap', data: cd, itemStyle: {borderColor: '#0d121d', borderWidth: 2, borderRadius: 4}, label: {show: kr2.navne.length <= 14, fontSize: 10, color: 'rgba(255,255,255,.85)', formatter: x => x.value[0] === x.value[1] ? '' : nf1.format(x.value[2])}, emphasis: {itemStyle: {borderColor: '#fff', borderWidth: 2}}}]});
+}
+
+/* ==================== SKAT ==================== */
+let skYear = CUR_YEAR;
+function renderSkat() {
+  const rows = (D.skat || []).filter(r => r.aar >= 2014);
+  const yrs = rows.map(r => r.aar);
+  if (!yrs.includes(skYear)) skYear = yrs[yrs.length - 1];
+  const el = $('sk-years');
+  seg(el, yrs.slice(-8).map(y => [String(y), String(y)]), String(skYear), v => { skYear = +v; renderSkat(); });
+  const Y = rows.find(r => r.aar === skYear) || {}; const ai = Y.aktieindkomst || 0; const tx = taxFor(ai, skYear);
+  const isCur = skYear === CUR_YEAR;
+  const nxt = (ST.lim || (D.graense_person || {})[CUR_YEAR + 1] || 0) * (ST.gift ? 2 : 1);
+  html('sk-sub', `${isCur ? 'Indeværende år, foreløbigt' : 'Afsluttet år'} · ${ST.gift ? 'gift, fælles grænse' : 'enlig'} · grænse ${kr(tx.lim)}` + (isCur && nxt ? ` · næste år ${kr(nxt)}${ST.lim ? ' (din egen værdi)' : ' (gældende lov)'}` : ''));
+  const refund = Math.max(0, (Y.udbytteskat_betalt || 0) - tx.tax);
+  html('sk-kpis', [
+    kpiCard('Aktieindkomst', kr(ai, true), `Realiseret ${kr(Y.realiseret, true)} · udbytte ${kr(Y.udbytte)}${Y.lager ? ' · lager ' + kr(Y.lager, true) : ''}`, cls(ai), 0, true),
+    kpiCard('Skat af aktieindkomst', kr(tx.tax), tx.over > 0 ? `${kr(tx.over)} beskattes med 42 %` : ai < 0 ? 'Negativ indkomst giver ingen skat' : 'Alt beskattes med 27 %', '', 1, true),
+    kpiCard(ai < 0 ? 'Tab der kan fremføres' : 'Plads under grænsen', ai < 0 ? kr(-ai) : kr(tx.rest), ai < 0 ? (ST.gift ? 'Modregnes først i ægtefællens positive aktieindkomst, ellers fremført til næste år' : 'Fremføres til næste år') : 'Gevinst du kan realisere til 27 %', ai < 0 ? 'pos' : '', 2, true),
+    kpiCard('Udbytteskat trukket', kr(Y.udbytteskat_betalt), refund > 1 ? `<span class="pos">Du får ca. ${kr(refund)} tilbage via årsopgørelsen</span>` : 'Modregnes i skatten', '', 3, true)].join(''));
+  // år-graf
+  const tc = draw('c-taxyears', {grid: {left: 6, right: 18, top: 30, bottom: 6, containLabel: true}, legend: Object.assign({}, LEG, {data: ['Aktieindkomst', 'Grænse for 27 %']}),
+    tooltip: TT({axisPointer: {type: 'shadow'}, formatter: ps => { const r = rows[ps[0].dataIndex]; const t = taxFor(r.aktieindkomst, r.aar);
+      return ttHead(r.aar) + ttRow(null, 'Aktieindkomst', krT(r.aktieindkomst, true), cls(r.aktieindkomst)) + ttRow(null, 'Realiseret', krT(r.realiseret, true)) + ttRow(null, 'Udbytte', krT(r.udbytte)) + (r.lager ? ttRow(null, 'Lager', krT(r.lager, true)) : '') + ttRow(null, 'Skat', krT(t.tax)) + ttRow(null, 'Grænse', krT(t.lim)) + (r.ask_skat != null ? ttRow(C[6], 'ASK-skat', krT(r.ask_skat)) : ''); }}),
+    xAxis: ax({type: 'category', data: rows.map(r => String(r.aar))}), yAxis: moneyAxis({scale: false}),
+    series: [{name: 'Aktieindkomst', type: 'bar', barWidth: '55%', data: rows.map(r => ({value: r.aktieindkomst, itemStyle: {color: r.aar === skYear ? (r.aktieindkomst >= 0 ? C[0] : C[1]) : (r.aktieindkomst >= 0 ? 'rgba(51,140,237,.45)' : 'rgba(231,102,36,.45)'), borderRadius: r.aktieindkomst >= 0 ? [5, 5, 0, 0] : [0, 0, 5, 5]}})), itemStyle: {color: C[0]}},
+      {name: 'Grænse for 27 %', type: 'line', step: 'middle', symbol: 'none', data: rows.map(r => limitFor(r.aar)), lineStyle: {color: '#d9dde8', type: 'dashed', width: 1.2}, itemStyle: {color: '#d9dde8'}}]});
+  tc.on('click', x => { skYear = rows[x.dataIndex].aar; renderSkat(); });
+  // sammensætning (vandfald)
+  const parts = [['Realiseret', Y.realiseret || 0], ['Udbytte', Y.udbytte || 0], ['Lager (fonde)', Y.lager || 0], ['Fremført tab', -(Y.fremfoert_tab_brugt || 0)]];
+  // simpelt: tegn som flydende søjler med [start, slut]
+  let r0 = 0; const wf = parts.map(([n, v]) => { const s0 = r0; r0 += v; return {n, s0, s1: r0, v}; }); wf.push({n: 'Aktieindkomst', s0: 0, s1: ai, v: ai, tot: 1});
+  html('sk-comp-hint', `Fra salg, udbytte og lagerbeskattede fonde i ${skYear}. Aktiesparekontoen indgår ikke.`);
+  draw('c-taxcomp', {grid: {left: 6, right: 10, top: 20, bottom: 6, containLabel: true},
+    tooltip: TT({axisPointer: {type: 'shadow'}, formatter: ps => { const w = wf[ps[0].dataIndex]; return ttHead(w.n) + ttRow(null, 'Beløb', krT(w.v, true), cls(w.v)); }}),
+    xAxis: ax({type: 'category', data: wf.map(w => w.n), axisLabel: {color: '#9aa3b5', fontSize: 11, interval: 0}}), yAxis: moneyAxis({scale: false}),
+    series: [{type: 'custom', renderItem: (params, api) => { const k = api.value(0), w = wf[k]; const a = api.coord([k, w.s0]), c2 = api.coord([k, w.s1]); const bw = api.size([1, 0])[0] * .55;
+      const col = w.tot ? (w.v >= 0 ? C[0] : C[1]) : (w.v >= 0 ? GOOD : BAD);
+      return {type: 'rect', shape: {x: a[0] - bw / 2, y: Math.min(a[1], c2[1]), width: bw, height: Math.max(2, Math.abs(a[1] - c2[1])), r: 5}, style: {fill: col}}; },
+      data: wf.map((w, k) => [k, w.s0, w.s1]), encode: {x: 0, y: [1, 2]},
+      label: {show: true, position: 'top', color: '#b5bccb', fontSize: 11, formatter: x => ST.priv ? '' : kshort(wf[x.dataIndex].v)}}]});
+  // måler
+  const scale = Math.max(tx.lim * 1.25, (ai + tx.sp) * 1.1, 1); const used = Math.max(0, ai + tx.sp);
+  const m = $('sk-meter'); m.querySelector('.a').style.width = (Math.min(used, tx.lim) / scale * 100) + '%';
+  m.querySelector('.b').style.left = (tx.lim / scale * 100) + '%'; m.querySelector('.b').style.width = (Math.max(0, used - tx.lim) / scale * 100) + '%';
+  m.querySelector('.lim').style.left = (tx.lim / scale * 100) + '%';
+  html('sk-meter-l', `<span>${dot(C[0])}27 %: <b class="m">${kr(Math.min(used, tx.lim))}</b></span><span>${dot(BAD)}42 %: <b class="m">${kr(Math.max(0, used - tx.lim))}</b></span><span>${dot('#fff')}Grænse <b class="m">${kr(tx.lim)}</b></span>${tx.sp ? `<span>Heraf ægtefælle <b class="m">${kr(tx.sp)}</b></span>` : ''}${ai < 0 ? `<span class="pos">Negativ: ${kr(ai)}</span>` : ''}`);
+  // simulator
+  const sim = $('sk-sim'); sim.max = Math.max(300000, Math.round(tx.lim * 1.8 / 1000) * 1000);
+  const upd = () => { const x = +sim.value; const t2 = taxFor(ai + x, skYear); $('sk-sim-v').innerHTML = `<span class="${cls(x)}">${kr(x, true)}</span>`; $('sk-sim-t').textContent = kr(t2.tax);
+    const extra = t2.tax - tx.tax; const free = Math.max(0, -ai - Math.max(0, tx.sp));
+    html('sk-sim-n', `Ny aktieindkomst ${kr(ai + x, true)} Det ${extra >= 0 ? 'koster' : 'sparer'} <b class="m">${kr(Math.abs(extra))}</b> i skat (${x ? pct(Math.abs(extra) / Math.abs(x), false) : '0 %'} af beløbet).` +
+      (x > 0 && free > 0 ? ` De første ${kr(Math.min(x, free))} er skattefri, fordi de modregnes i årets tab.` : '') + (t2.over > 0 ? ` <span class="neg">${kr(t2.over)} kommer over grænsen og beskattes med 42 %.</span>` : '')); };
+  sim.oninput = upd; upd();
+  // ASK
+  const ask = D.ask || {}; const askRow = rows.find(r => r.aar === skYear) || {};
+  html('sk-ask', ask.loft ? `<div class="meter"><div class="a" style="width:${Math.min(100, ask.netto_indskud / ask.loft * 100)}%"></div></div>
+    <div class="legend"><span>${dot(C[0])}Indskudt <b class="m">${kr(ask.netto_indskud)}</b></span><span>Loft ${kr(ask.loft)}</span></div>
+    <div class="mt">${[['Plads lige nu', `<span class="pos m">${kr(ask.plads)}</span>`], ['Loft næste år', `<span class="m">${kr(ask.loft_naeste)}</span> (${kr(ask.loft_naeste - ask.netto_indskud)} plads)`], ['Værdi', `<span class="m">${kr(ask.vaerdi)}</span>`],
+      ['Afkast ' + skYear, askRow.ask_afkast != null ? `<span class="m ${cls(askRow.ask_afkast)}">${kr(askRow.ask_afkast, true)}</span>` : '–'], ['ASK-skat ' + skYear + ' (beregnet)', askRow.ask_skat != null ? `<span class="m">${kr(askRow.ask_skat)}</span>` : '–'],
+      ['ASK-skat ' + skYear + ' (Nordnet)', askRow.ask_skat_nordnet != null ? `<span class="m">${kr(askRow.ask_skat_nordnet)}</span>` : isCur ? 'Trækkes i januar' : '–']].map(([k, v]) => `<div class="stat"><span>${k}</span><b>${v}</b></div>`).join('')}</div>
+    <div class="note mt">ASK beskattes med 17 % mod op til 42 % i frit depot. Fyld kontoen op først, når du indskyder nye penge.</div>` : '<div class="empty">Ingen aktiesparekonto fundet</div>');
+  // høst
+  const H = D.hoest || {}; const marg = tx.over > 0 ? .42 : .27;
+  sortable($('t-loss'), H.tab_kandidater || [], [{k: 'navn', l: 'Navn'}, {k: 'vaerdi', l: 'Værdi', r: 1}, {k: 'urealiseret', l: 'Tab', r: 1}, {k: 'sp', l: 'Værdi af tabet', r: 1, v: r => -r.urealiseret * marg}],
+    r => `<tr><td><div class="name">${esc(r.navn)}</div><div class="tick">${num(r.antal)} stk. · ${esc(r.depot_navn)}</div></td><td class="r m">${kr(r.vaerdi)}</td><td class="r m neg">${kr(r.urealiseret, true)}</td><td class="r m pos">${kr(-r.urealiseret * marg)}</td></tr>`, {sort: 'urealiseret', dir: 1});
+  const room = tx.rest + Math.max(0, -(ai + tx.sp));
+  const gsum = (H.gevinst_kandidater || []).reduce((a, r) => a + r.urealiseret, 0);
+  html('sk-plan-hint', !isCur ? 'Gælder kun for indeværende år.' : `Du kan realisere ca. <b class="m">${kr(room)}</b> gevinst i år til højst 27 %.` + (gsum < room ? ` Du har kun <b class="m">${kr(gsum)}</b> i urealiseret gevinst i frit depot, så alt kan sælges uden at ramme 42 %.` : '') + ' Sælg og køb tilbage samme dag, hvis du vil beholde aktien. Så betaler du 27 % nu i stedet for måske 42 % senere.');
+  const free0 = Math.max(0, -(ai + tx.sp)); let left = room, freeLeft = free0;
+  const plan = isCur ? (H.gevinst_kandidater || []).slice().sort((a, c2) => c2.urealiseret - a.urealiseret).map(r => { const take = Math.max(0, Math.min(left, r.urealiseret)); left -= take;
+    const fr = Math.min(freeLeft, take); freeLeft -= fr; return Object.assign({}, r, {take, tx: (take - fr) * .27, stk: r.urealiseret > 0 ? Math.min(r.antal, Math.ceil(r.antal * take / r.urealiseret)) : 0}); }).filter(r => r.take > 0) : [];
+  sortable($('t-plan'), plan, [{k: 'navn', l: 'Navn'}, {k: 'stk', l: 'Sælg stk.', r: 1}, {k: 'take', l: 'Gevinst', r: 1}, {k: 'tx', l: 'Skat nu', r: 1}],
+    r => `<tr><td><div class="name">${esc(r.navn)}</div><div class="tick">af ${num(r.antal)} stk. · ${esc(r.depot_navn)}</div></td><td class="r">${num(r.stk)}</td><td class="r m pos">${kr(r.take, true)}</td><td class="r m">${kr(r.tx)}</td></tr>`,
+    {sort: 'take', foot: rs => `<tfoot><tr><td class="mut">I alt</td><td></td><td class="r m pos"><b>${kr(rs.reduce((s, r) => s + r.take, 0), true)}</b></td><td class="r m"><b>${kr(rs.reduce((s, r) => s + r.tx, 0))}</b></td></tr></tfoot>`});
+  // realiseret
+  const rr = (D.realiseret || []).filter(r => r.aar === skYear);
+  const sumG = rr.reduce((s, r) => s + r.gevinst, 0);
+  html('sk-real-hint', `${rr.length} salg i ${skYear}, i alt <span class="m ${cls(sumG)}">${kr(sumG, true)}</span>. Salg på aktiesparekontoen er med for overblikkets skyld, men beskattes på kontoen.`);
+  sortable($('t-real'), rr, [{k: 'dato', l: 'Dato'}, {k: 'navn', l: 'Navn'}, {k: 'depot_navn', l: 'Konto'}, {k: 'antal', l: 'Antal', r: 1}, {k: 'salgssum', l: 'Salgssum', r: 1}, {k: 'kostpris', l: 'Kostpris', r: 1}, {k: 'gevinst', l: 'Gevinst', r: 1}, {k: 'nordnet', l: 'Nordnet viser', r: 1}],
+    r => `<tr><td>${fd(r.dato)}</td><td class="name">${esc(r.navn)}${r.ukendt_kostpris ? ' <span class="tag" style="color:#ecd39f">mangler kostpris</span>' : ''}</td><td><span class="tag ${r.depot_navn === 'Aktiesparekonto' ? 'ask' : ''}">${esc(r.depot_navn)}</span></td><td class="r">${num(r.antal)}</td><td class="r m">${kr(r.salgssum)}</td><td class="r m">${kr(r.kostpris)}</td><td class="r m ${cls(r.gevinst)}"><b>${kr(r.gevinst, true)}</b></td><td class="r m dim">${r.nordnet != null ? kr(r.nordnet, true) : '–'}</td></tr>`, {sort: 'dato'});
+}
+
+/* ==================== UDBYTTE ==================== */
+function bucket(dateStr, long) { const d = new Date(dateStr + 'T00:00:00'); return long ? String(d.getFullYear()) : d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+function buckets(b, long) { const out = []; const d0 = new Date(DATES[b]); d0.setDate(1); const d = new Date(d0);
+  if (long) { for (let y = DATES[b].getFullYear(); y <= LAST.getFullYear(); y++) out.push(String(y)); return out; }
+  while (d <= LAST) { out.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')); d.setMonth(d.getMonth() + 1); } return out; }
+const blabel = k => k.length === 4 ? k : MONTHS[+k.slice(5) - 1] + ' ' + k.slice(2, 4);
+function renderUdbytte() {
+  const p = per.udbytte, b = baseIdx(p), start = S.dato[b], long = (N - b) > PPY * 3.2;
+  const rows = DIV.filter(u => u.dato > start || p === 'alt');
+  const sum = rows.reduce((s, u) => s + u.beloeb, 0), tax = rows.reduce((s, u) => s + (u.skat || 0), 0);
+  html('ud-sub', `${rows.length} udbetalinger ${PNAME[p]}`);
+  const yoc = D.udbytte_forventet / Math.max(1, D.total.kostpris);
+  html('ud-kpis', [kpiCard('Udbytte i perioden', kr(sum), `${rows.length} udbetalinger`, '', 0, true), kpiCard('Udbytteskat trukket', kr(tax), sum ? pct(tax / sum, false) + ' af udbyttet' : '', '', 1, true),
+    kpiCard('Forventet næste 12 mdr.', kr(D.udbytte_forventet), `Ca. ${kr(D.udbytte_forventet / 12)} om måneden`, '', 2, true), kpiCard('Direkte afkast', pct(D.udbytte_forventet / Math.max(1, D.total.beholdning), false, 2), `Af kostprisen: ${pct(yoc, false, 2)}`, '', 3)].join(''));
+  const ks = buckets(b, long); const deps = Object.values(D.depoter).map(d => d.navn);
+  const by = {}; rows.forEach(u => { const k = bucket(u.dato, long); by[u.depot_navn] = by[u.depot_navn] || {}; by[u.depot_navn][k] = (by[u.depot_navn][k] || 0) + u.beloeb; });
+  html('ud-hint', long ? 'Pr. år, fordelt på konti.' : 'Pr. måned, fordelt på konti.');
+  draw('c-div', {legend: Object.assign({}, LEG), grid: {left: 6, right: 10, top: 30, bottom: 6, containLabel: true},
+    tooltip: TT({axisPointer: {type: 'shadow'}, formatter: ps => { const k = ks[ps[0].dataIndex]; const list = rows.filter(u => bucket(u.dato, long) === k).sort((a, c2) => c2.beloeb - a.beloeb).slice(0, 6);
+      return ttHead(blabel(k)) + ps.map(x => ttRow(x.color, x.seriesName, krT(x.value || 0))).join('') + (list.length ? '<div style="color:#7b839a;margin-top:6px">' + list.map(u => esc(u.navn) + ': ' + krT(u.beloeb)).join('<br>') + '</div>' : ''); }}),
+    xAxis: ax({type: 'category', data: ks.map(blabel)}), yAxis: moneyAxis({scale: false}),
+    series: deps.map((n, i) => ({name: n, type: 'bar', stack: 'u', barMaxWidth: 34, data: ks.map(k => (by[n] || {})[k] || 0), itemStyle: {color: [C[0], C[6]][i % 2], borderRadius: i === deps.length - 1 ? [4, 4, 0, 0] : 0}}))});
+  const co = {}; rows.forEach(u => co[u.navn] = (co[u.navn] || 0) + u.beloeb);
+  const cl = Object.entries(co).sort((a, c2) => a[1] - c2[1]).slice(-12);
+  $('c-divco').style.height = Math.max(260, cl.length * 26 + 20) + 'px';
+  const cc = draw('c-divco', {grid: {left: 6, right: 60, top: 6, bottom: 6, containLabel: true}, tooltip: TT({trigger: 'item', formatter: x => ttHead(esc(x.name)) + ttRow(null, 'Udbytte', krT(x.value)) + ttRow(null, 'Andel', pct(x.value / sum, false))}),
+    xAxis: moneyAxis({scale: false, splitLine: {show: false}, axisLabel: {show: false}}), yAxis: ax({type: 'category', data: cl.map(x => x[0].length > 22 ? x[0].slice(0, 21) + '…' : x[0]), axisLabel: {color: '#b5bccb', fontSize: 11.5}}),
+    series: [{type: 'bar', barWidth: '60%', data: cl.map((x, i) => ({name: x[0], value: x[1], itemStyle: {color: C[2], borderRadius: [0, 4, 4, 0]}})), label: {show: true, position: 'right', color: '#b5bccb', fontSize: 11, formatter: x => ST.priv ? '' : kshort(x.value)}}]});
+  cc.on('click', x => { const i = P.findIndex(q => q.navn.toLowerCase() === String(x.name).toLowerCase()); if (i >= 0) openDrawer(i); });
+  const fw = P.map((q, i) => ({i, n: q.navn, v: q.vaerdi * (q.udbytte_yield || 0) / 100, y: q.udbytte_yield})).filter(x => x.v > 1).sort((a, c2) => c2.v - a.v);
+  const fc = draw('c-divfwd', {grid: {left: 6, right: 10, top: 16, bottom: 6, containLabel: true}, tooltip: TT({axisPointer: {type: 'shadow'}, formatter: ps => { const x = fw[ps[0].dataIndex]; return ttHead(esc(x.n)) + ttRow(null, 'Forventet', krT(x.v)) + ttRow(null, 'Udbytteprocent', num(x.y, 2) + ' %'); }}),
+    xAxis: ax({type: 'category', data: fw.map(x => x.n.length > 14 ? x.n.slice(0, 13) + '…' : x.n), axisLabel: {color: '#9aa3b5', fontSize: 10.5, interval: 0, rotate: fw.length > 8 ? 30 : 0}}), yAxis: moneyAxis({scale: false}),
+    series: [{type: 'bar', barMaxWidth: 34, data: fw.map(x => x.v), itemStyle: {color: gradient(C[2], 1, .35), borderRadius: [5, 5, 0, 0]}}]});
+  fc.on('click', x => openDrawer(fw[x.dataIndex].i));
+  sortable($('t-div'), rows, [{k: 'dato', l: 'Dato'}, {k: 'navn', l: 'Selskab'}, {k: 'depot_navn', l: 'Konto'}, {k: 'beloeb', l: 'Beløb', r: 1}, {k: 'skat', l: 'Skat trukket', r: 1}],
+    u => `<tr><td>${fd(u.dato)}</td><td class="name">${esc(u.navn)}</td><td><span class="tag ${u.depot_navn === 'Aktiesparekonto' ? 'ask' : ''}">${esc(u.depot_navn)}</span></td><td class="r m pos">${kr(u.beloeb)}</td><td class="r m">${kr(u.skat)}</td></tr>`, {sort: 'dato'});
+}
+
+/* ==================== HANDLER ==================== */
+let haSide = 'alle', haSearch = '';
+function renderHandler() {
+  const p = per.handler, b = baseIdx(p), start = S.dato[b], long = (N - b) > PPY * 3.2;
+  const all = (D.handler || []).filter(h => h.dato > start || p === 'alt');
+  const buys = all.filter(h => h.side === 'KØB'), sells = all.filter(h => h.side === 'SALG');
+  const sb = buys.reduce((s, h) => s + h.beloeb_dkk, 0), ss = sells.reduce((s, h) => s + h.beloeb_dkk, 0), kt = all.reduce((s, h) => s + (h.kurtage || 0), 0);
+  let flows = 0; for (let i = b + 1; i < N; i++) flows += F[i] || 0;
+  html('ha-sub', `${all.length} handler ${PNAME[p]}`);
+  html('ha-kpis', [kpiCard('Købt for', kr(sb), `${buys.length} køb`, '', 0, true), kpiCard('Solgt for', kr(ss), `${sells.length} salg`, '', 1, true),
+    kpiCard('Kurtage', num(kt, 0) + ' kr.', sb + ss ? pct(kt / (sb + ss), false, 2) + ' af handlet beløb' : '', '', 2), kpiCard('Netto indskud', kr(flows, true), 'Penge og aktier flyttet ind minus ud', cls(flows), 3, true)].join(''));
+  const ks = buckets(b, long); const bb = {}, sbk = {}; all.forEach(h => { const k = bucket(h.dato, long); if (h.side === 'KØB') bb[k] = (bb[k] || 0) + h.beloeb_dkk; else sbk[k] = (sbk[k] || 0) - h.beloeb_dkk; });
+  draw('c-trades', {legend: Object.assign({}, LEG), grid: {left: 6, right: 10, top: 30, bottom: 6, containLabel: true},
+    tooltip: TT({axisPointer: {type: 'shadow'}, formatter: ps => { const k = ks[ps[0].dataIndex]; const list = all.filter(h => bucket(h.dato, long) === k).slice(0, 8);
+      return ttHead(blabel(k)) + ps.map(x => ttRow(x.color, x.seriesName, krT(Math.abs(x.value || 0)))).join('') + (list.length ? '<div style="color:#7b839a;margin-top:6px">' + list.map(h => (h.side === 'KØB' ? '+ ' : '− ') + esc(h.navn)).join('<br>') + '</div>' : ''); }}),
+    xAxis: ax({type: 'category', data: ks.map(blabel)}), yAxis: moneyAxis({scale: false}),
+    series: [{name: 'Køb', type: 'bar', stack: 't', barMaxWidth: 30, data: ks.map(k => bb[k] || 0), itemStyle: {color: GOOD, borderRadius: [4, 4, 0, 0]}},
+      {name: 'Salg', type: 'bar', stack: 't', barMaxWidth: 30, data: ks.map(k => sbk[k] || 0), itemStyle: {color: BAD, borderRadius: [0, 0, 4, 4]}}]});
+  const fb = {}; for (let i = b + 1; i < N; i++) if (F[i]) { const k = bucket(S.dato[i], long); fb[k] = (fb[k] || 0) + F[i]; }
+  draw('c-flows', {grid: {left: 6, right: 10, top: 16, bottom: 6, containLabel: true},
+    tooltip: TT({axisPointer: {type: 'shadow'}, formatter: ps => ttHead(blabel(ks[ps[0].dataIndex])) + ttRow(null, ps[0].value >= 0 ? 'Indskud' : 'Hævet', krT(ps[0].value, true), cls(ps[0].value))}),
+    xAxis: ax({type: 'category', data: ks.map(blabel)}), yAxis: moneyAxis({scale: false}),
+    series: [{type: 'bar', barMaxWidth: 30, data: ks.map(k => ({value: fb[k] || 0, itemStyle: {color: (fb[k] || 0) >= 0 ? C[0] : C[1], borderRadius: (fb[k] || 0) >= 0 ? [4, 4, 0, 0] : [0, 0, 4, 4]}}))}]});
+  html('ha-filters', [['alle', 'Alle'], ['KØB', 'Køb'], ['SALG', 'Salg']].map(([v, l]) => `<button class="fchip ${haSide === v ? 'on' : ''}" data-v="${v}">${l}</button>`).join(''));
+  $('ha-filters').onclick = e => { const t = e.target.closest('.fchip'); if (t) { haSide = t.dataset.v; renderHandler(); } };
+  const q = haSearch.toLowerCase();
+  const vis = all.filter(h => (haSide === 'alle' || h.side === haSide) && (!q || h.navn.toLowerCase().includes(q)));
+  const dn = id => (D.depoter[id] || {}).navn || id;
+  sortable($('t-trades'), vis.map((h, i) => Object.assign({}, h, {pi: P.findIndex(x => x.key === h.key && x.depot === h.depot)})), [{k: 'dato', l: 'Dato'}, {k: 'navn', l: 'Navn'}, {k: 'depot', l: 'Konto'}, {k: 'side', l: 'Type'}, {k: 'antal', l: 'Antal', r: 1}, {k: 'kurs', l: 'Kurs', r: 1}, {k: 'beloeb_dkk', l: 'Beløb', r: 1}, {k: 'kurtage', l: 'Kurtage', r: 1}],
+    h => `<tr ${h.pi >= 0 ? `class="click" data-i="${h.pi}"` : ''}><td>${fd(h.dato)}</td><td class="name">${esc(h.navn)}${h.pi >= 0 ? '' : ' <span class="dim">(solgt)</span>'}</td><td><span class="tag ${(D.depoter[h.depot] || {}).type === 'ask' ? 'ask' : ''}">${esc(dn(h.depot))}</span></td><td><span class="tag ${h.side === 'KØB' ? 'koeb' : 'salg'}">${h.side === 'KØB' ? 'Køb' : 'Salg'}</span></td><td class="r">${num(h.antal, h.antal % 1 ? 2 : 0)}</td><td class="r">${num(h.kurs, 2)}</td><td class="r m">${kr(h.beloeb_dkk)}</td><td class="r">${num(h.kurtage, 2)}</td></tr>`,
+    {sort: 'dato', onRow: i => openDrawer(i)});
+}
+
+/* ==================== ADMIN ==================== */
+const ACCENTS = ['#7c9cff', '#338ced', '#00a888', '#9887ef', '#e24d8b', '#e76624', '#d28e05'];
+function applyLook() {
+  document.body.classList.toggle('priv', !!ST.priv); document.body.classList.toggle('noanim', !ST.anim);
+  const a = ST.accent || DEF.accent; document.documentElement.style.setProperty('--accent', a);
+  document.documentElement.style.setProperty('--accent-rgb', [1, 3, 5].map(i => parseInt(a.substr(i, 2), 16)).join(','));
+}
+function renderAdmin() {
+  const sel = $('a-period'); sel.innerHTML = PERIODS.map(([v, l]) => `<option value="${v}" ${v === ST.period ? 'selected' : ''}>${l}</option>`).join('');
+  sel.onchange = () => { ST.period = sel.value; Object.keys(per).forEach(k => per[k] = ST.period); changed('Standardperiode gemt'); };
+  const bind = (id, k, msg) => { const el = $(id); el.checked = !!ST[k]; el.onchange = () => { ST[k] = el.checked; changed(msg); }; };
+  bind('a-priv', 'priv', 'Gemt'); bind('a-anim', 'anim', 'Gemt'); bind('a-ins', 'ins', 'Gemt'); bind('a-visbench', 'visBench', 'Gemt'); bind('a-gift', 'gift', 'Skat genberegnet');
+  html('a-accent', ACCENTS.map(c => `<button data-c="${c}" class="${c === ST.accent ? 'on' : ''}" style="background:${c}"></button>`).join(''));
+  $('a-accent').onclick = e => { const t = e.target.closest('button'); if (t) { ST.accent = t.dataset.c; changed('Farve gemt'); } };
+  const bs = $('a-bench'); bs.innerHTML = BENCH_KEYS.map(k => `<option value="${esc(k)}" ${k === ST.bench ? 'selected' : ''}>${esc(S.benchmarks[k].navn)}</option>`).join('');
+  bs.onchange = () => { ST.bench = bs.value; changed('Indeks gemt'); };
+  html('a-benches', BENCH_KEYS.map(k => `<button class="fchip ${ST.afBench.includes(k) ? 'on' : ''}" data-k="${esc(k)}">${esc(S.benchmarks[k].navn)}</button>`).join(''));
+  $('a-benches').onclick = e => { const t = e.target.closest('.fchip'); if (!t) return; const k = t.dataset.k; ST.afBench = ST.afBench.includes(k) ? ST.afBench.filter(x => x !== k) : ST.afBench.concat(k); changed('Gemt'); };
+  const numIn = (id, k, msg) => { const el = $(id); el.value = ST[k] == null ? '' : ST[k]; el.onchange = () => { ST[k] = el.value === '' ? null : +el.value; changed(msg); }; };
+  numIn('a-rf', 'rf', 'Gemt'); numIn('a-spouse', 'spouse', 'Skat genberegnet'); numIn('a-lim', 'lim', 'Gemt');
+  const first = S.dato.find((d, i) => T[i] > 0) || S.dato[0];
+  html('a-data', [['Genereret', esc(D.genereret)], ['Eksportfiler', (D.kilder || []).map(k => esc(k.length > 34 ? k.slice(0, 8) + '…' + k.slice(-22) : k)).join('<br>')], ['Historik fra', fd(first)], ['Positioner', P.length], ['Handler', (D.handler || []).length],
+    ['Udbytter', DIV.length], ['Indeks', BENCH_KEYS.map(k => esc(S.benchmarks[k].navn)).join(', ')], ['Kurser fra', 'Yahoo Finance, valuta til kroner'], ['Advarsler', (D.advarsler || []).length || 'Ingen']]
+    .map(([k, v]) => `<div class="stat"><span>${k}</span><b>${v}</b></div>`).join(''));
+  $('a-export').onclick = () => { const blob = new Blob([JSON.stringify(ST, null, 2)], {type: 'application/json'}); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'dashboard-indstillinger.json'; a.click(); };
+  $('a-reset').onclick = () => { ST = Object.assign({}, DEF); Object.keys(per).forEach(k => per[k] = ST.period); changed('Indstillinger nulstillet'); };
+  const miss = P.filter(q => q.ukendt_kostpris).concat((D.realiseret || []).filter(r => r.ukendt_kostpris));
+  const uniq = [...new Map(miss.map(m => [m.isin, m])).values()];
+  html('a-kost', (uniq.length ? `<div class="warn">${uniq.length} papir(er) mangler kostpris: ${uniq.map(m => esc(m.navn)).join(', ')}.</div>` : '<div class="note">Alle aktier har en kostpris.</div>') +
+    `<pre class="code mt">[kostpris]\n# ISIN = samlet kostpris i kroner for de aktier, der blev flyttet ind\n${uniq.length ? uniq.map(m => `"${m.isin}" = 0   # ${m.navn}`).join('\n') : '# "DK0060534915" = 50000   # eksempel'}\n\n[symboler]\n# ISIN = Yahoo-symbol, hvis kursen er forkert\n\n[kurser]\n# ISIN = manuel kurs i kroner</pre>`);
+}
+function changed(msg) { save(); applyLook(); dirty = {}; render(cur); if (cur !== 'admin') renderAdmin(); else renderAdmin(); toast(msg || 'Gemt'); updateMini(); }
+
+/* ==================== navigation ==================== */
+const RENDER = {overblik: renderOverblik, beholdning: renderBeholdning, afkast: renderAfkast, skat: renderSkat, udbytte: renderUdbytte, handler: renderHandler, admin: renderAdmin};
+let cur = 'overblik', dirty = {};
+function render(t) { try { RENDER[t](); } catch (e) { console.error(e); } dirty[t] = true;
+  requestAnimationFrame(() => { document.querySelectorAll('#' + t + ' .chart').forEach(el => { const c = echarts.getInstanceByDom(el); try { if (c) c.resize(); } catch (e) { console.error(e); } }); reveal($(t)); }); }
+function moveNav() { const on = document.querySelector('#nav button.on'), th = document.querySelector('#nav .thumb'); if (on && th) { th.style.left = on.offsetLeft + 'px'; th.style.width = on.offsetWidth + 'px'; } }
+function go(t, noScroll) {
+  if (!RENDER[t]) t = 'overblik'; cur = t;
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === t));
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.s === t)); moveNav();
+  document.querySelectorAll('#' + t + ' .pbar').forEach(el => seg(el, PERIODS, per[el.dataset.tab], v => { per[el.dataset.tab] = v; render(el.dataset.tab); }));
+  render(t); if (history.replaceState) history.replaceState(null, '', '#' + t);
+  if (!noScroll) window.scrollTo({top: 0, behavior: ST.anim ? 'smooth' : 'auto'});
+}
+function updateMini() { html('mini', `${kr(D.total.vaerdi)} <span class="${cls(D.total.dag)}">${pct(D.total.dag / Math.max(1, D.total.vaerdi - D.total.dag), true, 2)}</span>`); }
+
+/* ==================== start ==================== */
+applyLook(); updateMini();
+$('nav').onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.s); };
+document.querySelectorAll('[data-go]').forEach(el => el.onclick = () => go(el.dataset.go));
+$('privBtn').onclick = () => { ST.priv = !ST.priv; changed(ST.priv ? 'Beløb skjult' : 'Beløb vist'); };
+$('scrim').onclick = closeDrawer;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+simpleSeg($('ov-mode'), d => { ovMode = d.v; renderOverblik(); });
+simpleSeg($('allocSeg'), d => { allocKey = d.a; renderOverblik(); });
+simpleSeg($('treeColor'), d => { treeMode = d.c; renderBeholdning(); });
+$('bh-search').oninput = e => { bhSearch = e.target.value; renderBeholdning(); };
+$('ha-search').oninput = e => { haSearch = e.target.value; renderHandler(); };
+document.addEventListener('pointermove', e => { const c = e.target.closest && e.target.closest('.card'); if (!c) return; const r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px'); }, {passive: true});
+window.addEventListener('scroll', () => { const h = document.documentElement; $('progress').style.width = (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight) * 100) + '%'; $('top').classList.toggle('stuck', h.scrollTop > 120); }, {passive: true});
+let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { Object.values(charts).forEach(c => c.resize()); moveNav(); document.querySelectorAll('.seg').forEach(s => s._move && s._move()); }, 120); });
+html('foot', `Kun til læsning: værktøjet kan ikke handle eller flytte penge. Data fra dine Nordnet-eksporter og Yahoo Finance. Skat er et estimat, Skattestyrelsens årsopgørelse gælder.`);
+go((location.hash || '#overblik').slice(1), true);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveNav);
 </script>
 </body>
 </html>

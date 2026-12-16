@@ -141,7 +141,8 @@ def harvest_plan(current: YearTax, candidates: list[dict]) -> dict:
     after.realiseret = current.realiseret - used
     saving = base_tax - after.skat
     # Gevinst-høst: plads under grænsen der kan udnyttes til 27 %
-    room = max(0.0, current.rest_under_graense)
+    # Negativ aktieindkomst giver ekstra plads: de første kroner gevinst modregnes i tabet
+    room = max(0.0, current.rest_under_graense) + max(0.0, -current.aktieindkomst)
     gain_plan, r = [], room
     if room > 0:
         for c in gains:
@@ -158,6 +159,7 @@ def harvest_plan(current: YearTax, candidates: list[dict]) -> dict:
         gevinst_kandidater=gains,
         plan=plan,
         tab_realiseret=used,
+        plads_inkl_tab=room,
         skat_foer=base_tax,
         skat_efter=after.skat,
         besparelse=saving,
