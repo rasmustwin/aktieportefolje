@@ -101,15 +101,20 @@ unoterede aktier er ikke modelleret.
 Kursdata: [yfinance](https://github.com/ranaroussi/yfinance). Grafer: [Apache ECharts](https://echarts.apache.org) (Apache-2.0, ligger i `portefolje/static`).
 
 
-## Analyse-fanen
+## Fanerne
 
-Analyse-fanen viser signaler og nøgletal, ikke råd:
+- **Overblik:** nøgletal, formue, fordeling, stemning i nyhederne, seneste nyheder om dine aktier, forslag og indsigter.
+- **Beholdning:** porteføljekort, konto/sektor/aktie, hvad du ejer gennem fonde, og tabellen med alle positioner.
+- **Afkast og risiko:** afkast mod markedet, fald fra toppen, risikobidrag, risiko mod afkast og korrelation.
+- **Signaler:** signaler pr. aktie, nyhedspuls og alle nyheder.
+- **Skat, Udbytte, Handler, Admin.**
 
-- **Risikobidrag:** hvor stor en del af porteføljens udsving hver aktie står for, målt på daglige kurser.
-- **Risiko mod afkast**, **konto, sektor og aktie** og **gennemsigtig eksponering** (aktier du ejer gennem fonde).
-- **Signaler pr. aktie:** kvalitet, pris, momentum, vækst og analytikere som score fra 0 til 100 inden for dine aktier og overvågningslisten.
+## Signaler
+
+Signaler-fanen viser signaler og nøgletal, ikke råd:
+
+- **Signaler pr. aktie:** kvalitet, pris, momentum, vækst, analytikere og stemning i nyhederne som score fra 0 til 100 inden for dine aktier og overvågningslisten.
 - **Advarselslamper** og hvad et salg betyder for skatten.
-- **Forslag til porteføljen** ud fra faste regler om spredning, skat og omkostninger.
 - **Nyheder og stemning:** overskrifter fra de seneste 30 dage pr. aktie, scoret fra −1 til +1 med en finansordliste og vægtet efter alder, plus analytikernes op- og nedjusteringer. Vises som nyhedspuls, samlet nyhedsfeed og i detaljevisningen. Nyhederne hentes højst hver 4. time og gemmes i `data/cache/news.json`.
 
 Nøgletal og analytikerdata hentes fra Yahoo Finance én gang om dagen. Tilføj egne aktier under `[overvaagning]` i `config.toml`.

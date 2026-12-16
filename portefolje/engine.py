@@ -735,12 +735,12 @@ class Portfolio:
         if harvest["over_graense"] > 0:
             if harvest["plan"]:
                 names = ", ".join(p["navn"] for p in harvest["plan"][:3])
-                out.append(dict(niveau="mulighed", titel=f"Spar ca. {fmt(harvest['besparelse'])} kr. i skat",
+                out.append(dict(emne="tab", niveau="mulighed", titel=f"Spar ca. {fmt(harvest['besparelse'])} kr. i skat",
                                 tekst=f"Din aktieindkomst i år ligger {fmt(harvest['over_graense'])} kr. over "
                                       f"progressionsgrænsen. Realiseres tab i {names} inden 31. december, "
                                       f"beskattes mindre af indkomsten med 42 %."))
             else:
-                out.append(dict(niveau="info", titel="Over progressionsgrænsen",
+                out.append(dict(emne="tab", niveau="info", titel="Over progressionsgrænsen",
                                 tekst=f"Du ligger {fmt(harvest['over_graense'])} kr. over grænsen, men har ingen "
                                       "urealiserede tab på frit depot at modregne."))
         elif harvest["plads_under_graense"] > 0 and harvest["gevinst_plan"]:
@@ -749,37 +749,37 @@ class Portfolio:
             neg = max(0.0, -cur.aktieindkomst)
             extra = f" De første {fmt(neg)} kr. er skattefri, fordi de modregnes i årets tab." if neg > 1 else ""
             if gains <= room:
-                out.append(dict(niveau="mulighed", titel=f"Realisér op til {fmt(gains)} kr. gevinst til 27 %",
+                out.append(dict(emne="realiser", niveau="mulighed", titel=f"Realisér op til {fmt(gains)} kr. gevinst til 27 %",
                                 tekst=f"Alle dine urealiserede gevinster i frit depot kan sælges i år uden at ramme 42 %."
                                       f"{extra} Sælg og køb tilbage, hvis du vil beholde aktierne."))
             else:
-                out.append(dict(niveau="mulighed", titel=f"{fmt(room)} kr. plads under grænsen",
+                out.append(dict(emne="realiser", niveau="mulighed", titel=f"{fmt(room)} kr. plads under grænsen",
                                 tekst=f"Du kan realisere gevinster for dette beløb til højst 27 % i stedet for måske 42 % senere."
                                       f"{extra} Sælg og køb tilbage, hvis du vil beholde aktien."))
         if ask_info and ask_info["plads"] > 1000:
-            out.append(dict(niveau="mulighed", titel=f"Plads til {fmt(ask_info['plads'])} kr. på aktiesparekontoen",
+            out.append(dict(emne="ask", niveau="mulighed", titel=f"Plads til {fmt(ask_info['plads'])} kr. på aktiesparekontoen",
                             tekst="Afkast på aktiesparekontoen beskattes med 17 % i stedet for 27 til 42 %."))
         top = positions[0] if positions else None
         if top and top["vaegt"] > 0.2:
-            out.append(dict(niveau="risiko", titel=f"{top['navn']} fylder {top['vaegt']*100:.0f} %",
+            out.append(dict(emne="koncentration", niveau="risiko", titel=f"{top['navn']} fylder {top['vaegt']*100:.0f} %",
                             tekst="Over 20 % i ét papir giver høj koncentrationsrisiko."))
         if 1 / hhi < 8 if hhi else False:
-            out.append(dict(niveau="risiko", titel=f"Effektivt kun {1/hhi:.1f} positioner".replace(".", ","),
+            out.append(dict(emne="spredning", niveau="risiko", titel=f"Effektivt kun {1/hhi:.1f} positioner".replace(".", ","),
                             tekst="Vægtningen svarer til en ligevægtet portefølje med så få papirer."))
         val = dict(alloc["valuta"])
         tot = sum(val.values()) or 1
         usd = val.get("USD", 0) / tot
         if usd > 0.5:
-            out.append(dict(niveau="info", titel=f"{usd*100:.0f} % i amerikanske dollar",
+            out.append(dict(emne="valuta", niveau="info", titel=f"{usd*100:.0f} % i amerikanske dollar",
                             tekst="Valutaudsving i USD påvirker dit afkast i kroner direkte."))
         if perf.get("aarligt") is not None and perf.get("bench_aarligt") is not None:
             diff = perf["aarligt"] - perf["bench_aarligt"]
-            out.append(dict(niveau="god" if diff >= 0 else "info",
+            out.append(dict(emne="marked", niveau="god" if diff >= 0 else "info",
                             titel=f"{'Slår' if diff >= 0 else 'Halter efter'} {self.cfg.benchmark_navn} med {pf(abs(diff))} procentpoint om året",
                             tekst=f"Tidsvægtet afkast {pf(perf['aarligt'])} % mod {pf(perf['bench_aarligt'])} % "
                                   f"for {self.cfg.benchmark_navn} siden start."))
         if cur.lager_estimat:
-            out.append(dict(niveau="info", titel="Lagerbeskatning er et estimat",
+            out.append(dict(emne="lager", niveau="info", titel="Lagerbeskatning er et estimat",
                             tekst="For nogle fonde mangler årsultimo-kurser, så realiseret gevinst er brugt i stedet."))
         return out
 

@@ -274,6 +274,51 @@ body.noanim #bgfx{display:none}
 .ck.on,.ck:hover{background:rgba(var(--accent-rgb),.14)}
 .ck .k{margin-left:auto;font-size:12px;color:var(--text-3)}
 .cmdk-foot{display:flex;gap:16px;padding:10px 16px;border-top:1px solid var(--line);font-size:11.5px;color:var(--text-3)}
+
+/* lysende kant der følger musen */
+.card::after,.ins::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.card:not(.hero):not(.beam)::after,.ins::after{opacity:0;transition:opacity .35s;background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgba(var(--accent-rgb),.85),rgba(var(--accent-rgb),.15) 40%,transparent 70%)}
+.card:not(.hero):not(.beam):hover::after,.ins:hover::after{opacity:1}
+/* roterende lyskant på udvalgte kort */
+.beam::after,.card.beam::after{opacity:1;background:conic-gradient(from var(--ang),transparent 0 62%,rgba(var(--accent-rgb),.0) 64%,rgba(var(--accent-rgb),.85) 76%,rgba(0,168,136,.75) 82%,transparent 90%);animation:beam 9s linear infinite}
+.beam:nth-of-type(2n)::after{animation-duration:11s;animation-direction:reverse}
+body.noanim .beam::after{animation:none;opacity:.35}
+#nav button.on{position:relative}
+#nav button.on::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:conic-gradient(from var(--ang),transparent 0 60%,rgba(var(--accent-rgb),.95) 78%,transparent 92%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:beam 4s linear infinite}
+.cmdk-box{position:relative}
+.cmdk-box::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:conic-gradient(from var(--ang),transparent 0 55%,rgba(var(--accent-rgb),.9) 75%,rgba(0,168,136,.8) 85%,transparent 95%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:beam 5s linear infinite}
+.subhead{display:flex;align-items:baseline;gap:14px;margin:40px 0 14px;flex-wrap:wrap}
+.subhead span{font-size:22px;font-weight:700;letter-spacing:-.025em;background:linear-gradient(90deg,#fff,rgb(var(--accent-rgb)));-webkit-background-clip:text;background-clip:text;color:transparent}
+.subhead .hint{margin:0;color:var(--text-3);font-size:12.5px}
+/* børsure */
+.mkts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.mkt{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;color:var(--text-2);padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-variant-numeric:tabular-nums}
+.mkt i{width:7px;height:7px;border-radius:50%;background:#59607a}
+.mkt.open i{background:var(--good);animation:pulse 2.2s infinite}
+.mkt b{color:var(--text);font-weight:650}
+/* nyheds-rotator */
+.rotator{position:relative;height:58px;margin:4px 0 6px;border-radius:14px;background:linear-gradient(90deg,rgba(var(--accent-rgb),.12),transparent 70%);border:1px solid rgba(var(--accent-rgb),.2);overflow:hidden}
+.rotator a{position:absolute;inset:0;display:flex;align-items:center;gap:12px;padding:0 16px;color:var(--text);text-decoration:none;font-size:14px;font-weight:550;opacity:0;transform:translateY(14px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.rotator a.on{opacity:1;transform:none}
+.rotator a.out{opacity:0;transform:translateY(-14px)}
+.rotator .tk{padding:2px 8px;border-radius:6px;background:var(--surface-3);font-size:11.5px;color:var(--text-2);flex:none}
+.rotator .lv{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:rgb(var(--accent-rgb));flex:none;font-weight:700}
+.rotator a span.t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.moodring{height:210px}
+.buzz{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 4px;border-bottom:1px solid rgba(255,255,255,.05);cursor:pointer;border-radius:8px;font-size:13px}
+.buzz:hover{background:rgba(var(--accent-rgb),.06)}
+.buzz .bb{height:6px;border-radius:4px;background:rgba(255,255,255,.06);overflow:hidden}
+.buzz .bb i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--s1),var(--accent))}
+/* kursbånd: stemningsprik og forhåndsvisning */
+.tape .md{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.peek{position:fixed;z-index:90;width:280px;padding:14px 16px;border-radius:16px;background:rgba(12,17,28,.97);border:1px solid var(--line-2);box-shadow:0 24px 60px rgba(0,0,0,.6);pointer-events:none;opacity:0;transform:translateY(6px) scale(.98);transition:opacity .18s,transform .18s}
+.peek.on{opacity:1;transform:none}
+.peek .pn{font-weight:650;font-size:14px}
+.peek .pt{font-size:11.5px;color:var(--text-3);margin-bottom:8px}
+.peek .ph{font-size:12px;color:var(--text-2);margin-top:8px;line-height:1.4}
 </style>
 </head>
 <body>
@@ -286,7 +331,7 @@ body.noanim #bgfx{display:none}
     <button data-s="overblik" class="on">Overblik</button>
     <button data-s="beholdning">Beholdning</button>
     <button data-s="afkast">Afkast og risiko</button>
-    <button data-s="analyse">Analyse</button>
+    <button data-s="analyse">Signaler</button>
     <button data-s="skat">Skat</button>
     <button data-s="udbytte">Udbytte</button>
     <button data-s="handler">Handler</button>
@@ -301,7 +346,7 @@ body.noanim #bgfx{display:none}
 
 <!-- ================= OVERBLIK ================= -->
 <section id="overblik" class="on">
-  <div class="shead"><div><h2>Overblik</h2><div class="sub" id="ov-sub"></div></div><div class="seg pbar" data-tab="overblik"></div></div>
+  <div class="shead"><div><h2>Overblik</h2><div class="sub" id="ov-sub"></div><div class="mkts" id="mkts"></div></div><div class="seg pbar" data-tab="overblik"></div></div>
   <div class="grid g4">
     <div class="card hero kpi span2 rv">
       <h3>Samlet værdi</h3>
@@ -318,7 +363,7 @@ body.noanim #bgfx{display:none}
     <div class="card kpi lift click rv" style="--d:180ms" data-go="skat"><h3>Plads på ASK</h3><div class="v m" id="ov-ask"></div><div class="d" id="ov-ask-d"></div></div>
   </div>
   <div class="grid g21 mt">
-    <div class="card rv">
+    <div class="card rv beam">
       <div class="row"><div><h3>Formue over tid</h3><div class="hint" id="ov-value-hint"></div></div>
         <div class="seg small" id="ov-mode"><button data-v="kr" class="on">Kroner</button><button data-v="depot">Pr. konto</button></div></div>
       <div id="c-value" class="chart tall"></div>
@@ -329,11 +374,17 @@ body.noanim #bgfx{display:none}
       <div id="c-alloc" class="chart tall"></div>
     </div>
   </div>
+    <div class="grid g12 mt" id="ov-news-wrap">
+    <div class="card rv beam"><div class="row"><h3>Stemning i nyhederne</h3><span class="hint" style="margin:0" id="ov-mood-t"></span></div>
+      <div class="moodring" id="ov-mood"></div><div id="ov-buzz"></div></div>
+    <div class="card rv" style="--d:100ms"><div class="row"><div><h3>Seneste nyheder om dine aktier</h3><div class="hint" id="ov-news-hint"></div></div><button class="fchip" data-go="analyse">Alle nyheder og signaler →</button></div>
+      <div class="rotator" id="ov-rot"></div><div class="feed" id="ov-feed" style="max-height:420px"></div></div>
+  </div>
   <div class="grid g2 mt">
     <div class="card rv"><h3>Vindere og tabere i perioden</h3><div class="hint">Kursudvikling i procent for det, du ejer nu. Klik for detaljer.</div><div id="c-movers" class="chart"></div></div>
     <div class="card rv" style="--d:100ms"><h3>Hvor kom gevinsten fra?</h3><div class="hint">Gevinst i kroner pr. aktie i perioden, ud fra beholdningen i dag.</div><div id="c-contrib" class="chart"></div></div>
   </div>
-  <div class="mt rv" id="ov-ins-wrap"><div class="row" style="margin-bottom:10px"><h3 style="margin:0;font-size:12px;color:var(--text-2);letter-spacing:.06em;text-transform:uppercase">Indsigter</h3></div><div class="insights" id="insights"></div></div>
+  <div class="mt rv" id="ov-ins-wrap"><div class="row" style="margin-bottom:10px"><h3 style="margin:0;font-size:12px;color:var(--text-2);letter-spacing:.06em;text-transform:uppercase">Forslag og indsigter</h3><span class="hint" style="margin:0 0 0 10px">Regler ud fra spredning, risiko, skat og omkostninger. Ikke råd.</span></div><div class="insights" id="insights"></div></div>
   <div id="warnings" class="mt"></div>
 </section>
 
@@ -351,6 +402,10 @@ body.noanim #bgfx{display:none}
       <div class="seg small" id="treeColor"><button data-c="periode" class="on">Periode</button><button data-c="urealiseret">Urealiseret</button></div></div>
     <div id="c-tree" class="chart tall"></div>
   </div>
+  <div class="grid g12 mt">
+    <div class="card rv"><h3>Konto, sektor og aktie</h3><div class="hint">Klik for at zoome ind. Klik i midten for at gå tilbage.</div><div id="c-sun" class="chart tall"></div></div>
+    <div class="card rv" style="--d:100ms"><h3>Hvad ejer du i virkeligheden?</h3><div class="hint" id="an-look-hint"></div><div id="c-look" class="chart tall"></div></div>
+  </div>
   <div class="card mt rv">
     <div class="row" style="margin-bottom:10px">
       <input class="search" id="bh-search" placeholder="Søg i navn, ticker, sektor ...">
@@ -364,7 +419,7 @@ body.noanim #bgfx{display:none}
 <section id="afkast">
   <div class="shead"><div><h2>Afkast og risiko</h2><div class="sub" id="af-sub"></div></div><div class="seg pbar" data-tab="afkast"></div></div>
   <div class="grid g5" id="af-kpis"></div>
-  <div class="card mt rv">
+  <div class="card mt rv beam">
     <div class="row"><div><h3>Tidsvægtet afkast mod markedet</h3><div class="hint">Alle linjer starter i 0 % ved periodens start. Indskud og hævninger påvirker ikke din linje. Klik på et indeks for at vise eller skjule det.</div></div>
       <div class="bench-chips" id="af-bench"></div></div>
     <div id="c-twr" class="chart tall"></div>
@@ -373,36 +428,30 @@ body.noanim #bgfx{display:none}
     <div class="card rv"><h3>Fald fra toppen</h3><div class="hint">Hvor langt porteføljen var under sin hidtidige top i perioden.</div><div id="c-dd" class="chart sm"></div></div>
     <div class="card rv" style="--d:100ms"><h3>Rullende 12 måneders afkast</h3><div class="hint">Afkastet de seneste 12 måneder, målt hver dag.</div><div id="c-roll" class="chart sm"></div></div>
   </div>
+  <div class="subhead rv"><span>Risiko</span><div class="hint">Målt på daglige kurser i den valgte periode.</div></div>
+  <div class="grid g4" id="af-risk-kpis"></div>
+  <div class="grid g2 mt">
+    <div class="card rv beam"><h3>Hvem bestemmer risikoen?</h3><div class="hint">Andel af porteføljens samlede udsving, som hver aktie står for, sammenlignet med hvor meget den fylder. Ud fra daglige kurser i perioden.</div><div id="c-rc" class="chart tall"></div></div>
+    <div class="card rv" style="--d:100ms"><h3>Risiko mod afkast</h3><div class="hint">Hver boble er en aktie eller fond. Højre er mere udsving, op er bedre afkast i perioden. Størrelsen er værdien. Klik for detaljer.</div><div id="c-rr" class="chart tall"></div></div>
+  </div>
+  <div class="card mt rv"><h3>Korrelation mellem dine største aktier</h3><div class="hint">Tæt på 1 betyder, at de bevæger sig ens, og så spreder de ikke risikoen. Ud fra de seneste 2 år.</div><div id="c-corr" class="chart tall"></div></div>
   <div class="grid g21 mt">
     <div class="card rv"><h3>Månedsafkast</h3><div class="hint">Tidsvægtet afkast pr. måned. Hold musen over en celle.</div><div id="c-heat" class="chart"></div></div>
     <div class="card rv" style="--d:100ms"><h3>Daglige udsving</h3><div class="hint">Hvor mange dage porteføljen bevægede sig så meget.</div><div id="c-hist" class="chart"></div></div>
   </div>
-  <div class="card mt rv"><h3>Korrelation mellem dine største aktier</h3><div class="hint">Tæt på 1 betyder, at de bevæger sig ens, og så spreder de ikke risikoen. Ud fra de seneste 2 år.</div><div id="c-corr" class="chart tall"></div></div>
 </section>
 
 <!-- ================= ANALYSE ================= -->
 <section id="analyse">
-  <div class="shead"><div><h2>Analyse</h2><div class="sub" id="an-sub"></div></div><div class="seg pbar" data-tab="analyse"></div></div>
+  <div class="shead"><div><h2>Signaler og nyheder</h2><div class="sub" id="an-sub"></div></div></div>
   <div class="note" style="margin-bottom:16px">Her er signaler og nøgletal, ikke råd. Jeg er ikke autoriseret investeringsrådgiver, og ingen af tallene siger, hvad en aktie gør i fremtiden. Brug dem til at vide, hvad du skal kigge nærmere på. <a href="#an-metode" style="color:var(--accent)">Sådan virker signalerne</a></div>
-  <div class="grid g4" id="an-kpis"></div>
-  <div class="card mt rv"><h3>Forslag til porteføljen</h3><div class="hint">Regler ud fra spredning, risiko, skat og omkostninger. Hvert forslag viser tallene bag.</div><div class="insights" id="an-forslag"></div></div>
-  <div class="grid g2 mt">
-    <div class="card rv"><h3>Hvem bestemmer risikoen?</h3><div class="hint">Andel af porteføljens samlede udsving, som hver aktie står for, sammenlignet med hvor meget den fylder. Ud fra daglige kurser i perioden.</div><div id="c-rc" class="chart tall"></div></div>
-    <div class="card rv" style="--d:100ms"><h3>Risiko mod afkast</h3><div class="hint">Hver boble er en aktie eller fond. Højre er mere udsving, op er bedre afkast i perioden. Størrelsen er værdien. Klik for detaljer.</div><div id="c-rr" class="chart tall"></div></div>
-  </div>
-  <div class="grid g12 mt">
-    <div class="card rv"><h3>Konto, sektor og aktie</h3><div class="hint">Klik for at zoome ind. Klik i midten for at gå tilbage.</div><div id="c-sun" class="chart tall"></div></div>
-    <div class="card rv" style="--d:100ms"><h3>Hvad ejer du i virkeligheden?</h3><div class="hint" id="an-look-hint"></div><div id="c-look" class="chart tall"></div></div>
-  </div>
-  <div class="card mt rv">
+  <div class="card mt rv beam">
     <div class="row"><div><h3>Signaler pr. aktie</h3><div class="hint">Score fra 0 til 100 inden for dine aktier og overvågningslisten. 50 er midt i feltet. Klik på en række for forklaringen.</div></div>
       <div class="fchips" id="an-filter"></div></div>
     <div class="scroll"><table id="t-sig"></table></div>
   </div>
-  <div class="grid g12 mt">
-    <div class="card rv"><h3>Nyhedspuls</h3><div class="hint">Stemning i nyhederne (venstre negativ, højre positiv) mod antal nyheder den seneste uge. Klik for detaljer.</div><div id="c-news" class="chart tall"></div></div>
-    <div class="card rv" style="--d:100ms"><div class="row"><div><h3>Seneste nyheder</h3><div class="hint" id="an-news-hint"></div></div><div class="fchips" id="an-news-f"></div></div><div class="feed" id="an-feed"></div></div>
-  </div>
+  <div class="card mt rv beam"><div class="row"><div><h3>Nyhedspuls</h3><div class="hint">Hvem får god og dårlig omtale lige nu? Bjælken er stemningen fra −1 (negativ) til +1 (positiv). Tallet er antal nyheder den seneste uge. Klik for detaljer.</div></div><div class="fchips" id="an-pulse-f"></div></div><div id="c-news" class="chart tall"></div></div>
+  <div class="card mt rv"><div class="row"><div><h3>Alle nyheder</h3><div class="hint" id="an-news-hint"></div></div><div class="fchips" id="an-news-f"></div></div><div class="feed" id="an-feed"></div></div>
   <div class="grid g2 mt">
     <div class="card rv"><h3>Stærkeste signaler</h3><div class="hint">Højeste samlede score. Både dine egne aktier og dem på overvågningslisten.</div><div id="an-best"></div></div>
     <div class="card rv" style="--d:100ms"><h3>Flest advarselslamper</h3><div class="hint">Dine aktier med flest advarsler, og hvad et salg vil betyde for skatten. Det er ikke et råd om at sælge.</div><div id="an-worst"></div></div>
@@ -425,7 +474,7 @@ body.noanim #bgfx{display:none}
     </div>
   </div>
   <div class="grid g2 mt">
-    <div class="card rv">
+    <div class="card rv beam">
       <h3>Hvor tæt er du på grænsen?</h3>
       <div class="meter" id="sk-meter"><div class="a"></div><div class="b"></div><div class="lim"></div></div>
       <div class="legend" id="sk-meter-l"></div>
@@ -518,7 +567,7 @@ body.noanim #bgfx{display:none}
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer"><div class="dh" id="dr-h"></div><div class="db" id="dr-b"></div></aside>
 <div class="toast" id="toast"></div>
-<div class="cmdk" id="cmdk"><div class="cmdk-box"><input id="cmdk-in" placeholder="Søg efter aktie, fane eller handling ..." autocomplete="off"><div id="cmdk-list"></div><div class="cmdk-foot"><span>↑↓ vælg</span><span>Enter åbn</span><span>Esc luk</span></div></div></div>
+<div class="peek" id="peek"></div><div class="cmdk" id="cmdk"><div class="cmdk-box"><input id="cmdk-in" placeholder="Søg efter aktie, fane eller handling ..." autocomplete="off"><div id="cmdk-list"></div><div class="cmdk-foot"><span>↑↓ vælg</span><span>Enter åbn</span><span>Esc luk</span></div></div></div>
 <script>{{ echarts|safe }}</script>
 <script>
 const D = {{ data|safe }};
@@ -822,9 +871,7 @@ function renderOverblik() {
 
   // indsigter
   $('ov-ins-wrap').style.display = ST.ins ? '' : 'none';
-  const IC = {mulighed: ['↗', GOOD], risiko: ['!', BAD], god: ['✓', C[0]], info: ['i', C[3]]};
-  html('insights', (D.indsigter || []).map((x, i) => { const ic = IC[x.niveau] || IC.info;
-    return `<div class="ins ${esc(x.niveau)} card lift rv" style="--d:${i * 70}ms"><div class="t"><span class="ic" style="background:${ic[1]}33;color:${ic[1]}">${ic[0]}</span>${esc(x.titel)}</div><div class="x">${esc(x.tekst)}</div></div>`; }).join(''));
+  renderInsights(); renderOvNews();
   html('warnings', (D.advarsler || []).map(w => `<div class="warn">${esc(w)}</div>`).join(''));
 }
 
@@ -941,8 +988,9 @@ const FACT = [
   ['vaerdi', 'Pris', [['fwd_pe', -1, 'pe'], ['fcf_yield', 1], ['ev_ebitda', -1, 'pe']]],
   ['mom', 'Momentum', [['mom12_1', 1], ['mom6', 1]]],
   ['vaekst', 'Vækst', [['vaekst', 1], ['ind_vaekst', 1]]],
-  ['anal', 'Analytikere', [['anbef_mean', -1], ['maal_pct', 1]]]];
-const FCOL = {kval: C[2], vaerdi: C[3], mom: C[0], vaekst: C[6], anal: C[4]};
+  ['anal', 'Analytikere', [['anbef_mean', -1], ['maal_pct', 1]]],
+  ['stem', 'Stemning', [['stemning', 1]]]];
+const FCOL = {kval: C[2], vaerdi: C[3], mom: C[0], vaekst: C[6], anal: C[4], stem: C[1]};
 const scoreColor = v => v == null ? 'rgba(255,255,255,.06)' : v >= 67 ? 'rgba(47,191,113,.22)' : v >= 40 ? 'rgba(255,255,255,.08)' : 'rgba(235,98,99,.22)';
 const scoreText = v => v == null ? '#687087' : v >= 67 ? '#9fe7c0' : v >= 40 ? '#c9cfdc' : '#f3a9aa';
 
@@ -1018,24 +1066,18 @@ function taxNote(q) {
 }
 
 let anFilter = 'alle', anRows = [], anRM = null;
-function renderAnalyse() {
-  const p = per.analyse, b = baseIdx(p);
-  const rm = riskModel(b); anRM = rm; const rows = buildScores(); anRows = rows;
-  html('an-sub', rm ? `Risiko målt på ${rm.days} handelsdage fra ${fd(rm.from)} · signaler fra Yahoo Finance, opdateret ${esc(D.genereret)}` : 'For kort periode til at måle risiko');
+function renderRisk() {
+  const p = per.afkast, b = baseIdx(p); const rm = riskModel(b);
   // KPI'er
   const hhi = P.reduce((s, q) => s + q.vaegt * q.vaegt, 0);
   const topRc = rm ? rm.items.slice().sort((a, c) => c.rc - a.rc)[0] : null;
   const stress = P.reduce((s, q) => s + q.vaerdi * (q.klasse === 'aktie' ? (q.beta == null ? 1 : Math.max(0, q.beta)) : .95), 0) * .2;
-  html('an-kpis', [
+  html('af-risk-kpis', [
     kpiCard('Effektivt antal aktier', num(1 / hhi, 1), `Du har ${P.length} positioner, men vægtningen svarer til ${num(1 / hhi, 1)} lige store`, '', 0),
     kpiCard('Spredningsgevinst', rm ? pct(1 - 1 / rm.divRatio, false, 0) : '–', rm ? `Porteføljen svinger ${pct(rm.volp, false, 0)} om året mod ${pct(rm.volp * rm.divRatio, false, 0)} i snit for aktierne` : '', 'pos', 1),
     kpiCard('Største risikokilde', topRc ? esc(topRc.q.navn) : '–', topRc ? `${pct(topRc.rc, false, 0)} af udsvinget, fylder ${pct(topRc.w, false, 0)}` : '', '', 2),
     kpiCard('Hvis markedet falder 20 %', kr(-stress), `Skøn ud fra hver akties beta. Ca. ${pct(stress / D.total.vaerdi, false, 0)} af porteføljen`, 'neg', 3, true)].join(''));
-  $('an-kpis').querySelectorAll('.kpi .v').forEach(v => { if (v.textContent.length > 14) v.style.fontSize = '20px'; });
-
-  // forslag
-  html('an-forslag', suggestions(rm, rows).map((x, i) => `<div class="ins ${x[0]} card lift rv in" style="--d:${i * 60}ms"><div class="t"><span class="ic" style="background:${x[3]}33;color:${x[3]}">${x[4]}</span>${x[1]}</div><div class="x">${x[2]}</div></div>`).join(''));
-
+  $('af-risk-kpis').querySelectorAll('.kpi .v').forEach(v => { if (v.textContent.length > 14) v.style.fontSize = '20px'; });
   // risikobidrag
   if (rm) { const it = rm.items.slice().sort((a, c) => a.rc - c.rc);
     $('c-rc').style.height = Math.max(380, it.length * 26 + 60) + 'px';
@@ -1062,6 +1104,8 @@ function renderAnalyse() {
     rr.on('click', x => { if (x.data && x.data.o) openDrawer(x.data.o.idx); });
   } else { html('c-rc', '<div class="empty">Vælg en længere periode.</div>'); html('c-rr', '<div class="empty">Vælg en længere periode.</div>'); }
 
+}
+function renderLook() {
   // sunburst
   const tree = Object.values(D.depoter).map((d, k) => { const ps = P.filter(q => q.depot_navn === d.navn); const secs = {};
     ps.forEach(q => { (secs[q.sektor] = secs[q.sektor] || []).push(q); });
@@ -1084,17 +1128,21 @@ function renderAnalyse() {
     series: [{name: 'Direkte', type: 'bar', stack: 'x', data: ex.map(e => e.direkte), itemStyle: {color: C[0]}, barWidth: '60%'},
       {name: 'Gennem fonde', type: 'bar', stack: 'x', data: ex.map(e => e.via_fonde), itemStyle: {color: C[2], borderRadius: [0, 4, 4, 0]}, label: {show: true, position: 'right', color: '#9aa3b5', fontSize: 10.5, formatter: x => pct(ex[x.dataIndex].i_alt / D.total.beholdning, false, 1)}}]});
 
+}
+function renderAnalyse() {
+  const rm = riskModel(baseIdx('1y')); anRM = rm; const rows = buildScores(); anRows = rows;
+  html('an-sub', `Nøgletal og analytikerdata fra Yahoo Finance, nyheder fra de seneste 30 dage · opdateret ${esc(D.genereret)}. Signalerne bruger faste perioder, fx 12 måneders momentum.`);
   // signaltabel
   html('an-filter', [['alle', 'Alle'], ['egne', 'Mine aktier'], ['watch', 'Overvågning']].map(([v, l]) => `<button class="fchip ${anFilter === v ? 'on' : ''}" data-v="${v}">${l}</button>`).join(''));
   $('an-filter').onclick = e => { const t = e.target.closest('.fchip'); if (t) { anFilter = t.dataset.v; renderAnalyse(); } };
   const vis = rows.map((r, i) => Object.assign(r, {ri: i, fl: flagsFor(r, rm)})).filter(r => anFilter === 'alle' || (anFilter === 'egne') === r.own);
   const pill = v => `<span class="sc" style="background:${scoreColor(v)};color:${scoreText(v)}">${v == null ? '–' : v}</span>`;
   sortable($('t-sig'), vis, [{k: 'navn', l: 'Navn'}, {k: 'score', l: 'Samlet', r: 1}].concat(FACT.map(([fk, l]) => ({k: 's_' + fk, l, r: 1})))
-    .concat([{k: 'fwd_pe', l: 'Forv. P/E', r: 1}, {k: 'mom12_1', l: '12 mdr.', r: 1}, {k: 'maal_pct', l: 'Til kursmål', r: 1}, {k: 'stemning', l: 'Stemning', r: 1}, {k: 'nf', l: 'Advarsler', r: 1, v: r => r.fl.F.length}]),
+    .concat([{k: 'fwd_pe', l: 'Forv. P/E', r: 1}, {k: 'mom12_1', l: '12 mdr.', r: 1}, {k: 'maal_pct', l: 'Til kursmål', r: 1}, {k: 'nf', l: 'Advarsler', r: 1, v: r => r.fl.F.length}]),
     r => `<tr class="click" data-i="${r.ri}"><td><div class="cellname">${logo(r.navn)}<div><div class="name">${esc(r.navn)}</div><div class="tick">${esc(r.symbol || '')} · ${r.own ? (r.q.depot_type === 'ask' ? 'ASK' : 'Frit depot') : '<span style="color:var(--accent)">overvågning</span>'}</div></div></div></td>
       <td class="r"><span class="sbar"><i style="width:${r.score || 0}%;background:linear-gradient(90deg,${r.score >= 60 ? '#1f9d5c,#2fbf71' : r.score >= 40 ? '#5b6378,#8a91a3' : '#c94a4b,#eb6263'})"></i></span><b>${r.score == null ? '–' : r.score}</b></td>
       ${FACT.map(([fk]) => `<td class="r">${pill(r['s_' + fk])}</td>`).join('')}
-      <td class="r">${r.fwd_pe == null ? '–' : r.fwd_pe <= 0 ? '<span class="neg">neg.</span>' : num(r.fwd_pe, 0)}</td><td class="r ${cls(r.mom12_1)}">${pct(r.mom12_1, true, 0)}</td><td class="r ${cls(r.maal_pct)}">${pct(r.maal_pct, true, 0)}</td><td class="r">${moodPill(r.stemning)}</td>
+      <td class="r">${r.fwd_pe == null ? '–' : r.fwd_pe <= 0 ? '<span class="neg">neg.</span>' : num(r.fwd_pe, 0)}</td><td class="r ${cls(r.mom12_1)}">${pct(r.mom12_1, true, 0)}</td><td class="r ${cls(r.maal_pct)}">${pct(r.maal_pct, true, 0)}</td>
       <td class="r">${r.fl.F.length ? `<span class="sc" style="background:rgba(235,98,99,.18);color:#f3a9aa">${r.fl.F.length}</span>` : '<span class="dim">0</span>'}</td></tr>`,
     {sort: 'score', onRow: i => openSignal(i)});
 
@@ -1149,34 +1197,34 @@ function radar(id, r) {
       splitLine: {lineStyle: {color: 'rgba(255,255,255,.08)'}}, splitArea: {areaStyle: {color: ['rgba(255,255,255,.015)', 'rgba(255,255,255,.03)']}}, axisLine: {lineStyle: {color: 'rgba(255,255,255,.08)'}}},
     tooltip: {confine: true, backgroundColor: 'rgba(12,17,28,.96)', borderColor: 'rgba(255,255,255,.12)', textStyle: {color: '#eef1f7'}},
     series: [{type: 'radar', symbol: 'circle', symbolSize: 6, data: [{value: FACT.map(([fk]) => r['s_' + fk] == null ? 50 : r['s_' + fk]), name: r.navn,
-      areaStyle: {color: 'rgba(124,156,255,.28)'}, lineStyle: {color: '#7c9cff', width: 2}, itemStyle: {color: '#7c9cff'}}, {value: [50, 50, 50, 50, 50], name: 'Midt i feltet', lineStyle: {color: 'rgba(255,255,255,.3)', type: 'dashed'}, symbol: 'none', itemStyle: {color: '#888'}}]}]});
+      areaStyle: {color: 'rgba(124,156,255,.28)'}, lineStyle: {color: '#7c9cff', width: 2}, itemStyle: {color: '#7c9cff'}}, {value: FACT.map(() => 50), name: 'Midt i feltet', lineStyle: {color: 'rgba(255,255,255,.3)', type: 'dashed'}, symbol: 'none', itemStyle: {color: '#888'}}]}]});
 }
 
 // forslag ud fra regler
 function suggestions(rm, rows) {
   const out = []; const tot = D.total.vaerdi; const IC = {m: ['mulighed', GOOD, '↗'], r: ['risiko', BAD, '!'], i: ['info', C[3], 'i'], g: ['god', C[0], '✓']};
-  const add = (t, title, txt) => { const c = IC[t]; out.push([c[0], title, txt, c[1], c[2]]); };
+  const add = (t, title, txt, emne) => { const c = IC[t]; out.push([c[0], title, txt, c[1], c[2], emne]); };
   const top = P[0];
   if (top && top.vaegt > .15) { const it = rm && rm.items.find(x => x.q === top); const tgt = .10; const sell = top.vaerdi - tgt * D.total.beholdning;
-    add('r', `${esc(top.navn)} fylder ${pct(top.vaegt, false, 0)}`, `En tommelfingerregel er højst 5 til 10 % i én aktie. ${it ? `Den står for ${pct(it.rc, false, 0)} af udsvinget. ` : ''}Ned på 10 % svarer til at sælge for ca. ${kr(sell)} ${taxNote(top)}`); }
+    add('r', `${esc(top.navn)} fylder ${pct(top.vaegt, false, 0)}`, `En tommelfingerregel er højst 5 til 10 % i én aktie. ${it ? `Den står for ${pct(it.rc, false, 0)} af udsvinget. ` : ''}Ned på 10 % svarer til at sælge for ca. ${kr(sell)} ${taxNote(top)}`, 'koncentration'); }
   const sec = (D.fordeling.sektor || []).slice().sort((a, c) => c[1] - a[1])[0]; const secSum = (D.fordeling.sektor || []).reduce((s, x) => s + x[1], 0);
-  if (sec && sec[1] / secSum > .3) add('r', `${pct(sec[1] / secSum, false, 0)} i ${esc(sec[0]).toLowerCase()}`, `Det er en stor andel i én sektor. I MSCI World er ingen sektor over ca. 25 %. Rammer noget hele sektoren, som fx prispres på medicin, rammer det en stor del af porteføljen.`);
+  if (sec && sec[1] / secSum > .3) add('r', `${pct(sec[1] / secSum, false, 0)} i ${esc(sec[0]).toLowerCase()}`, `Det er en stor andel i én sektor. I MSCI World er ingen sektor over ca. 25 %. Rammer noget hele sektoren, som fx prispres på medicin, rammer det en stor del af porteføljen.`, 'sektor');
   const usd = (D.fordeling.valuta || []).find(x => x[0] === 'USD'); const vsum = (D.fordeling.valuta || []).reduce((s, x) => s + x[1], 0);
-  if (usd && usd[1] / vsum > .55) add('i', `${pct(usd[1] / vsum, false, 0)} i amerikanske dollar`, `Falder dollaren 10 % mod kronen, koster det ca. ${kr(usd[1] * .1)}, selv om aktierne står stille.`);
+  if (usd && usd[1] / vsum > .55) add('i', `${pct(usd[1] / vsum, false, 0)} i amerikanske dollar`, `Falder dollaren 10 % mod kronen, koster det ca. ${kr(usd[1] * .1)}, selv om aktierne står stille.`, 'valuta');
   const sy = D.skat_i_aar || {}; const tx = taxFor(sy.aktieindkomst || 0, CUR_YEAR); const room = tx.rest + Math.max(0, -((sy.aktieindkomst || 0) + tx.sp));
   const gains = (D.hoest && D.hoest.gevinst_kandidater || []).reduce((s, r) => s + r.urealiseret, 0);
-  if (room > 1000 && gains > 0) add('m', `Realisér gevinst billigt i år`, `Du har ca. ${kr(room)} plads til 27 % ${(sy.aktieindkomst || 0) < 0 ? `og de første ${kr(-(sy.aktieindkomst || 0))} er skattefri` : ''}. Dine gevinster i frit depot er ${kr(gains)} i alt. Sælg og køb tilbage før nytår for at hæve din kostpris. Se fanen Skat.`);
-  const ask = D.ask || {}; if (ask.plads > 1000) add('m', `${kr(ask.plads)} ledig plads på ASK`, `Afkast på aktiesparekontoen beskattes med 17 % i stedet for 27 til 42 %. Penge fra salg i frit depot kan sættes ind som kontanter. Loftet stiger til ${kr(ask.loft_naeste)} næste år.`);
+  if (room > 1000 && gains > 0) add('m', `Realisér gevinst billigt i år`, `Du har ca. ${kr(room)} plads til 27 % ${(sy.aktieindkomst || 0) < 0 ? `og de første ${kr(-(sy.aktieindkomst || 0))} er skattefri` : ''}. Dine gevinster i frit depot er ${kr(gains)} i alt. Sælg og køb tilbage før nytår for at hæve din kostpris. Se fanen Skat.`, 'realiser');
+  const ask = D.ask || {}; if (ask.plads > 1000) add('m', `${kr(ask.plads)} ledig plads på ASK`, `Afkast på aktiesparekontoen beskattes med 17 % i stedet for 27 til 42 %. Penge fra salg i frit depot kan sættes ind som kontanter. Loftet stiger til ${kr(ask.loft_naeste)} næste år.`, 'ask');
   if (rm) { const hv = rm.items.filter(x => x.vol > .55); const hvw = hv.reduce((s, x) => s + x.w, 0);
-    if (hvw > .15) add('r', `${pct(hvw, false, 0)} i meget svingende aktier`, `${hv.map(x => esc(x.q.navn)).join(', ')} svinger mere end 55 % om året. Det er over tre gange så meget som et globalt indeks.`); }
+    if (hvw > .15) add('r', `${pct(hvw, false, 0)} i meget svingende aktier`, `${hv.map(x => esc(x.q.navn)).join(', ')} svinger mere end 55 % om året. Det er over tre gange så meget som et globalt indeks.`, 'udsving'); }
   const own = rows.filter(r => r.own && r.score != null);
   const lowS = own.filter(r => r.score < 35 && flagsFor(r, rm).F.length >= 3);
-  if (lowS.length) add('i', `Kig nærmere på ${lowS.map(r => esc(r.navn)).join(', ')}`, 'De har lav samlet score og mindst tre advarselslamper. Se forklaringen i listen nedenfor, før du beslutter noget.');
+  if (lowS.length) add('i', `Kig nærmere på ${lowS.map(r => esc(r.navn)).join(', ')}`, 'De har lav samlet score og mindst tre advarselslamper. Se forklaringen i listen nedenfor, før du beslutter noget.', 'kig');
   const funds = P.filter(q => q.klasse !== 'aktie'); const fees = funds.map(q => ({q, o: (sigOf(q).omkostning)})).filter(x => x.o != null);
-  if (fees.length) add('g', 'Omkostninger i dine fonde', fees.map(x => `${esc(x.q.navn)}: ${num(x.o, 2)} % (ca. ${kr(x.q.vaerdi * x.o / 100)} om året)`).join('<br>') + (AN.fonde_uden_data.length ? `<br><span class="dim">Ukendt for ${AN.fonde_uden_data.map(esc).join(', ')}.</span>` : ''));
+  if (fees.length) add('g', 'Omkostninger i dine fonde', fees.map(x => `${esc(x.q.navn)}: ${num(x.o, 2)} % (ca. ${kr(x.q.vaerdi * x.o / 100)} om året)`).join('<br>') + (AN.fonde_uden_data.length ? `<br><span class="dim">Ukendt for ${AN.fonde_uden_data.map(esc).join(', ')}.</span>` : ''), 'omkost');
   const ov = (AN.eksponering || []).filter(e => e.direkte > 0 && e.via_fonde > 0);
-  if (ov.length) add('i', 'Dobbelt eksponering', `Du ejer ${ov.map(e => esc(e.navn)).join(', ')} både direkte og gennem fonde.`);
-  if (1 / P.reduce((s, q) => s + q.vaegt * q.vaegt, 0) < 12) add('i', 'Spredning', `Vægtningen svarer til ${num(1 / P.reduce((s, q) => s + q.vaegt * q.vaegt, 0), 1)} lige store aktier. En større andel i en bred indeksfond giver mere spredning for få penge.`);
+  if (ov.length) add('i', 'Dobbelt eksponering', `Du ejer ${ov.map(e => esc(e.navn)).join(', ')} både direkte og gennem fonde.`, 'dobbelt');
+  if (1 / P.reduce((s, q) => s + q.vaegt * q.vaegt, 0) < 12) add('i', 'Spredning', `Vægtningen svarer til ${num(1 / P.reduce((s, q) => s + q.vaegt * q.vaegt, 0), 1)} lige store aktier. En større andel i en bred indeksfond giver mere spredning for få penge.`, 'spredning');
   return out;
 }
 
@@ -1189,13 +1237,13 @@ const METHOD = `<p>Signalerne bygger på metoder med lang dokumentation i forskn
 <h4>Score</h4><p>Hvert nøgletal rangeres fra 0 til 100 blandt dine aktier og overvågningslisten, og en faktor er gennemsnittet af sine nøgletal. Den samlede score er gennemsnittet af mindst tre faktorer. Fonde får ingen score.</p>
 <h4>Risikobidrag</h4><p>Ud fra udsving og samvariation mellem dine aktier i den valgte periode. En aktie kan fylde lidt, men stå for meget af risikoen, hvis den svinger meget og følger resten.</p>
 <h4>Hvorfor ingen "optimal" fordeling?</h4><p>Matematisk optimering ud fra historiske afkast er meget følsom for støj. I forskningen slår den sjældent en simpel ligevægtet fordeling (<span class="src"><a href="https://ideas.repec.org/a/oup/rfinst/v22y2009i5p1915-1953.html" target="_blank">DeMiguel, Garlappi og Uppal</a></span>). Derfor viser fanen risiko og spredning i stedet for at udregne nye vægte.</p>
-<h4>Nyheder og stemning</h4><p>Overskrifter fra Yahoo Finance de seneste 30 dage om hvert selskab. Hver overskrift får en tone fra −1 til +1 ud fra en finansordliste, der også forstår nægtelser som "not" og forstærkere som "sharply". Nyere nyheder vægter mest (halveringstid 5 dage), og nyheder om mange selskaber på én gang vægter mindre. Den samlede stemning er 60 % overskrifter og 40 % analytikernes op- og nedjusteringer.</p>
+<h4>Nyheder og stemning</h4><p>Overskrifter fra Yahoo Finance de seneste 30 dage om hvert selskab. Hver overskrift får en tone fra −1 til +1 ud fra en finansordliste, der også forstår nægtelser som "not" og forstærkere som "sharply". Nyere nyheder vægter mest (halveringstid 5 dage), og nyheder om mange selskaber på én gang vægter mindre. Den samlede stemning er 60 % overskrifter og 40 % analytikernes op- og nedjusteringer.</p><p>Stemningen indgår som én af seks faktorer i den samlede score, altså med en sjettedel. Den giver også advarsler og styrker ved en tydelig negativ eller positiv nyhedsstrøm med mindst fire nyheder på en uge. Den vægter ikke mere, fordi effekten historisk er kortvarig.</p>
 <p>Tag det som en temperaturmåler, ikke en prognose. Ordlister rammer kun den rigtige tone i lidt over halvdelen af finansoverskrifterne sammenlignet med menneskers vurdering (<span class="src"><a href="https://arxiv.org/abs/2312.14978" target="_blank">arXiv 2312.14978</a></span>). Negativ omtale har historisk givet små kursfald dagen efter, som oftest rettede sig inden for en uge (<span class="src"><a href="https://doi.org/10.1111/j.1540-6261.2007.01232.x" target="_blank">Tetlock 2007</a></span>). Mange nyheder på kort tid betyder især, at der sker noget, så kig på overskrifterne selv.</p>
 <h4>Overvågningsliste</h4><p>De største aktier i dine fonde, som du ikke ejer direkte, plus symboler du selv skriver i config.toml under [overvaagning]. Listen er ikke et udvalg af "vindere".</p>`;
 
 /* ==================== NYHEDER OG STEMNING ==================== */
 const NEWS = AN.nyheder || {};
-let newsFilter = 'alle';
+let newsFilter = 'alle', pulseFilter = 'egne';
 const moodCol = v => v == null ? '#687087' : v > .15 ? GOOD : v < -.15 ? BAD : '#8a91a3';
 const moodWord = v => v == null ? 'ingen data' : v > .4 ? 'meget positiv' : v > .15 ? 'positiv' : v < -.4 ? 'meget negativ' : v < -.15 ? 'negativ' : 'neutral';
 const moodPill = v => v == null ? '<span class="dim">–</span>' : `<span class="sc" style="background:${v > .15 ? 'rgba(47,191,113,.2)' : v < -.15 ? 'rgba(235,98,99,.2)' : 'rgba(255,255,255,.08)'};color:${v > .15 ? '#9fe7c0' : v < -.15 ? '#f3a9aa' : '#c9cfdc'}">${v > 0 ? '+' : ''}${num(v, 2)}</span>`;
@@ -1218,23 +1266,28 @@ function newsBlock(r) {
 function renderNews(rows) {
   const have = rows.filter(r => r.symbol && NEWS[r.symbol]);
   if (!have.length) { html('c-news', '<div class="empty">Ingen nyheder hentet endnu. Kør <code>portefolje opdater</code> med internet.</div>'); html('an-feed', ''); html('an-news-hint', ''); return; }
-  const mx = Math.max(1, ...have.filter(r => r.own).map(r => r.q.vaerdi));
-  const pt = r => ({value: [NEWS[r.symbol].stemning == null ? 0 : NEWS[r.symbol].stemning, NEWS[r.symbol].antal_7d], r, name: r.navn,
-    symbolSize: r.own ? 12 + 34 * Math.sqrt(r.q.vaerdi / mx) : 10});
-  const own = have.filter(r => r.own), wat = have.filter(r => !r.own);
-  const lab = {show: true, position: 'right', color: '#9aa3b5', fontSize: 10.5, formatter: x => { const n = x.data.r.navn; return (x.data.r.own && x.data.r.q.vaegt > .02) || Math.abs(x.value[0]) > .35 ? (n.length > 14 ? n.slice(0, 13) + '…' : n) : ''; }};
-  const ch = draw('c-news', {legend: Object.assign({}, LEG, {data: ['Mine aktier', 'Overvågning']}), grid: {left: 6, right: 30, top: 56, bottom: 30, containLabel: true}, labelLayout: {hideOverlap: true},
-    tooltip: {confine: true, backgroundColor: 'rgba(12,17,28,.96)', borderColor: 'rgba(255,255,255,.12)', textStyle: {color: '#eef1f7'}, extraCssText: 'border-radius:12px;max-width:340px;white-space:normal',
-      formatter: x => { const r = x.data.r, nw = NEWS[r.symbol]; const top = (nw.items || []).slice().sort((a, c) => Math.abs(c.score * c.vaegt) - Math.abs(a.score * a.vaegt))[0];
-        return ttHead(esc(r.navn)) + ttRow(moodCol(nw.stemning), 'Stemning', (nw.stemning > 0 ? '+' : '') + num(nw.stemning, 2) + ' (' + moodWord(nw.stemning) + ')') + ttRow(null, 'Nyheder 7 / 30 dage', nw.antal_7d + ' / ' + nw.antal_30d) + ttRow(null, 'Positive / negative', nw.positive + ' / ' + nw.negative)
-          + (top ? `<div style="color:#9aa3b5;margin-top:6px;font-size:11.5px">Stærkeste overskrift: “${esc(top.titel)}”</div>` : ''); }},
-    xAxis: ax({type: 'value', min: -1, max: 1, name: 'Stemning', nameLocation: 'middle', nameGap: 26, nameTextStyle: {color: '#7b839a'}, splitLine: {lineStyle: {color: 'rgba(255,255,255,.05)'}}, axisLabel: {color: '#7b839a', formatter: v => v > 0 ? '+' + v : v}}),
-    yAxis: ax({type: 'value', name: 'Nyheder, 7 dage', nameTextStyle: {color: '#7b839a', align: 'left'}, minInterval: 1, splitLine: {lineStyle: {color: 'rgba(255,255,255,.05)'}}, axisLabel: {color: '#7b839a'}}),
-    series: [{name: 'Mine aktier', type: 'scatter', data: own.map(pt), label: lab, itemStyle: {color: C[0], opacity: .9, borderColor: '#0d121d', borderWidth: 2, shadowBlur: 14, shadowColor: 'rgba(51,140,237,.5)'}, emphasis: {scale: 1.25},
-        markArea: {silent: true, data: [[{xAxis: -1, itemStyle: {color: 'rgba(235,98,99,.06)'}}, {xAxis: -.15}], [{xAxis: .15, itemStyle: {color: 'rgba(47,191,113,.06)'}}, {xAxis: 1}]]},
-        markLine: {silent: true, symbol: 'none', lineStyle: {color: 'rgba(255,255,255,.18)', type: 'dashed'}, label: {show: false}, data: [{xAxis: 0}]}},
-      {name: 'Overvågning', type: 'scatter', data: wat.map(pt), label: lab, itemStyle: {color: C[6], opacity: .75, borderColor: '#0d121d', borderWidth: 2}, emphasis: {scale: 1.3}}]});
-  ch.on('click', x => { if (x.data && x.data.r) openSignal(anRows.indexOf(x.data.r)); });
+  // nyhedspuls: én bjælke pr. selskab, sorteret efter stemning
+  html('an-pulse-f', [['egne', 'Mine aktier'], ['watch', 'Overvågning'], ['alle', 'Alle']].map(([v, l]) => `<button class="fchip ${pulseFilter === v ? 'on' : ''}" data-v="${v}">${l}</button>`).join(''));
+  $('an-pulse-f').onclick = e => { const t = e.target.closest('.fchip'); if (t) { pulseFilter = t.dataset.v; renderNews(anRows); } };
+  const pr = have.filter(r => NEWS[r.symbol].stemning != null && (pulseFilter === 'alle' || (pulseFilter === 'egne') === r.own)).sort((a, c) => NEWS[a.symbol].stemning - NEWS[c.symbol].stemning);
+  $('c-news').style.height = Math.max(300, pr.length * 30 + 70) + 'px';
+  const short = n => n.length > 22 ? n.slice(0, 21) + '…' : n;
+  const ch = draw('c-news', {grid: {left: 14, right: 120, top: 26, bottom: 24, containLabel: true},
+    tooltip: {trigger: 'item', confine: true, backgroundColor: 'rgba(12,17,28,.96)', borderColor: 'rgba(255,255,255,.12)', textStyle: {color: '#eef1f7'}, extraCssText: 'border-radius:12px;max-width:340px;white-space:normal',
+      formatter: x => { const r = pr[x.dataIndex], nw = NEWS[r.symbol]; const top = (nw.items || []).filter(n => n.vaegt >= 1).sort((a, c) => Math.abs(c.score) - Math.abs(a.score))[0];
+        return ttHead(esc(r.navn)) + ttRow(moodCol(nw.stemning), 'Samlet stemning', (nw.stemning > 0 ? '+' : '') + num(nw.stemning, 2) + ' (' + moodWord(nw.stemning) + ')')
+          + ttRow(null, 'Tone i overskrifter', nw.nyheder == null ? '–' : num(nw.nyheder, 2)) + ttRow(null, 'Analytikernes retning', nw.revisioner == null ? '–' : num(nw.revisioner, 2))
+          + ttRow(null, 'Nyheder 7 / 30 dage', nw.antal_7d + ' / ' + nw.antal_30d) + (top ? `<div style="color:#9aa3b5;margin-top:6px;font-size:11.5px">Stærkeste overskrift: “${esc(top.titel)}”</div>` : ''); }},
+    xAxis: ax({type: 'value', min: -1, max: 1, interval: .5, splitLine: {lineStyle: {color: 'rgba(255,255,255,.05)'}}, axisLabel: {color: '#7b839a', formatter: v => v === -1 ? 'Negativ' : v === 1 ? 'Positiv' : v === 0 ? 'Neutral' : ''}}),
+    yAxis: ax({type: 'category', data: pr.map(r => short(r.navn)), axisLabel: {color: '#c9cfdc', fontSize: 11.5, formatter: (v, i) => pr[i] && !pr[i].own ? '{w|' + v + '}' : v, rich: {w: {color: '#8f97ad', fontSize: 11.5}}}, axisLine: {show: false}, axisTick: {show: false}}),
+    series: [{type: 'bar', barWidth: '58%', data: pr.map(r => { const v = NEWS[r.symbol].stemning; const a = .35 + .65 * Math.min(1, Math.abs(v) * 1.6);
+        return {value: v, itemStyle: {borderRadius: v >= 0 ? [0, 5, 5, 0] : [5, 0, 0, 5], color: new echarts.graphic.LinearGradient(v >= 0 ? 0 : 1, 0, v >= 0 ? 1 : 0, 0, [{offset: 0, color: v >= 0 ? 'rgba(47,191,113,.15)' : 'rgba(235,98,99,.15)'}, {offset: 1, color: v >= 0 ? `rgba(47,191,113,${a})` : `rgba(235,98,99,${a})`}]),
+          shadowBlur: 10, shadowColor: v >= 0 ? 'rgba(47,191,113,.35)' : 'rgba(235,98,99,.35)'}}; }),
+      label: {show: true, position: 'right', distance: 8, formatter: x => { const r = pr[x.dataIndex], nw = NEWS[r.symbol]; return `{v|${x.value > 0 ? '+' : ''}${num(x.value, 2)}}  {n|${nw.antal_7d} nyh.}`; },
+        rich: {v: {color: '#eef1f7', fontWeight: 650, fontSize: 11.5}, n: {color: '#7b839a', fontSize: 11}}},
+      markLine: {silent: true, symbol: 'none', lineStyle: {color: 'rgba(255,255,255,.25)'}, label: {show: false}, data: [{xAxis: 0}]},
+      markArea: {silent: true, data: [[{xAxis: -1, itemStyle: {color: 'rgba(235,98,99,.04)'}}, {xAxis: -.15}], [{xAxis: .15, itemStyle: {color: 'rgba(47,191,113,.04)'}}, {xAxis: 1}]]}}]});
+  ch.on('click', x => { const r = pr[x.dataIndex]; if (r) openSignal(anRows.indexOf(r)); });
   // samlet feed
   const all = []; have.forEach(r => (NEWS[r.symbol].items || []).forEach(n => { if (newsFilter === 'delt' || n.vaegt >= 1) all.push({n, r}); }));
   const seen = new Set(); const uniq = all.sort((a, c) => c.n.tid.localeCompare(a.n.tid)).filter(x => { const k = x.n.titel; if (seen.has(k)) return false; seen.add(k); return true; });
@@ -1247,6 +1300,53 @@ function renderNews(rows) {
   html('an-feed', vis.map(x => newsItem(x.n, x.r.symbol)).join('') || '<div class="empty">Ingen nyheder</div>');
 }
 function fdt(iso) { const d = new Date(iso); return isFinite(d) ? d.toLocaleString('da-DK', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) : ''; }
+
+/* ==================== OVERBLIK: forslag og nyheder ==================== */
+let insCtx = null, rotT = null;
+function renderInsights() {
+  if (!insCtx) { const rm = riskModel(baseIdx('1y')); insCtx = {rm, rows: buildScores()}; }
+  const sg = suggestions(insCtx.rm, insCtx.rows); const have = new Set(sg.map(x => x[5]));
+  const IC = {mulighed: ['↗', GOOD], risiko: ['!', BAD], god: ['✓', C[0]], info: ['i', C[3]]};
+  const eng = (D.indsigter || []).filter(x => !have.has(x.emne)).map(x => { const ic = IC[x.niveau] || IC.info; return [x.niveau, esc(x.titel), esc(x.tekst), ic[1], ic[0], x.emne]; });
+  const ORD = {mulighed: 0, risiko: 1, info: 2, god: 3};
+  const all = sg.concat(eng).sort((a, c) => (ORD[a[0]] ?? 9) - (ORD[c[0]] ?? 9));
+  html('insights', all.map((x, i) => `<div class="ins ${x[0]} card lift rv" style="--d:${i * 60}ms"><div class="t"><span class="ic" style="background:${x[3]}33;color:${x[3]}">${x[4]}</span>${x[1]}</div><div class="x">${x[2]}</div></div>`).join(''));
+}
+function renderOvNews() {
+  const own = P.map((q, i) => ({q, i, nw: q.symbol && NEWS[q.symbol]})).filter(x => x.nw && isStock(x.q));
+  if (!own.length) { $('ov-news-wrap').style.display = 'none'; return; }
+  const ws = own.filter(x => x.nw.stemning != null); const wt = ws.reduce((s, x) => s + x.q.vaerdi, 0);
+  const mood = wt ? ws.reduce((s, x) => s + x.q.vaerdi * x.nw.stemning, 0) / wt : 0;
+  const n7 = own.reduce((s, x) => s + (x.nw.antal_7d || 0), 0);
+  html('ov-mood-t', `${own.length} aktier · ${n7} nyheder på 7 dage`);
+  draw('ov-mood', {series: [{type: 'gauge', min: -1, max: 1, startAngle: 200, endAngle: -20, radius: '90%', center: ['50%', '56%'], splitNumber: 4,
+    axisLine: {lineStyle: {width: 12, color: [[.42, '#eb6263'], [.58, '#59607a'], [1, '#2fbf71']]}},
+    progress: {show: false}, pointer: {length: '56%', width: 5, itemStyle: {color: '#fff', shadowBlur: 12, shadowColor: 'rgba(255,255,255,.8)'}},
+    anchor: {show: true, size: 12, itemStyle: {color: '#fff', borderColor: '#0d121d', borderWidth: 3}},
+    axisTick: {show: false}, splitLine: {length: 6, distance: -12, lineStyle: {color: '#0d121d', width: 2}},
+    axisLabel: {show: false},
+    title: {offsetCenter: [0, '66%'], color: '#9aa3b5', fontSize: 11.5},
+    detail: {offsetCenter: [0, '40%'], fontSize: 26, fontWeight: 700, color: moodCol(mood), formatter: v => (v > 0 ? '+' : '') + num(v, 2)},
+    data: [{value: Math.round(mood * 100) / 100, name: moodWord(mood) + ', vægtet efter værdi'}]}]});
+  const srt = ws.slice().sort((a, c) => c.nw.stemning - a.nw.stemning); const pick = srt.length > 6 ? srt.slice(0, 3).concat(srt.slice(-3)) : srt;
+  const bar = v => `<div class="bb" style="position:relative"><i style="position:absolute;top:0;bottom:0;${v >= 0 ? 'left:50%' : 'right:50%'};width:${Math.min(50, Math.abs(v) * 50)}%;background:${v >= 0 ? 'linear-gradient(90deg,rgba(47,191,113,.3),#2fbf71)' : 'linear-gradient(270deg,rgba(235,98,99,.3),#eb6263)'}"></i><b style="position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:rgba(255,255,255,.25)"></b></div>`;
+  html('ov-buzz', `<h3 class="mt" style="font-size:11px">Bedst og dårligst omtalt</h3>` + pick.map(x => `<div class="buzz" data-i="${x.i}"><div class="cellname">${logo(x.q.navn)}<span class="name" style="font-size:13px">${esc(x.q.navn.length > 18 ? x.q.navn.slice(0, 17) + '…' : x.q.navn)}</span></div>
+    <div>${bar(x.nw.stemning)}<div class="tick" style="margin-top:3px">${x.nw.antal_7d} nyheder på 7 dage</div></div>${moodPill(x.nw.stemning)}</div>`).join(''));
+  $('ov-buzz').onclick = e => { const b = e.target.closest('.buzz'); if (b) openDrawer(+b.dataset.i); };
+  const items = []; const seen = new Set();
+  own.forEach(x => (x.nw.items || []).forEach(n => { if (n.vaegt >= 1 && !seen.has(n.titel)) { seen.add(n.titel); items.push({n, q: x.q}); } }));
+  items.sort((a, c) => c.n.tid.localeCompare(a.n.tid));
+  html('ov-news-hint', `${items.length} overskrifter de seneste 30 dage, kun nyheder der handler om selskabet. Farven viser tonen.`);
+  html('ov-feed', items.slice(0, 14).map(x => newsItem(x.n, x.q.symbol)).join('') || '<div class="empty">Ingen nyheder</div>');
+  // roterende overskrifter: de stærkeste fra de seneste 3 dage
+  const recent = items.filter(x => Date.now() - new Date(x.n.tid) < 3 * 864e5).sort((a, c) => Math.abs(c.n.score) - Math.abs(a.n.score)).slice(0, 6);
+  const rot = recent.length ? recent : items.slice(0, 6);
+  html('ov-rot', rot.map((x, k) => `<a href="${safeUrl(x.n.link)}" target="_blank" rel="noopener noreferrer" class="${k ? '' : 'on'}"><span class="lv">● ${ago(x.n.tid)}</span><span class="tk">${esc(x.q.symbol)}</span><span class="t">${esc(x.n.titel)}</span><span style="margin-left:auto;flex:none">${moodPill(x.n.score)}</span></a>`).join(''));
+  clearInterval(rotT); let k = 0;
+  if (rot.length > 1) rotT = setInterval(() => { if (document.hidden || !ST.anim) return; const as = $('ov-rot').querySelectorAll('a'); if (!as.length) return;
+    as[k].classList.remove('on'); as[k].classList.add('out'); const o = as[k]; setTimeout(() => o.classList.remove('out'), 650);
+    k = (k + 1) % as.length; as[k].classList.add('on'); }, 5200);
+}
 
 /* ==================== EFFEKTER: baggrund, kursbånd, søgning ==================== */
 const TAB_HUE = {overblik: 225, beholdning: 195, afkast: 165, analyse: 265, skat: 38, udbytte: 140, handler: 305, admin: 215};
@@ -1300,10 +1400,22 @@ function fxTab(t) {
   const el = $('tape-in'); if (!el) return;
   const xs = P.filter(q => q.dag_pct != null).slice().sort((a, c) => c.vaerdi - a.vaerdi).slice(0, 24);
   if (!xs.length) { $('tape').style.display = 'none'; return; }
-  const one = xs.map(q => `<span data-i="${P.indexOf(q)}">${esc(q.symbol || q.navn)}<b class="${cls(q.dag_pct)}">${q.dag_pct > 0 ? '▲' : q.dag_pct < 0 ? '▼' : '•'} ${pct(q.dag_pct, true, 2)}</b></span>`).join('');
+  const md = q => { const nw = q.symbol && (D.analyse || {}).nyheder && D.analyse.nyheder[q.symbol]; return nw && nw.stemning != null ? `<i class="md" style="background:${nw.stemning > .15 ? GOOD : nw.stemning < -.15 ? BAD : '#59607a'}"></i>` : ''; };
+  const one = xs.map(q => `<span data-i="${P.indexOf(q)}">${md(q)}${esc(q.symbol || q.navn)}<b class="${cls(q.dag_pct)}">${q.dag_pct > 0 ? '▲' : q.dag_pct < 0 ? '▼' : '•'} ${pct(q.dag_pct, true, 2)}</b></span>`).join('');
   el.innerHTML = one + one;
   el.style.animationDuration = Math.max(30, xs.length * 4) + 's';
   el.onclick = e => { const s = e.target.closest('span[data-i]'); if (s) openDrawer(+s.dataset.i); };
+  // forhåndsvisning ved hover
+  const pk = $('peek'); let pkI = null;
+  el.addEventListener('mouseover', e => { const sp = e.target.closest('span[data-i]'); if (!sp || !pk) return; const i = +sp.dataset.i; const q = P[i]; if (!q) return;
+    if (pkI !== i) { pkI = i; const nw = q.symbol && (D.analyse || {}).nyheder ? D.analyse.nyheder[q.symbol] : null; const h = nw && (nw.items || []).find(n => n.vaegt >= 1);
+      pk.innerHTML = `<div class="pn">${esc(q.navn)}</div><div class="pt">${esc(q.symbol || '')} · ${esc(q.depot_navn)} · ${pct(q.vaegt, false, 1)} af porteføljen</div>
+        <div class="row"><div>${spark(q.key, Math.max(0, N - 23), 150, 40)}</div><div style="text-align:right"><div class="${cls(q.dag_pct)}" style="font-weight:700">${pct(q.dag_pct, true, 2)}</div><div class="tick">i dag</div></div></div>
+        <div class="row" style="margin-top:6px"><span class="tick">Værdi</span><b class="m">${krT(q.vaerdi)}</b></div>
+        ${nw ? `<div class="row" style="margin-top:4px"><span class="tick">Stemning i nyheder</span>${moodPill(nw.stemning)}</div>` : ''}
+        ${h ? `<div class="ph">“${esc(h.titel)}” <span class="dim">· ${ago(h.tid)}</span></div>` : ''}`; }
+    const r = sp.getBoundingClientRect(); pk.style.left = Math.min(innerWidth - 296, Math.max(8, r.left)) + 'px'; pk.style.top = (r.bottom + 8) + 'px'; pk.classList.add('on'); });
+  el.addEventListener('mouseleave', () => { pk && pk.classList.remove('on'); pkI = null; });
 })();
 html('live-t', 'Opdateret ' + esc(D.genereret || ''));
 
@@ -1354,6 +1466,23 @@ document.addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('cmdk').classList.contains('on') ? ckClose() : ckOpen(); }
   else if (e.key === '/' && !/input|textarea|select/i.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); ckOpen(); }
 });
+
+// børsure for de markeder, du har aktier på
+(function markets() {
+  const M = [['København', 'Europe/Copenhagen', 540, 1020, /\.CO$/], ['Stockholm', 'Europe/Stockholm', 540, 1050, /\.ST$/], ['London', 'Europe/London', 480, 990, /\.L$/], ['New York', 'America/New_York', 570, 960, /^[A-Z.-]+$/]];
+  const syms = P.filter(q => q.klasse === 'aktie' && q.symbol).map(q => q.symbol);
+  const use = M.filter(m => syms.some(s => m === M[3] ? !/\.[A-Z]{1,3}$/.test(s) : m[4].test(s)));
+  if (!use.length || !window.Intl) return;
+  const now = tz => { try { const o = {}; new Intl.DateTimeFormat('en-GB', {timeZone: tz, hour12: false, weekday: 'short', hour: '2-digit', minute: '2-digit'}).formatToParts(new Date()).forEach(x => o[x.type] = x.value); return {wd: o.weekday, m: (+o.hour % 24) * 60 + +o.minute}; } catch (e) { return null; } };
+  const dur = m => m >= 60 ? `${Math.floor(m / 60)} t ${m % 60} min.` : `${m} min.`;
+  function tick() {
+    html('mkts', use.map(([n, tz, o, c]) => { const t = now(tz); if (!t) return ''; const we = t.wd === 'Sat' || t.wd === 'Sun';
+      const open = !we && t.m >= o && t.m < c;
+      const txt = open ? `åben · lukker om ${dur(c - t.m)}` : we ? 'lukket, weekend' : t.m < o ? `åbner om ${dur(o - t.m)}` : 'lukket for i dag';
+      return `<span class="mkt ${open ? 'open' : ''}" title="Normal åbningstid. Helligdage er ikke med."><i></i><b>${n}</b> ${txt}</span>`; }).join(''));
+  }
+  tick(); setInterval(tick, 30000);
+})();
 
 /* ==================== AFKAST ==================== */
 function kpiCard(t, v, d, k, i, money) { return `<div class="card kpi lift rv in" style="--d:${i * 60}ms"><h3>${t}</h3><div class="v ${k || ''} ${money ? 'm' : ''}">${v}</div><div class="d">${d || ''}</div></div>`; }
@@ -1625,7 +1754,7 @@ function renderAdmin() {
 function changed(msg) { save(); applyLook(); dirty = {}; render(cur); if (cur !== 'admin') renderAdmin(); else renderAdmin(); toast(msg || 'Gemt'); updateMini(); }
 
 /* ==================== navigation ==================== */
-const RENDER = {overblik: renderOverblik, beholdning: renderBeholdning, afkast: renderAfkast, analyse: renderAnalyse, skat: renderSkat, udbytte: renderUdbytte, handler: renderHandler, admin: renderAdmin};
+const RENDER = {overblik: renderOverblik, beholdning: () => { renderBeholdning(); renderLook(); }, afkast: () => { renderAfkast(); renderRisk(); }, analyse: renderAnalyse, skat: renderSkat, udbytte: renderUdbytte, handler: renderHandler, admin: renderAdmin};
 let cur = 'overblik', dirty = {};
 function render(t) { try { RENDER[t](); } catch (e) { console.error(e); } dirty[t] = true;
   requestAnimationFrame(() => { document.querySelectorAll('#' + t + ' .chart').forEach(el => { const c = echarts.getInstanceByDom(el); try { if (c) c.resize(); } catch (e) { console.error(e); } }); reveal($(t)); }); }
