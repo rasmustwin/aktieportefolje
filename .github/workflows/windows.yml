@@ -1,0 +1,71 @@
+name: Windows-program
+
+# Bygger Aktieportefolje.exe og udgiver den som en ny version.
+# Start den under Actions → "Windows-program" → Run workflow, eller push et tag som v0.4.1.
+# Programmet hos brugerne finder selv den nye version.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versionsnummer, fx 0.4.1 (skal være højere end sidste)"
+        required: true
+      noter:
+        description: "Hvad er nyt (vises i programmet)"
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Versionsnummer
+        shell: bash
+        run: |
+          V="${{ github.event.inputs.version }}"
+          if [ -z "$V" ]; then V="${GITHUB_REF_NAME#v}"; fi
+          echo "V=$V" >> "$GITHUB_ENV"
+          printf '"""Skrevet af byggeriet."""\nVERSION = "%s"\nREPO = "%s"\n' "$V" "${{ github.repository }}" > portefolje/_version.py
+          cat portefolje/_version.py
+      - name: Installér
+        run: |
+          python -m pip install --upgrade pip
+          pip install ".[dev]" pyinstaller pillow
+      - name: Test
+        run: python -m pytest -q
+      - name: Ikon
+        run: python packaging/make_icon.py
+      - name: Byg exe
+        run: python packaging/build_exe.py
+      - name: Prøvekørsel
+        shell: pwsh
+        run: |
+          $env:AKTIEPORTEFOLJE_HJEM = "$env:RUNNER_TEMP\prove"
+          $env:AKTIEPORTEFOLJE_INSTALLER = "0"
+          $p = Start-Process -FilePath dist\Aktieportefolje.exe -ArgumentList "--ingen-browser" -PassThru
+          $ok = $false
+          for ($i = 0; $i -lt 60; $i++) {
+            Start-Sleep -Seconds 2
+            try { $r = Invoke-RestMethod http://127.0.0.1:8765/api/ping; if ($r.app -eq "Aktieportefolje") { $ok = $true; break } } catch {}
+          }
+          $html = (Invoke-WebRequest http://127.0.0.1:8765/opsaetning -UseBasicParsing).Content
+          Stop-Process -Id $p.Id -Force
+          Get-Content "$env:AKTIEPORTEFOLJE_HJEM\program.log" -ErrorAction SilentlyContinue
+          if (-not $ok -or $html -notmatch "Byg mit dashboard") { throw "Programmet startede ikke" }
+          Write-Host "Programmet svarer, version $($r.version)"
+      - name: Udgiv
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.V }}
+          name: Aktieportefølje ${{ env.V }}
+          body: ${{ github.event.inputs.noter || 'Ny version af Aktieportefølje.' }}
+          files: dist/Aktieportefolje.exe
+          make_latest: true

@@ -14,13 +14,16 @@ from .engine import Portfolio
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="portefolje", description="Read-only analyse af din Nordnet-portefølje")
-    ap.add_argument("kommando", nargs="?", default="opdater", choices=["opdater", "skat", "json"],
-                    help="opdater: byg dashboard · skat: vis årets skat i terminalen · json: dump data")
+    ap.add_argument("kommando", nargs="?", default="opdater", choices=["opdater", "skat", "json", "app"],
+                    help="opdater: byg dashboard · skat: vis årets skat i terminalen · json: dump data · app: start programmet i browseren")
     ap.add_argument("--config", default="config.toml")
     ap.add_argument("--offline", action="store_true", help="brug kun gemte kurser")
     ap.add_argument("--aaben", action="store_true", help="åbn dashboardet bagefter")
     ap.add_argument("--ud", default="output/dashboard.html")
     a = ap.parse_args(argv)
+    if a.kommando == "app":
+        from .app import main as app_main
+        return app_main([])
 
     cfg = load_config(a.config)
     pf = Portfolio(cfg, offline=a.offline)

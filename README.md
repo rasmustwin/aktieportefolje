@@ -24,6 +24,21 @@ Yahoo Finance.
 - **Udbytte** pr. år og pr. papir og forventet udbytte de næste 12 måneder.
 - **Handler og kurtage** pr. år.
 
+## Windows-program (det nemme valg)
+
+Til andre, der vil bruge værktøjet: send dem [VEJLEDNING-WINDOWS.md](VEJLEDNING-WINDOWS.md) eller linket
+[Aktieportefolje.exe](https://github.com/rasmustwin/aktieportefolje/releases/latest/download/Aktieportefolje.exe).
+Programmet installerer sig selv, åbner en side i browseren til upload af Nordnet-filer og opsætning,
+og viser dashboardet lokalt på `http://127.0.0.1:8765`. Data ligger i `Dokumenter\Aktieportefolje`.
+
+### Udgiv en ny version
+
+1. Læg ændringerne på `main`.
+2. Gå til **Actions → Windows-program → Run workflow**, skriv et højere versionsnummer (fx `0.4.1`) og evt. hvad der er nyt.
+3. GitHub tester, bygger `Aktieportefolje.exe`, prøvekører den og udgiver den. Programmet hos brugerne viser så "Ny version er klar".
+
+Du kan også starte programmet på Mac eller Linux med `portefolje app`.
+
 ## Opsætning (Mac)
 
 Kræver Python 3.11 eller nyere (`brew install python@3.12`).

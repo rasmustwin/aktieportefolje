@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="token" content="__TOKEN__">
+<title>Aktieportefølje · opsætning</title>
+<style>
+:root{--bg:#070a12;--surface:#0f1522;--line:rgba(255,255,255,.08);--line-2:rgba(255,255,255,.14);--text:#eef1f7;--text-2:#b5bccb;--text-3:#7b839a;--accent:#7c9cff;--accent-rgb:124,156,255;--good:#2fbf71;--bad:#eb6263;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,"Segoe UI",system-ui,-apple-system,sans-serif}
+.aurora{position:fixed;inset:-20vmax;z-index:0;pointer-events:none;filter:blur(70px) saturate(130%);opacity:.55}
+.aurora i{position:absolute;border-radius:50%;mix-blend-mode:screen;animation:drift 28s var(--ease) infinite alternate}
+.aurora i:nth-child(1){width:55vmax;height:55vmax;left:5%;top:0;background:radial-gradient(circle,rgba(51,140,237,.55),transparent 65%)}
+.aurora i:nth-child(2){width:45vmax;height:45vmax;right:0;top:10%;background:radial-gradient(circle,rgba(152,135,239,.45),transparent 65%);animation-duration:34s}
+.aurora i:nth-child(3){width:50vmax;height:50vmax;left:30%;bottom:-10%;background:radial-gradient(circle,rgba(0,168,136,.35),transparent 65%);animation-duration:40s}
+@keyframes drift{to{transform:translate(6vmax,-4vmax) scale(1.1)}}
+.wrap{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:48px 22px 80px}
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:28px}
+.logo{width:44px;height:44px;border-radius:13px;background:conic-gradient(from 200deg,#338ced,#9887ef,#00a888,#338ced);box-shadow:0 0 30px rgba(var(--accent-rgb),.5);animation:spin 14s linear infinite}
+@keyframes spin{to{filter:hue-rotate(360deg)}}
+h1{font-size:34px;letter-spacing:-.03em;margin:0;background:linear-gradient(90deg,#fff,rgb(var(--accent-rgb)));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--text-2);margin:6px 0 0}
+@property --ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+.card{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.008)),var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px 24px;margin-top:18px}
+.card.beam::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:conic-gradient(from var(--ang),transparent 0 62%,rgba(var(--accent-rgb),.85) 76%,rgba(0,168,136,.75) 82%,transparent 90%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:beam 8s linear infinite}
+@keyframes beam{to{--ang:360deg}}
+.step{display:flex;gap:14px;align-items:flex-start}
+.num{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-weight:700;background:rgba(var(--accent-rgb),.16);color:rgb(var(--accent-rgb))}
+.num.ok{background:rgba(47,191,113,.18);color:#9fe7c0}
+h2{margin:2px 0 4px;font-size:18px;letter-spacing:-.01em}
+.hint{color:var(--text-3);font-size:13px}
+ol.how{margin:10px 0 0;padding-left:20px;color:var(--text-2);font-size:14px}
+ol.how li{margin:3px 0}
+.drop{margin-top:16px;border:1.5px dashed rgba(var(--accent-rgb),.45);border-radius:18px;padding:34px 20px;text-align:center;cursor:pointer;transition:all .25s var(--ease);background:rgba(var(--accent-rgb),.04)}
+.drop:hover,.drop.over{background:rgba(var(--accent-rgb),.12);border-color:rgb(var(--accent-rgb));transform:scale(1.01)}
+.drop b{font-size:16px}
+.files{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.file{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line);font-size:13.5px;animation:pop .35s var(--ease)}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+.file .x{margin-left:auto;background:none;border:0;color:var(--text-3);cursor:pointer;font-size:15px}
+.file .x:hover{color:var(--bad)}
+.dep{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.dep:last-child{border-bottom:0}
+.seg{display:inline-flex;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{all:unset;cursor:pointer;padding:7px 12px;border-radius:9px;font-size:13px;color:var(--text-2)}
+.seg button.on{background:rgba(var(--accent-rgb),.22);color:#fff}
+input[type=text],input[type=number]{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:11px;color:var(--text);padding:9px 12px;font:inherit;font-size:14px}
+input:focus{outline:none;border-color:rgba(var(--accent-rgb),.7);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.go{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:14px;font-weight:700;font-size:16px;color:#fff;background:linear-gradient(90deg,#338ced,#7c9cff,#00a888);background-size:200% 100%;box-shadow:0 10px 40px -10px rgba(var(--accent-rgb),.8);transition:transform .2s,background-position .6s}
+.go:hover{transform:translateY(-2px);background-position:100% 0}
+.go[disabled]{opacity:.45;pointer-events:none}
+.bar{height:6px;border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden;margin-top:14px;display:none}
+.bar i{display:block;height:100%;width:40%;border-radius:6px;background:linear-gradient(90deg,transparent,rgb(var(--accent-rgb)),transparent);animation:slide 1.3s linear infinite}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+.msg{margin-top:10px;font-size:14px;color:var(--text-2);min-height:20px}
+.err{color:#f3a9aa}
+.safe{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--text-2);margin-top:16px}
+.safe i{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 10px var(--good)}
+.foot{margin-top:26px;color:var(--text-3);font-size:12.5px}
+.foot button{all:unset;cursor:pointer;color:rgb(var(--accent-rgb))}
+.kp{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:12px;align-items:center;padding:8px 0}
+@media (max-width:640px){.dep{grid-template-columns:1fr}.kp{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="aurora"><i></i><i></i><i></i></div>
+<div class="wrap">
+  <div class="brand"><div class="logo"></div><div><h1>Aktieportefølje</h1><div class="lead">Dit eget dashboard med afkast, risiko, skat og nyheder. Det tager 2 minutter at sætte op.</div></div></div>
+  <div class="safe"><i></i>Alt bliver på din computer. Programmet kan kun læse dine filer. Det kan ikke handle, flytte penge eller ændre noget hos Nordnet.</div>
+
+  <div class="card beam">
+    <div class="step"><div class="num" id="n1">1</div><div style="flex:1">
+      <h2>Hent dine transaktioner fra Nordnet</h2>
+      <ol class="how"><li>Log ind på <b>nordnet.dk</b> og gå til <b>Mine sider → Transaktioner</b>.</li>
+        <li>Vælg <b>alle konti</b> og perioden fra du startede til i dag.</li>
+        <li>Tryk <b>Eksportér</b>. Gentag gerne for flere perioder. Dubletter fjernes automatisk.</li></ol>
+      <div class="drop" id="drop"><b>Træk filerne herind</b><div class="hint">eller klik for at vælge dem</div><input type="file" id="pick" accept=".csv" multiple hidden></div>
+      <div class="files" id="files"></div>
+    </div></div>
+  </div>
+
+  <div class="card" id="c2">
+    <div class="step"><div class="num" id="n2">2</div><div style="flex:1">
+      <h2>Hvilke konti er hvad?</h2>
+      <div class="hint">Vi har fundet disse depotnumre i dine filer. Aktiesparekonto (ASK) beskattes med 17 %, et frit depot med 27 til 42 %.</div>
+      <div id="deps"><div class="hint" style="margin-top:12px">Upload filer først.</div></div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="step"><div class="num" id="n3">3</div><div style="flex:1">
+      <h2>Om dig</h2>
+      <div class="row" style="margin-top:10px"><span>Er du gift?</span><div class="seg" id="gift"><button data-v="0" class="on">Nej</button><button data-v="1">Ja</button></div></div>
+      <div class="hint" style="margin-top:6px">Gifte har dobbelt så høj grænse for 27 % aktieskat.</div>
+      <div id="kpwrap" style="display:none;margin-top:16px"><h2 style="font-size:15px">Aktier uden kostpris</h2>
+        <div class="hint">Aktier flyttet ind fra en anden bank eller et medarbejderprogram har ingen kostpris hos Nordnet. Skriv den samlede købspris i kroner. Ellers ser hele værdien ud som gevinst.</div>
+        <div id="kp"></div></div>
+    </div></div>
+  </div>
+
+  <div style="margin-top:26px" class="row"><button class="go" id="go" disabled>Byg mit dashboard →</button><a href="/" id="skip" style="color:var(--text-3);font-size:13.5px;display:none">Tilbage til dashboardet</a></div>
+  <div class="bar" id="bar"><i></i></div>
+  <div class="msg" id="msg"></div>
+  <div class="foot">Dine filer og indstillinger ligger i <span id="mappe"></span>. <button id="aabn">Åbn mappen</button> · version __VERSION__</div>
+</div>
+<script>
+const TOKEN = document.querySelector('meta[name=token]').content;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const post = (u, b, raw) => fetch(u, {method: 'POST', headers: Object.assign({'X-Token': TOKEN}, raw ? {} : {'Content-Type': 'application/json'}), body: raw ? b : JSON.stringify(b || {})}).then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.fejl || 'Fejl ' + r.status); return j; });
+let S = {depoter: [], gift: false, kostpris: []};
+async function load() {
+  const t = await fetch('/api/tilstand').then(r => r.json());
+  S.gift = t.gift; S.depoter = (t.depoter || []).filter(d => !d.fejl); S.kostpris = t.kostpris || [];
+  $('mappe').textContent = t.mappe;
+  $('files').innerHTML = (t.filer || []).map(f => `<div class="file">📄 ${esc(f)}<button class="x" data-f="${esc(f)}" title="Fjern">✕</button></div>`).join('');
+  $('n1').classList.toggle('ok', t.filer.length > 0); $('n1').textContent = t.filer.length ? '✓' : '1';
+  const bad = (t.depoter || []).find(d => d.fejl);
+  $('deps').innerHTML = bad ? `<div class="msg err">${esc(bad.fejl)}</div>` : S.depoter.length ? S.depoter.map((d, i) => `<div class="dep"><div><b>Depot ${esc(d.id)}</b><div class="hint">${d.antal} posteringer${d.fra ? ' siden ' + esc(d.fra) : ''}</div></div>
+    <div class="seg" data-i="${i}"><button data-v="frit" class="${d.type !== 'ask' ? 'on' : ''}">Frit depot</button><button data-v="ask" class="${d.type === 'ask' ? 'on' : ''}">Aktiesparekonto</button></div>
+    <input type="text" data-n="${i}" placeholder="Navn (valgfrit)" value="${esc(d.navn)}"></div>`).join('') : '<div class="hint" style="margin-top:12px">Upload filer først.</div>';
+  $('n2').classList.toggle('ok', S.depoter.length > 0); $('n2').textContent = S.depoter.length ? '✓' : '2';
+  $('gift').querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.v === '1') === !!S.gift));
+  $('kpwrap').style.display = S.kostpris.length ? '' : 'none';
+  $('kp').innerHTML = S.kostpris.map((k, i) => `<div class="kp"><div>${esc(k.navn)}<div class="hint">${esc(k.isin)}${k.antal ? ' · ' + k.antal + ' stk.' : ''}</div></div><input type="number" min="0" step="0.01" data-k="${i}" placeholder="Kostpris i kr." value="${k.kostpris ?? ''}"></div>`).join('');
+  $('go').disabled = !(t.filer.length && S.depoter.length);
+  $('skip').style.display = t.status && t.status.bygget ? '' : 'none';
+}
+async function upload(list) {
+  $('msg').textContent = ''; $('msg').className = 'msg';
+  for (const f of list) {
+    try { await post('/api/upload?navn=' + encodeURIComponent(f.name), await f.arrayBuffer(), true); }
+    catch (e) { $('msg').textContent = f.name + ': ' + e.message; $('msg').className = 'msg err'; }
+  }
+  await load();
+}
+const drop = $('drop');
+drop.onclick = () => $('pick').click();
+$('pick').onchange = e => upload([...e.target.files]);
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => upload([...e.dataTransfer.files]));
+$('files').onclick = async e => { const b = e.target.closest('.x'); if (b) { await post('/api/slet', {navn: b.dataset.f}); load(); } };
+$('deps').onclick = e => { const b = e.target.closest('.seg button'); if (!b) return; const i = +b.parentNode.dataset.i; S.depoter[i].type = b.dataset.v; b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); };
+$('deps').oninput = e => { if (e.target.dataset.n != null) S.depoter[+e.target.dataset.n].navn = e.target.value; };
+$('kp').oninput = e => { if (e.target.dataset.k != null) S.kostpris[+e.target.dataset.k].kostpris = e.target.value === '' ? null : +e.target.value; };
+$('gift').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.gift = b.dataset.v === '1'; $('gift').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); };
+$('aabn').onclick = () => post('/api/aabn-mappe');
+$('go').onclick = async () => {
+  $('go').disabled = true; $('bar').style.display = 'block'; $('msg').className = 'msg';
+  try {
+    await post('/api/indstillinger', {gift: S.gift, depoter: S.depoter, kostpris: S.kostpris});
+    await post('/api/byg', {});
+    const t0 = Date.now();
+    const poll = async () => {
+      const s = await fetch('/api/status').then(r => r.json());
+      if (s.bygger || Date.now() - t0 < 1200) { $('msg').textContent = (s.trin || 'Arbejder') + ' … det kan tage et par minutter første gang.'; return setTimeout(poll, 1000); }
+      if (s.fejl) { $('msg').textContent = 'Noget gik galt: ' + s.fejl; $('msg').className = 'msg err'; $('bar').style.display = 'none'; $('go').disabled = false; return; }
+      location.href = '/';
+    };
+    poll();
+  } catch (e) { $('msg').textContent = e.message; $('msg').className = 'msg err'; $('bar').style.display = 'none'; $('go').disabled = false; }
+};
+load();
+</script>
+</body>
+</html>

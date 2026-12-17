@@ -319,6 +319,13 @@ body.noanim .beam::after{animation:none;opacity:.35}
 .peek .pn{font-weight:650;font-size:14px}
 .peek .pt{font-size:11.5px;color:var(--text-3);margin-bottom:8px}
 .peek .ph{font-size:12px;color:var(--text-2);margin-top:8px;line-height:1.4}
+
+.upd{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(140%);z-index:96;display:flex;gap:14px;align-items:center;padding:12px 14px 12px 18px;border-radius:16px;background:rgba(12,17,28,.96);border:1px solid var(--line-2);box-shadow:0 20px 60px rgba(0,0,0,.6);transition:transform .5s var(--ease);font-size:14px}
+.upd.on{transform:translateX(-50%)}
+.upd::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:conic-gradient(from var(--ang),transparent 0 55%,rgba(var(--accent-rgb),.95) 75%,rgba(0,168,136,.85) 85%,transparent 95%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:beam 3.5s linear infinite}
+.live.busy i{background:var(--accent);animation:pulse 1s infinite}
+@media (max-width:1400px){.mini{display:none}}
+@media (max-width:1200px){.live{display:none}}
 </style>
 </head>
 <body>
@@ -554,6 +561,7 @@ body.noanim .beam::after{animation:none;opacity:.35}
       <div class="row start mt" style="gap:8px"><button class="btn" id="a-export">Eksportér indstillinger</button><button class="btn danger" id="a-reset">Nulstil indstillinger</button></div>
     </div>
   </div>
+  <div class="card mt rv beam" id="a-app" style="display:none"><h3>Programmet</h3><div class="hint" id="a-app-t"></div><div class="row start mt" style="gap:8px;flex-wrap:wrap"><a class="btn" href="/opsaetning">Upload nye Nordnet-filer og ret opsætning</a><button class="btn" id="a-app-byg">Hent nye kurser nu</button><button class="btn" id="a-app-mappe">Åbn mappen med dine filer</button></div></div>
   <div class="card mt rv" id="a-kost-wrap">
     <h3>Kostpriser og rettelser</h3>
     <div class="hint">Kostpriser for aktier uden købspris (fx fra aktieløn) skal stå i config.toml, fordi de bruges til skatten. Kør derefter opdateringen igen.</div>
@@ -567,7 +575,7 @@ body.noanim .beam::after{animation:none;opacity:.35}
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer"><div class="dh" id="dr-h"></div><div class="db" id="dr-b"></div></aside>
 <div class="toast" id="toast"></div>
-<div class="peek" id="peek"></div><div class="cmdk" id="cmdk"><div class="cmdk-box"><input id="cmdk-in" placeholder="Søg efter aktie, fane eller handling ..." autocomplete="off"><div id="cmdk-list"></div><div class="cmdk-foot"><span>↑↓ vælg</span><span>Enter åbn</span><span>Esc luk</span></div></div></div>
+<div class="peek" id="peek"></div><div class="upd" id="upd"><span id="upd-t"></span><button class="btn" id="upd-b">Opdatér nu</button><button class="iconbtn" id="upd-x" title="Senere">✕</button></div><div class="cmdk" id="cmdk"><div class="cmdk-box"><input id="cmdk-in" placeholder="Søg efter aktie, fane eller handling ..." autocomplete="off"><div id="cmdk-list"></div><div class="cmdk-foot"><span>↑↓ vælg</span><span>Enter åbn</span><span>Esc luk</span></div></div></div>
 <script>{{ echarts|safe }}</script>
 <script>
 const D = {{ data|safe }};
@@ -1438,6 +1446,7 @@ function ckSource() {
   const act = [{g: 'Handlinger', t: ST.priv ? 'Vis beløb' : 'Skjul beløb', k: 'Privat', run: () => $('privBtn').click()},
     {g: 'Handlinger', t: ST.anim ? 'Slå animationer fra' : 'Slå animationer til', k: 'Admin', run: () => { ST.anim = !ST.anim; changed(ST.anim ? 'Animationer til' : 'Animationer fra'); }},
     {g: 'Handlinger', t: 'Seneste nyheder', k: 'Analyse', run: () => { go('analyse', true); setTimeout(() => { const f = $('an-feed'); if (f) f.closest('.card').scrollIntoView({behavior: 'smooth', block: 'start'}); }, 120); }}];
+  if (window.APP) act.push({g: 'Handlinger', t: 'Upload nye Nordnet-filer', k: 'Opsætning', run: () => { location.href = '/opsaetning'; }}, {g: 'Handlinger', t: 'Hent nye kurser nu', k: 'Opdatér', run: () => $('a-app-byg').click()});
   return tabs.concat(own, wat, act);
 }
 function ckRender() {
@@ -1482,6 +1491,40 @@ document.addEventListener('keydown', e => {
       return `<span class="mkt ${open ? 'open' : ''}" title="Normal åbningstid. Helligdage er ikke med."><i></i><b>${n}</b> ${txt}</span>`; }).join(''));
   }
   tick(); setInterval(tick, 30000);
+})();
+
+// når dashboardet kører i programmet (Windows-appen)
+(function appMode() {
+  const A = window.APP; if (!A || !A.token) return;
+  const post = (u, b) => fetch(u, {method: 'POST', headers: {'X-Token': A.token, 'Content-Type': 'application/json'}, body: JSON.stringify(b || {})}).then(r => r.json());
+  $('a-app').style.display = '';
+  html('a-app-t', `Version ${esc(A.version)}. Kurser og nyheder hentes automatisk, når du åbner programmet. Nye handler kommer med, når du uploader en ny eksport fra Nordnet.`);
+  $('a-app-byg').onclick = () => post('/api/byg').then(() => toast('Henter nye kurser'));
+  $('a-app-mappe').onclick = () => post('/api/aabn-mappe');
+  let first = null, shown = false;
+  async function poll() {
+    let s; try { s = await fetch('/api/status').then(r => r.json()); } catch (e) { return setTimeout(poll, 8000); }
+    if (first == null) first = s.bygget;
+    $('live').classList.toggle('busy', !!s.bygger);
+    if (s.bygger) html('live-t', esc(s.trin || 'Opdaterer') + ' …');
+    else if (s.fejl) html('live-t', 'Opdatering fejlede');
+    else if (s.bygget && s.bygget !== first) { html('live-t', 'Nye tal, genindlæser …'); setTimeout(() => location.reload(), 600); return; }
+    else html('live-t', 'Opdateret ' + esc(D.genereret || ''));
+    let skip = null; try { skip = sessionStorage.getItem('upd-x'); } catch (e) {}
+    if (s.opdatering && !shown && skip !== s.opdatering.version) { shown = true; window._updv = s.opdatering.version;
+      html('upd-t', `<b>Ny version ${esc(s.opdatering.version)}</b> af dashboardet er klar`); $('upd').classList.add('on'); }
+    setTimeout(poll, s.bygger ? 2000 : 6000);
+  }
+  $('upd-x').onclick = () => { $('upd').classList.remove('on'); try { sessionStorage.setItem('upd-x', (window._updv || '')); } catch (e) {} };
+  $('upd-b').onclick = async () => {
+    html('upd-t', 'Henter den nye version …'); $('upd-b').disabled = true;
+    const r = await post('/api/opdater-program').catch(() => ({fejl: 'Ingen forbindelse'}));
+    if (r.fejl) { html('upd-t', esc(r.fejl)); $('upd-b').disabled = false; return; }
+    html('upd-t', 'Genstarter med den nye version …');
+    const wait = async () => { try { const p = await fetch('/api/ping').then(x => x.json()); if (p.version !== A.version) return location.reload(); } catch (e) {} setTimeout(wait, 1500); };
+    setTimeout(wait, 3000);
+  };
+  poll();
 })();
 
 /* ==================== AFKAST ==================== */
@@ -1748,8 +1791,11 @@ function renderAdmin() {
   $('a-reset').onclick = () => { ST = Object.assign({}, DEF); Object.keys(per).forEach(k => per[k] = ST.period); changed('Indstillinger nulstillet'); };
   const miss = P.filter(q => q.ukendt_kostpris).concat((D.realiseret || []).filter(r => r.ukendt_kostpris));
   const uniq = [...new Map(miss.map(m => [m.isin, m])).values()];
+  if (window.APP) { html('a-kost', (uniq.length ? `<div class="warn">${uniq.length} papir(er) mangler kostpris: ${uniq.map(m => esc(m.navn)).join(', ')}.</div>` : '<div class="note">Alle aktier har en kostpris.</div>') + '<div class="row start mt"><a class="btn" href="/opsaetning">Skriv kostpriser under opsætning</a></div>'); }
+  else {
   html('a-kost', (uniq.length ? `<div class="warn">${uniq.length} papir(er) mangler kostpris: ${uniq.map(m => esc(m.navn)).join(', ')}.</div>` : '<div class="note">Alle aktier har en kostpris.</div>') +
     `<pre class="code mt">[kostpris]\n# ISIN = samlet kostpris i kroner for de aktier, der blev flyttet ind\n${uniq.length ? uniq.map(m => `"${m.isin}" = 0   # ${m.navn}`).join('\n') : '# "DK0060534915" = 50000   # eksempel'}\n\n[symboler]\n# ISIN = Yahoo-symbol, hvis kursen er forkert\n\n[kurser]\n# ISIN = manuel kurs i kroner</pre>`);
+  }
 }
 function changed(msg) { save(); applyLook(); dirty = {}; render(cur); if (cur !== 'admin') renderAdmin(); else renderAdmin(); toast(msg || 'Gemt'); updateMini(); }
 
