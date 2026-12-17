@@ -11,6 +11,7 @@
   --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263;
   --good:#2fbf71; --bad:#eb6263; --warn:#d28e05; --accent:#7c9cff; --accent-rgb:124,156,255;
   --radius:20px; --ease:cubic-bezier(.2,.8,.2,1);
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -325,18 +326,64 @@ body.noanim .beam::after{animation:none;opacity:.35}
 .upd:not(.on){opacity:0;pointer-events:none}
 .upd::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:conic-gradient(from var(--ang),transparent 0 55%,rgba(var(--accent-rgb),.95) 75%,rgba(0,168,136,.85) 85%,transparent 95%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:beam 3.5s linear infinite}
 .live.busy i{background:var(--accent);animation:pulse 1s infinite}
+#nav .more-btn,#nav .ns{display:none}
+.sheet{position:fixed;inset:0;z-index:85;pointer-events:none}
+.sheet .sb{position:absolute;inset:0;background:rgba(2,4,8,.6);opacity:0;transition:opacity .35s}
+.sheet .si{position:absolute;left:8px;right:8px;bottom:calc(8px + var(--sab));background:linear-gradient(180deg,#151c2c,#0b101a);border:1px solid var(--line-2);border-radius:28px;padding:8px 14px 14px;transform:translateY(calc(100% + 40px));transition:transform .45s var(--ease);box-shadow:0 -20px 70px rgba(0,0,0,.6)}
+.sheet .si::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:conic-gradient(from var(--ang),transparent 0 62%,rgba(var(--accent-rgb),.8) 78%,rgba(0,168,136,.7) 84%,transparent 92%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:beam 6s linear infinite}
+.sheet.on{pointer-events:auto}.sheet.on .sb{opacity:1}.sheet.on .si{transform:none}
+.sheet .grab{display:block;width:38px;height:5px;border-radius:3px;background:rgba(255,255,255,.2);margin:2px auto 12px}
+.sheet .sh{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);margin:0 4px 10px}
+.sheet .sg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sheet .st{all:unset;box-sizing:border-box;position:relative;padding:14px;border-radius:18px;background:rgba(255,255,255,.035);border:1px solid var(--line);display:flex;flex-direction:column;gap:3px;cursor:pointer;transition:transform .15s,background .2s}
+.sheet .st:active{transform:scale(.97)}
+.sheet .st .ic{font-size:20px;line-height:24px;color:rgb(var(--accent-rgb));margin-bottom:4px}
+.sheet .st b{font-size:15px;font-weight:650}
+.sheet .st span{font-size:12px;color:var(--text-3);line-height:1.35}
+.sheet .st.on{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
+.sheet .sa{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.sheet .sa button{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:11px 4px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:12px;font-weight:600;color:var(--text-2);cursor:pointer}
+.sheet .sa button svg{color:var(--text)}
+.sheet .sa button:active{transform:scale(.97)}
+.ptr{position:fixed;left:50%;top:calc(var(--sat) + 100px);z-index:49;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:#151c2c;border:1px solid var(--line-2);display:grid;place-items:center;transform:translateY(-90px);opacity:0;box-shadow:0 10px 30px rgba(0,0,0,.5);pointer-events:none}
+.ptr i{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.15);border-top-color:rgb(var(--accent-rgb))}
+.ptr.ready i{border-top-color:var(--good)}
+.ptr.go i{animation:ptrs .8s linear infinite}
+@keyframes ptrs{to{transform:rotate(360deg)}}
 @media (max-width:1400px){.mini{display:none}}
 @media (max-width:1200px){.live{display:none}}
 
 /* ---------- mobil ---------- */
 @media (max-width:760px){
-  .top .in{gap:10px;padding:10px 14px}
-  .top{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(5,7,13,.94)}
+  html{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .top,.top.stuck{backdrop-filter:none;-webkit-backdrop-filter:none;background:#070a12;padding-top:var(--sat);border-bottom:1px solid var(--line)}
+  .top .in{gap:8px;padding:8px 14px}
+  .brand{margin-right:auto;gap:10px}
+  .brand .logo{width:30px;height:30px}
+  .brand b{display:block;font-size:15.5px}
+  .top.stuck .brand b{display:none}
+  .tape{height:28px}
+  .tape span{font-size:12px}
+  .iconbtn{width:38px;height:38px}
+  #nav .more-btn{display:flex}
+  #nav .mx{display:none}
+  #nav .nl{display:none}#nav .ns{display:inline}
+  #nav{display:flex;overflow:visible}
+  #nav button{flex:1 1 0;min-width:0}
+  input,select,textarea,.inp{font-size:16px!important}
+  .ychips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start!important;max-width:100%}
+  .ychips::-webkit-scrollbar{display:none}
+  .set{flex-wrap:wrap;gap:10px 14px}
+  .set>.l{flex:1 1 180px;min-width:0}
+  .set:has(>select),.set:has(>.fchips),.set:has(>input.inp),.set:has(>.swatches){flex-direction:column;align-items:stretch}
+  .set:has(>select)>.l,.set:has(>.fchips)>.l,.set:has(>input.inp)>.l,.set:has(>.swatches)>.l{flex:none}
+  .set>select,.set>input.inp{width:100%;max-width:100%;box-sizing:border-box}
+  .aurora{filter:blur(48px) saturate(130%);opacity:.45}
   .scroll table td:first-child .name{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .scroll table td:first-child .tick{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .top.stuck .mini{display:block;opacity:1;font-size:12.5px;margin-right:auto}
-  #nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));margin:0;z-index:70;background:rgba(10,14,24,.9);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid var(--line-2);border-radius:20px;padding:6px;box-shadow:0 18px 50px rgba(0,0,0,.6);scroll-snap-type:x proximity}
-  #nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 9px;min-width:56px;font-size:10.5px;font-weight:600;scroll-snap-align:center}
+  #nav{position:fixed;left:10px;right:10px;bottom:calc(8px + var(--sab));margin:0;z-index:70;background:rgba(10,14,24,.9);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid var(--line-2);border-radius:20px;padding:6px;box-shadow:0 18px 50px rgba(0,0,0,.6);scroll-snap-type:x proximity}
+  #nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 4px;min-width:0;font-size:10.5px;font-weight:600;scroll-snap-align:center}
   #nav button::before{content:attr(data-ic);font-size:17px;line-height:20px;opacity:.85}
   #nav button.on::before{opacity:1;color:rgb(var(--accent-rgb))}
   #nav .thumb{top:6px;bottom:6px}
@@ -361,11 +408,12 @@ body.noanim .beam::after{animation:none;opacity:.35}
   .chart.tall{height:360px}
   .scroll table th:first-child,.scroll table td:first-child{position:sticky;left:0;z-index:1;background:#0f1522}
   .drawer{width:100vw;border-left:0}
-  .drawer .dh{padding:14px}
+  .drawer .dh{padding:calc(14px + var(--sat)) 14px 14px}
   .drawer .db{padding:12px 12px 110px}
-  .cmdk{padding-top:5vh}
-  .upd{bottom:calc(96px + env(safe-area-inset-bottom));width:calc(100vw - 24px);flex-wrap:wrap}
-  .toast{bottom:calc(96px + env(safe-area-inset-bottom))}
+  .cmdk{padding-top:calc(2vh + var(--sat))}
+  .cmdk-foot{display:none}
+  .upd{bottom:calc(92px + var(--sab));width:calc(100vw - 24px);flex-wrap:wrap}
+  .toast{bottom:calc(92px + var(--sab))}
   .peek{display:none}
   .rotator{height:auto;min-height:64px}
   .rotator a{padding:8px 12px;flex-wrap:wrap;gap:6px 8px;font-size:13px}
@@ -385,18 +433,21 @@ body.noanim .beam::after{animation:none;opacity:.35}
   <nav id="nav"><div class="thumb"></div>
     <button data-ic="⌂" data-s="overblik" class="on">Overblik</button>
     <button data-ic="▦" data-s="beholdning">Beholdning</button>
-    <button data-ic="↗" data-s="afkast">Afkast og risiko</button>
+    <button data-ic="↗" data-s="afkast" data-l="Afkast og risiko"><span class="nl">Afkast og risiko</span><span class="ns">Afkast</span></button>
     <button data-ic="◉" data-s="analyse">Signaler</button>
-    <button data-ic="%" data-s="skat">Skat</button>
-    <button data-ic="◈" data-s="udbytte">Udbytte</button>
-    <button data-ic="⇄" data-s="handler">Handler</button>
-    <button data-ic="⚙︎" data-s="admin">Admin</button>
+    <button data-ic="%" data-s="skat" class="mx">Skat</button>
+    <button data-ic="◈" data-s="udbytte" class="mx">Udbytte</button>
+    <button data-ic="⇄" data-s="handler" class="mx">Handler</button>
+    <button data-ic="⚙︎" data-s="admin" class="mx">Admin</button>
+    <button data-ic="•••" data-s="mere" class="more-btn" aria-label="Flere faner">Mere</button>
   </nav>
   <span class="live" id="live" title="Tidspunkt for seneste opdatering"><i></i><span id="live-t"></span></span>
   <button class="iconbtn" id="cmdBtn" title="Søg (Ctrl+K)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
   <button class="iconbtn" id="privBtn" title="Skjul beløb"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
 </div><div class="tape" id="tape"><div class="tape-in" id="tape-in"></div></div></div>
 
+<div class="sheet" id="sheet"><div class="sb"></div><div class="si" role="dialog" aria-label="Flere faner"><i class="grab"></i><div class="sh">Flere faner</div><div class="sg" id="sheet-g"></div><div class="sa" id="sheet-a"></div></div></div>
+<div class="ptr" id="ptr"><i></i></div>
 <div class="wrap">
 
 <!-- ================= OVERBLIK ================= -->
@@ -458,7 +509,7 @@ body.noanim .beam::after{animation:none;opacity:.35}
     <div id="c-tree" class="chart tall"></div>
   </div>
   <div class="grid g12 mt">
-    <div class="card rv"><h3>Konto, sektor og aktie</h3><div class="hint">Klik for at zoome ind. Klik i midten for at gå tilbage.</div><div id="c-sun" class="chart tall"></div></div>
+    <div class="card rv"><h3>Konto, sektor og aktie</h3><div class="hint">Klik på en konto eller sektor for at zoome ind, og på en aktie for detaljer. Klik i midten for at gå tilbage.</div><div id="c-sun" class="chart tall"></div></div>
     <div class="card rv" style="--d:100ms"><h3>Hvad ejer du i virkeligheden?</h3><div class="hint" id="an-look-hint"></div><div id="c-look" class="chart tall"></div></div>
   </div>
   <div class="card mt rv">
@@ -491,7 +542,7 @@ body.noanim .beam::after{animation:none;opacity:.35}
   </div>
   <div class="card mt rv"><h3>Korrelation mellem dine største aktier</h3><div class="hint">Tæt på 1 betyder, at de bevæger sig ens, og så spreder de ikke risikoen. Ud fra de seneste 2 år.</div><div id="c-corr" class="chart tall"></div></div>
   <div class="grid g21 mt">
-    <div class="card rv"><h3>Månedsafkast</h3><div class="hint">Tidsvægtet afkast pr. måned. Hold musen over en celle.</div><div id="c-heat" class="chart"></div></div>
+    <div class="card rv"><h3>Månedsafkast</h3><div class="hint">Tidsvægtet afkast pr. måned. Hold musen over eller tryk på en celle.</div><div id="c-heat" class="chart"></div></div>
     <div class="card rv" style="--d:100ms"><h3>Daglige udsving</h3><div class="hint">Hvor mange dage porteføljen bevægede sig så meget.</div><div id="c-hist" class="chart"></div></div>
   </div>
 </section>
@@ -580,12 +631,12 @@ body.noanim .beam::after{animation:none;opacity:.35}
 
 <!-- ================= ADMIN ================= -->
 <section id="admin">
-  <div class="shead"><div><h2>Admin</h2><div class="sub">Indstillingerne gemmes i din browser på denne computer. Intet sendes nogen steder hen.</div></div></div>
+  <div class="shead"><div><h2>Admin</h2><div class="sub">Indstillingerne gemmes i din browser på denne enhed. Intet sendes nogen steder hen.</div></div></div>
   <div class="grid g2">
     <div class="card rv">
       <h3>Visning</h3>
       <div class="set"><div class="l"><b>Standardperiode</b><span>Den periode, alle faner åbner med.</span></div><select class="inp" id="a-period"></select></div>
-      <div class="set"><div class="l"><b>Skjul beløb</b><span>Slør kronebeløb, fx når du deler skærm. Hold musen over for at se.</span></div><label class="sw"><input type="checkbox" id="a-priv"><i></i></label></div>
+      <div class="set"><div class="l"><b>Skjul beløb</b><span>Slør kronebeløb, fx når du deler skærm. Hold musen over eller tryk for at se.</span></div><label class="sw"><input type="checkbox" id="a-priv"><i></i></label></div>
       <div class="set"><div class="l"><b>Animationer</b><span>Tal der tæller op, effekter ved scroll og levende baggrund.</span></div><label class="sw"><input type="checkbox" id="a-anim"><i></i></label></div>
       <div class="set"><div class="l"><b>Vis indsigter</b><span>Kortene med tips på Overblik.</span></div><label class="sw"><input type="checkbox" id="a-ins"><i></i></label></div>
       <div class="set"><div class="l"><b>Accentfarve</b><span>Farven på knapper og fremhævninger.</span></div><div class="swatches" id="a-accent"></div></div>
@@ -808,14 +859,14 @@ function setK(id, v, fmt, klass) { const el = $(id); if (!el) return; countTo(el
 function html(id, s) { const el = $(id); if (el) el.innerHTML = s; }
 function seg(el, items, value, onChange) {
   el.innerHTML = '<div class="thumb"></div>' + items.map(([v, l]) => `<button data-v="${v}" class="${v === value ? 'on' : ''}">${l}</button>`).join('');
-  const move = () => { const on = el.querySelector('button.on'), th = el.querySelector('.thumb'); if (on && th) { th.style.left = on.offsetLeft + 'px'; th.style.width = on.offsetWidth + 'px'; } };
+  const move = () => { const on = el.querySelector('button.on'), th = el.querySelector('.thumb'); if (on && th) { th.style.left = on.offsetLeft + 'px'; th.style.width = on.offsetWidth + 'px'; if (el.scrollWidth > el.clientWidth + 2) el.scrollTo({left: on.offsetLeft - el.clientWidth / 2 + on.offsetWidth / 2, behavior: 'smooth'}); } };
   el._move = move;
   el.onclick = e => { const b = e.target.closest('button'); if (!b) return; el.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); move(); onChange(b.dataset.v); };
   requestAnimationFrame(move);
 }
 function simpleSeg(el, onChange) {
   if (!el.querySelector('.thumb')) el.insertAdjacentHTML('afterbegin', '<div class="thumb"></div>');
-  const move = () => { const on = el.querySelector('button.on'), th = el.querySelector('.thumb'); if (on && th) { th.style.left = on.offsetLeft + 'px'; th.style.width = on.offsetWidth + 'px'; } };
+  const move = () => { const on = el.querySelector('button.on'), th = el.querySelector('.thumb'); if (on && th) { th.style.left = on.offsetLeft + 'px'; th.style.width = on.offsetWidth + 'px'; if (el.scrollWidth > el.clientWidth + 2) el.scrollTo({left: on.offsetLeft - el.clientWidth / 2 + on.offsetWidth / 2, behavior: 'smooth'}); } };
   el._move = move;
   el.onclick = e => { const b = e.target.closest('button'); if (!b) return; el.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); move(); onChange(b.dataset, b); };
   requestAnimationFrame(move);
@@ -1172,7 +1223,7 @@ function renderLook() {
       levels: [{}, {r0: '14%', r: '36%', label: {rotate: 0, fontSize: 11.5, fontWeight: 650, color: '#fff'}}, {r0: '36%', r: '64%', itemStyle: {opacity: .82}, label: {fontSize: 10.5, color: '#eef1f7', minAngle: 12}},
         {r0: '64%', r: '96%', itemStyle: {opacity: .62}, label: {fontSize: 10, color: '#eef1f7', minAngle: 9, position: 'inside', overflow: 'truncate', width: 90}}],
       emphasis: {focus: 'ancestor'}}]});
-  su.on('dblclick', x => { if (x.data && x.data.idx != null) openDrawer(x.data.idx); });
+  su.on('click', x => { if (x.data && x.data.idx != null) openDrawer(x.data.idx); });
 
   // gennemsigtig eksponering
   const ex = (AN.eksponering || []).slice(0, 18).reverse();
@@ -1478,6 +1529,7 @@ html('live-t', 'Opdateret ' + esc(D.genereret || ''));
 // 3D-hældning på nøgletal
 let tiltEl = null;
 document.addEventListener('pointermove', e => {
+  if (e.pointerType && e.pointerType !== 'mouse') return;
   const k = ST.anim && e.target.closest ? e.target.closest('.kpi') : null;
   if (tiltEl && tiltEl !== k) { tiltEl.style.transform = ''; tiltEl = null; }
   if (!k) return; tiltEl = k; const r = k.getBoundingClientRect();
@@ -1488,7 +1540,7 @@ document.addEventListener('pointermove', e => {
 // kommandopalet (Ctrl/Cmd+K)
 const CK = {items: [], sel: 0};
 function ckSource() {
-  const tabs = [...document.querySelectorAll('#nav button')].map(b => ({g: 'Faner', t: b.textContent.trim(), k: 'Gå til', run: () => go(b.dataset.s)}));
+  const tabs = [...document.querySelectorAll('#nav button')].filter(b => b.dataset.s !== 'mere').map(b => ({g: 'Faner', t: b.dataset.l || b.textContent.trim(), k: 'Gå til', run: () => go(b.dataset.s)}));
   const own = P.map((q, i) => ({g: 'Mine beholdninger', t: q.navn, s: (q.symbol || '') + ' · ' + q.depot_navn, k: pct(q.dag_pct, true, 2), run: () => openDrawer(i)}));
   const wat = (AN.overvaagning || []).map(w => ({g: 'Overvågning', t: w.navn, s: w.symbol, k: 'Signaler', run: () => { if (cur !== 'analyse') go('analyse'); setTimeout(() => openSignal(anRows.findIndex(r => !r.own && r.symbol === w.symbol)), 80); }}));
   const act = [{g: 'Handlinger', t: ST.priv ? 'Vis beløb' : 'Skjul beløb', k: 'Privat', run: () => $('privBtn').click()},
@@ -1593,6 +1645,55 @@ document.addEventListener('keydown', e => {
   else
   $('pwa-pick') && ($('pwa-pick').onchange = e => { const f = e.target.files[0]; if (f) W.importFile(f).catch(err => toast(err.message)); });
   $('pwa-clear').onclick = () => { if ($('pwa-clear').dataset.ok) W.clear(); else { $('pwa-clear').dataset.ok = 1; $('pwa-clear').textContent = 'Tryk igen for at slette'; } };
+})();
+
+/* ---------- mobil: "Mere"-ark, træk ned for at opdatere ---------- */
+const MORE_TABS = ['skat', 'udbytte', 'handler', 'admin'];
+const MORE_TXT = {skat: 'Aktieindkomst, grænse og simulering', udbytte: 'Udbetalinger og forventet udbytte', handler: 'Køb, salg og indskud', admin: 'Indstillinger og data'};
+const IC = {
+  search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+  eye: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  ref: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>'};
+function reloadData() { toast(window.PWA && window.PWA.gh ? 'Henter de nyeste tal …' : 'Genindlæser …'); setTimeout(() => location.reload(), 250); }
+function openMore() {
+  const btn = s => document.querySelector(`#nav button[data-s="${s}"]`);
+  $('sheet-g').innerHTML = MORE_TABS.map(s => `<button class="st${cur === s ? ' on' : ''}" data-s="${s}"><span class="ic">${btn(s).dataset.ic}</span><b>${esc(btn(s).textContent.trim())}</b><span>${MORE_TXT[s]}</span></button>`).join('');
+  $('sheet-a').innerHTML = `<button data-a="search">${IC.search}Søg</button><button data-a="priv">${IC.eye}${ST.priv ? 'Vis beløb' : 'Skjul beløb'}</button><button data-a="ref">${IC.ref}Opdatér</button>`;
+  $('sheet').classList.add('on');
+}
+function closeMore() { const s = $('sheet'); if (s) s.classList.remove('on'); }
+(function moreSheet() {
+  const sh = $('sheet'); if (!sh) return;
+  sh.querySelector('.sb').onclick = closeMore;
+  $('sheet-g').onclick = e => { const b = e.target.closest('button'); if (b) { closeMore(); go(b.dataset.s); } };
+  $('sheet-a').onclick = e => { const b = e.target.closest('button'); if (!b) return; closeMore();
+    if (b.dataset.a === 'search') setTimeout(ckOpen, 200); else if (b.dataset.a === 'priv') $('privBtn').click(); else reloadData(); };
+  // swipe ned for at lukke
+  const si = sh.querySelector('.si'); let y0 = null, dy = 0;
+  si.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; dy = 0; si.style.transition = 'none'; }, {passive: true});
+  si.addEventListener('touchmove', e => { if (y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0); si.style.transform = `translateY(${dy}px)`; }, {passive: true});
+  si.addEventListener('touchend', () => { si.style.transition = ''; si.style.transform = ''; if (dy > 70) closeMore(); y0 = null; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMore(); });
+})();
+(function pullToRefresh() {
+  const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  const el = $('ptr'); if (!el || !(standalone || window.__PTR) || !matchMedia('(pointer: coarse)').matches) return;
+  let y0 = null, dy = 0; const LIM = 100;
+  addEventListener('touchstart', e => {
+    y0 = null; if (scrollY > 0 || document.querySelector('.drawer.on,.sheet.on,.cmdk.on') || e.target.closest('.chart,.scroll,input,select,textarea,.tape,.mkts,.ychips')) return;
+    y0 = e.touches[0].clientY; dy = 0; }, {passive: true});
+  addEventListener('touchmove', e => { if (y0 == null) return; dy = e.touches[0].clientY - y0;
+    if (dy <= 0 || scrollY > 0) { el.style.opacity = 0; return; }
+    const p = Math.min(1, dy / LIM); el.style.transition = 'none'; el.style.opacity = p;
+    el.style.transform = `translateY(${Math.min(dy * .7, 90) - 90}px) rotate(${dy * 2.4}deg)`; el.classList.toggle('ready', dy > LIM); }, {passive: true});
+  addEventListener('touchend', () => { if (y0 == null) return; y0 = null; el.style.transition = 'transform .3s var(--ease), opacity .3s';
+    if (dy > LIM) { el.classList.add('go'); el.style.transform = 'translateY(0)'; navigator.vibrate && navigator.vibrate(8); reloadData(); }
+    else { el.style.opacity = 0; el.style.transform = ''; } dy = 0; });
+})();
+(function refreshOnReturn() {
+  // web-appen på telefonen: hent nye tal, når den har ligget i baggrunden over en halv time
+  if (!window.PWA || !window.PWA.gh) return; let hid = 0;
+  document.addEventListener('visibilitychange', () => { if (document.hidden) hid = Date.now(); else if (hid && Date.now() - hid > 30 * 60e3) location.reload(); });
 })();
 
 /* ==================== AFKAST ==================== */
@@ -1791,7 +1892,7 @@ function renderUdbytte() {
   cc.on('click', x => { const i = P.findIndex(q => q.navn.toLowerCase() === String(x.name).toLowerCase()); if (i >= 0) openDrawer(i); });
   const fw = P.map((q, i) => ({i, n: q.navn, v: q.vaerdi * (q.udbytte_yield || 0) / 100, y: q.udbytte_yield})).filter(x => x.v > 1).sort((a, c2) => c2.v - a.v);
   const fc = draw('c-divfwd', {grid: {left: 6, right: 10, top: 16, bottom: 6, containLabel: true}, tooltip: TT({axisPointer: {type: 'shadow'}, formatter: ps => { const x = fw[ps[0].dataIndex]; return ttHead(esc(x.n)) + ttRow(null, 'Forventet', krT(x.v)) + ttRow(null, 'Udbytteprocent', num(x.y, 2) + ' %'); }}),
-    xAxis: ax({type: 'category', data: fw.map(x => x.n.length > 14 ? x.n.slice(0, 13) + '…' : x.n), axisLabel: {color: '#9aa3b5', fontSize: 10.5, interval: 0, rotate: fw.length > 8 ? 30 : 0}}), yAxis: moneyAxis({scale: false}),
+    xAxis: ax({type: 'category', data: fw.map(x => x.n.length > 14 ? x.n.slice(0, 13) + '…' : x.n), axisLabel: {color: '#9aa3b5', fontSize: 10.5, interval: 0, rotate: fw.length > 8 || innerWidth < 600 && fw.length > 3 ? 35 : 0}}), yAxis: moneyAxis({scale: false}),
     series: [{type: 'bar', barMaxWidth: 34, data: fw.map(x => x.v), itemStyle: {color: gradient(C[2], 1, .35), borderRadius: [5, 5, 0, 0]}}]});
   fc.on('click', x => openDrawer(fw[x.dataIndex].i));
   sortable($('t-div'), rows, [{k: 'dato', l: 'Dato'}, {k: 'navn', l: 'Selskab'}, {k: 'depot_navn', l: 'Konto'}, {k: 'beloeb', l: 'Beløb', r: 1}, {k: 'skat', l: 'Skat trukket', r: 1}],
@@ -1872,7 +1973,7 @@ const RENDER = {overblik: renderOverblik, beholdning: () => { renderBeholdning()
 let cur = 'overblik', dirty = {};
 function render(t) { try { RENDER[t](); } catch (e) { console.error(e); } dirty[t] = true;
   requestAnimationFrame(() => { document.querySelectorAll('#' + t + ' .chart').forEach(el => { const c = echarts.getInstanceByDom(el); try { if (c) c.resize(); } catch (e) { console.error(e); } }); reveal($(t)); }); }
-function moveNav() { const on = document.querySelector('#nav button.on'), th = document.querySelector('#nav .thumb'); if (on && th) { th.style.left = on.offsetLeft + 'px'; th.style.width = on.offsetWidth + 'px'; const nv = $('nav'); if (nv.scrollWidth > nv.clientWidth) nv.scrollTo({left: on.offsetLeft - nv.clientWidth / 2 + on.offsetWidth / 2, behavior: 'smooth'}); } }
+function moveNav() { let on = [...document.querySelectorAll('#nav button.on')].find(b => b.offsetWidth); const th = document.querySelector('#nav .thumb'); if (on && th) { th.style.left = on.offsetLeft + 'px'; th.style.width = on.offsetWidth + 'px'; const nv = $('nav'); if (nv.scrollWidth > nv.clientWidth) nv.scrollTo({left: on.offsetLeft - nv.clientWidth / 2 + on.offsetWidth / 2, behavior: 'smooth'}); } }
 let booted = false;
 function go(t, noScroll) {
   if (!RENDER[t]) t = 'overblik';
@@ -1882,7 +1983,7 @@ function go(t, noScroll) {
 function goNow(t, noScroll) {
   cur = t; fxTab(t);
   document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === t));
-  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.s === t)); moveNav();
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.s === t || (b.dataset.s === 'mere' && MORE_TABS.includes(t)))); moveNav(); closeMore();
   document.querySelectorAll('#' + t + ' .pbar').forEach(el => seg(el, PERIODS, per[el.dataset.tab], v => { per[el.dataset.tab] = v; render(el.dataset.tab); }));
   render(t); try { if (location.protocol !== 'about:' && history.replaceState) history.replaceState(null, '', '#' + t); } catch (e) { /* forhåndsvisning i sandkasse */ }
   if (!noScroll) window.scrollTo({top: 0, behavior: ST.anim ? 'smooth' : 'auto'});
@@ -1891,7 +1992,7 @@ function updateMini() { html('mini', `${kr(D.total.vaerdi)} <span class="${cls(D
 
 /* ==================== start ==================== */
 applyLook(); updateMini();
-$('nav').onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.s); };
+$('nav').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.s === 'mere') return openMore(); go(b.dataset.s); };
 document.querySelectorAll('[data-go]').forEach(el => el.onclick = () => go(el.dataset.go));
 $('privBtn').onclick = () => { ST.priv = !ST.priv; changed(ST.priv ? 'Beløb skjult' : 'Beløb vist'); };
 $('scrim').onclick = closeDrawer;
