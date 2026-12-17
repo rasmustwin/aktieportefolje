@@ -326,7 +326,39 @@ body.noanim .beam::after{animation:none;opacity:.35}
 .upd:not(.on){opacity:0;pointer-events:none}
 .upd::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:conic-gradient(from var(--ang),transparent 0 55%,rgba(var(--accent-rgb),.95) 75%,rgba(0,168,136,.85) 85%,transparent 95%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:beam 3.5s linear infinite}
 .live.busy i{background:var(--accent);animation:pulse 1s infinite}
-#nav .more-btn,#nav .ns{display:none}
+#nav .ns,.mgear,.mlist,.msub,.mmore{display:none}
+.btn.pri{background:linear-gradient(90deg,#338ced,rgb(var(--accent-rgb)));border-color:transparent;color:#fff;font-weight:650}
+.btn.pri:disabled{opacity:.45;cursor:default}
+.imp-open{margin-left:auto;align-self:center}
+.imp{position:fixed;left:50%;top:50%;width:min(680px,calc(100vw - 24px));max-height:min(860px,calc(100vh - 40px));transform:translate(-50%,-46%) scale(.98);opacity:0;pointer-events:none;z-index:82;display:flex;flex-direction:column;background:linear-gradient(180deg,#121a2a,#0a0f19);border:1px solid var(--line-2);border-radius:24px;box-shadow:0 30px 90px rgba(0,0,0,.65);transition:all .4s var(--ease)}
+.imp.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+.imp .dh{display:flex;gap:14px;align-items:center;padding:18px 20px 14px;border-bottom:1px solid var(--line)}
+.imp .dh>div{flex:1}.imp .dh h2{margin:0;font-size:20px;letter-spacing:-.02em}.imp .dh .sub{font-size:12.5px;color:var(--text-3)}
+.imp .db{overflow:auto;padding:16px 20px 22px;-webkit-overflow-scrolling:touch}
+.imp-lead{margin:0 0 14px;color:var(--text-2)}
+.imp-big{all:unset;box-sizing:border-box;display:grid;grid-template-columns:42px 1fr;grid-template-rows:auto auto;column-gap:12px;width:100%;padding:16px;margin-bottom:10px;border-radius:18px;border:1px solid var(--line-2);background:rgba(255,255,255,.035);cursor:pointer;transition:transform .15s}
+.imp-big:active{transform:scale(.98)}
+.imp-big .ic{grid-row:1/3;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.16);color:rgb(var(--accent-rgb));font-size:19px}
+.imp-big b{font-size:15.5px}.imp-big span:last-child{font-size:12.5px;color:var(--text-3)}
+label.imp-big:first-of-type{border-color:rgba(var(--accent-rgb),.55);box-shadow:0 0 30px -10px rgba(var(--accent-rgb),.6)}
+#imp-paste textarea{width:100%;box-sizing:border-box;margin:4px 0 10px;font:inherit;resize:vertical}
+.imp-msg{min-height:20px;margin:10px 0;font-size:13.5px;color:var(--text-2)}
+.imp-safe{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:var(--text-3);margin-top:6px}
+.imp-safe i{flex:none;margin-top:6px;width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 10px var(--good)}
+.imp-it{border:1px solid var(--line-2);border-radius:18px;padding:12px 14px;margin-bottom:10px;background:rgba(255,255,255,.025);transition:opacity .2s}
+.imp-it.off{opacity:.5}.imp-it.off .imp-g{display:none}
+.imp-h{display:flex;gap:12px;align-items:center}
+.imp-t{flex:1;min-width:0}.imp-t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.imp-t span{font-size:12px;color:var(--text-3)}
+.imp-t em{font-style:normal;color:var(--warn)}.imp-t em.ny{color:rgb(var(--accent-rgb))}
+.imp-a{font-variant-numeric:tabular-nums;white-space:nowrap}
+.imp-g{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-top:12px}
+.imp-g label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--text-3);min-width:0}
+.imp-g .w2{grid-column:1/-1}
+.imp-g .inp{width:100%;box-sizing:border-box;min-width:0}
+.imp-hint{font-size:12px;color:var(--text-3)}
+.imp-foot{position:sticky;bottom:-22px;display:flex;gap:10px;justify-content:flex-end;padding:12px 0 4px;background:linear-gradient(180deg,transparent,#0a0f19 30%)}
+.imp-foot .btn{padding:12px 18px;font-size:14px}
+.imp-done{text-align:center;padding:20px 6px}.imp-done .big{font-size:44px;color:var(--good)}.imp-done p{color:var(--text-2)}
 .sheet{position:fixed;inset:0;z-index:85;pointer-events:none}
 .sheet .sb{position:absolute;inset:0;background:rgba(2,4,8,.6);opacity:0;transition:opacity .35s}
 .sheet .si{position:absolute;left:8px;right:8px;bottom:calc(8px + var(--sab));background:linear-gradient(180deg,#151c2c,#0b101a);border:1px solid var(--line-2);border-radius:28px;padding:8px 14px 14px;transform:translateY(calc(100% + 40px));transition:transform .45s var(--ease);box-shadow:0 -20px 70px rgba(0,0,0,.6)}
@@ -356,6 +388,51 @@ body.noanim .beam::after{animation:none;opacity:.35}
 /* ---------- mobil ---------- */
 @media (max-width:760px){
   html{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .mgear{display:grid}
+  .imp{left:0;top:auto;bottom:0;width:100vw;max-height:calc(100vh - var(--sat) - 10px);border-radius:26px 26px 0 0;transform:translateY(100%);border-bottom:0}
+  .imp.on{transform:none}
+  .imp .db{padding-bottom:calc(24px + var(--sab))}
+  .imp-foot{bottom:calc(-24px - var(--sab));padding-bottom:calc(8px + var(--sab))}
+  .imp-foot .btn{flex:1;text-align:center}
+  .imp-open{width:100%;text-align:center;margin:10px 0 0;padding:12px}
+  .msub{display:flex;position:sticky;top:var(--toph,92px);z-index:40;width:100%;margin:0 0 14px;background:rgba(10,14,24,.97);border-color:var(--line-2);box-shadow:0 8px 24px rgba(5,7,13,.7)}
+  .msub button{flex:1 1 0;text-align:center;padding:8px 6px;font-size:13px}
+  .mob .poff.poff.poff{display:none!important}
+  #afkast>.subhead,#overblik .g21>.card:nth-child(2),#overblik .g2>.card:nth-child(2){display:none}
+  #overblik .g2{grid-template-columns:minmax(0,1fr)}
+  .insights{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin:0 -12px;padding:2px 12px 8px;scrollbar-width:none;scroll-padding:0 12px}
+  .insights::-webkit-scrollbar{display:none}
+  .insights>.ins{flex:0 0 84%;scroll-snap-align:start;margin:0}
+  #ov-ins-wrap .row .hint{display:none}
+  .grid.g4:not(:has(>.hero)),.grid.g5{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin-left:-12px;margin-right:-12px;padding:2px 12px 8px;scrollbar-width:none;scroll-padding:0 12px}
+  .grid.g4:not(:has(>.hero))::-webkit-scrollbar,.grid.g5::-webkit-scrollbar{display:none}
+  .grid.g4:not(:has(>.hero))>*,.grid.g5>*{flex:0 0 calc(50% - 22px);scroll-snap-align:start;min-width:0}
+  .scroll:has(>#t-pos){display:none}
+  .mlist{display:block}
+  .msort{display:flex;gap:6px;margin:4px 0 6px}
+  .msort button{all:unset;cursor:pointer;padding:6px 13px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--text-2);border:1px solid var(--line)}
+  .msort button.on{color:var(--text);background:rgba(var(--accent-rgb),.16);border-color:rgba(var(--accent-rgb),.5)}
+  .mrow{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:12px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+  .mrow:last-child{border-bottom:0}
+  .mrow:active{background:rgba(255,255,255,.03)}
+  .mrow .logo-s{flex:none;width:38px;height:38px;border-radius:12px;font-size:12.5px}
+  .mrow .mn{flex:1;min-width:0}
+  .mrow .mn b{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mrow .mn span{font-size:12px;color:var(--text-3)}
+  .mrow .mn i{font-style:normal}
+  .mrow .mv{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+  .mrow .mv b{font-size:14.5px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pill{font-size:12px;font-weight:650;padding:2px 8px;border-radius:8px;font-variant-numeric:tabular-nums;background:rgba(255,255,255,.06)}
+  .pill.pos{background:rgba(47,191,113,.14)}.pill.neg{background:rgba(235,98,99,.14)}
+  .mclip tbody tr:nth-child(n+9){display:none}
+  .mmore{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;cursor:pointer;margin-top:10px;padding:11px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:13.5px;font-weight:600;color:rgb(var(--accent-rgb))}
+  .hint,.shead .sub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .hint.open,.shead .sub.open{-webkit-line-clamp:unset;display:block}
+  #nav{transition:padding .3s var(--ease),left .35s var(--ease),right .35s var(--ease)}
+  #nav button{transition:padding .3s var(--ease),font-size .2s}
+  #nav.mini{left:18%;right:18%;padding:4px}
+  #nav.mini button{font-size:0;padding:6px 2px;gap:0}
+  #nav.mini .thumb{top:4px;bottom:4px}
   .top,.top.stuck{backdrop-filter:none;-webkit-backdrop-filter:none;background:#070a12;padding-top:var(--sat);border-bottom:1px solid var(--line)}
   .top .in{gap:8px;padding:8px 14px}
   .brand{margin-right:auto;gap:10px}
@@ -365,7 +442,6 @@ body.noanim .beam::after{animation:none;opacity:.35}
   .tape{height:28px}
   .tape span{font-size:12px}
   .iconbtn{width:38px;height:38px}
-  #nav .more-btn{display:flex}
   #nav .mx{display:none}
   #nav .nl{display:none}#nav .ns{display:inline}
   #nav{display:flex;overflow:visible}
@@ -435,14 +511,15 @@ body.noanim .beam::after{animation:none;opacity:.35}
     <button data-ic="▦" data-s="beholdning">Beholdning</button>
     <button data-ic="↗" data-s="afkast" data-l="Afkast og risiko"><span class="nl">Afkast og risiko</span><span class="ns">Afkast</span></button>
     <button data-ic="◉" data-s="analyse">Signaler</button>
-    <button data-ic="%" data-s="skat" class="mx">Skat</button>
+    <button data-ic="%" data-s="skat">Skat</button>
     <button data-ic="◈" data-s="udbytte" class="mx">Udbytte</button>
     <button data-ic="⇄" data-s="handler" class="mx">Handler</button>
     <button data-ic="⚙︎" data-s="admin" class="mx">Admin</button>
-    <button data-ic="•••" data-s="mere" class="more-btn" aria-label="Flere faner">Mere</button>
   </nav>
   <span class="live" id="live" title="Tidspunkt for seneste opdatering"><i></i><span id="live-t"></span></span>
   <button class="iconbtn" id="cmdBtn" title="Søg (Ctrl+K)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+  <button class="iconbtn mgear" id="addBtn" title="Tilføj handler fra screenshot"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="iconbtn mgear" id="gearBtn" title="Indstillinger"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   <button class="iconbtn" id="privBtn" title="Skjul beløb"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
 </div><div class="tape" id="tape"><div class="tape-in" id="tape-in"></div></div></div>
 
@@ -518,6 +595,7 @@ body.noanim .beam::after{animation:none;opacity:.35}
       <div class="fchips" id="bh-filters"></div>
     </div>
     <div class="scroll"><table id="t-pos"></table></div>
+    <div class="mlist" id="bh-mlist"></div>
   </div>
 </section>
 
@@ -1022,6 +1100,7 @@ function renderBeholdning() {
     {k: 'vaerdi', l: 'Værdi', r: 1}, {k: 'vaegt', l: 'Andel', r: 1}, {k: 'kostpris', l: 'Kostpris', r: 1}, {k: 'urealiseret', l: 'Urealiseret', r: 1},
     {k: 'urealiseret_pct', l: '%', r: 1}, {k: 'dag_pct', l: 'I dag', r: 1}, {k: 'pp', l: PERIODS.find(x => x[0] === p)[1], r: 1, v: r => r.per && r.per.pct}, {k: 'sp', l: 'Udvikling', v: r => r.per && r.per.pct}];
   const mw = Math.max(...vis.map(r => r.vaegt || 0), .01);
+  mobList(vis);
   sortable($('t-pos'), vis, cols, r => `<tr class="click" data-i="${r.i}">
     <td><div class="cellname">${logo(r.navn)}<div><div class="name">${esc(r.navn)}${r.ukendt_kostpris ? ' <span class="tag" style="color:#ecd39f">mangler kostpris</span>' : ''}</div><div class="tick">${esc(r.symbol || r.isin)} · ${esc(r.sektor || '')}</div></div></div></td>
     <td><span class="tag ${r.depot_type === 'ask' ? 'ask' : ''}">${r.depot_type === 'ask' ? 'ASK' : 'Frit'}</span>${r.klasse === 'lager' ? ' <span class="tag lager">lager</span>' : ''}</td>
@@ -1444,7 +1523,7 @@ function renderOvNews() {
   own.forEach(x => (x.nw.items || []).forEach(n => { if (n.vaegt >= 1 && !seen.has(n.titel)) { seen.add(n.titel); items.push({n, q: x.q}); } }));
   items.sort((a, c) => c.n.tid.localeCompare(a.n.tid));
   html('ov-news-hint', `${items.length} overskrifter de seneste 30 dage, kun nyheder der handler om selskabet. Farven viser tonen.`);
-  html('ov-feed', items.slice(0, 14).map(x => newsItem(x.n, x.q.symbol)).join('') || '<div class="empty">Ingen nyheder</div>');
+  html('ov-feed', items.slice(0, innerWidth <= 760 ? 5 : 14).map(x => newsItem(x.n, x.q.symbol)).join('') || '<div class="empty">Ingen nyheder</div>');
   // roterende overskrifter: de stærkeste fra de seneste 3 dage
   const recent = items.filter(x => Date.now() - new Date(x.n.tid) < 3 * 864e5).sort((a, c) => Math.abs(c.n.score) - Math.abs(a.n.score)).slice(0, 6);
   const rot = recent.length ? recent : items.slice(0, 6);
@@ -1544,6 +1623,7 @@ function ckSource() {
   const own = P.map((q, i) => ({g: 'Mine beholdninger', t: q.navn, s: (q.symbol || '') + ' · ' + q.depot_navn, k: pct(q.dag_pct, true, 2), run: () => openDrawer(i)}));
   const wat = (AN.overvaagning || []).map(w => ({g: 'Overvågning', t: w.navn, s: w.symbol, k: 'Signaler', run: () => { if (cur !== 'analyse') go('analyse'); setTimeout(() => openSignal(anRows.findIndex(r => !r.own && r.symbol === w.symbol)), 80); }}));
   const act = [{g: 'Handlinger', t: ST.priv ? 'Vis beløb' : 'Skjul beløb', k: 'Privat', run: () => $('privBtn').click()},
+    {g: 'Handlinger', t: 'Tilføj handler fra screenshot', k: 'Ny', run: () => impOpen()},
     {g: 'Handlinger', t: ST.anim ? 'Slå animationer fra' : 'Slå animationer til', k: 'Admin', run: () => { ST.anim = !ST.anim; changed(ST.anim ? 'Animationer til' : 'Animationer fra'); }},
     {g: 'Handlinger', t: 'Seneste nyheder', k: 'Analyse', run: () => { go('analyse', true); setTimeout(() => { const f = $('an-feed'); if (f) f.closest('.card').scrollIntoView({behavior: 'smooth', block: 'start'}); }, 120); }}];
   if (window.APP) act.push({g: 'Handlinger', t: 'Upload nye Nordnet-filer', k: 'Opsætning', run: () => { location.href = '/opsaetning'; }}, {g: 'Handlinger', t: 'Hent nye kurser nu', k: 'Opdatér', run: () => $('a-app-byg').click()});
@@ -1983,16 +2063,16 @@ function go(t, noScroll) {
 function goNow(t, noScroll) {
   cur = t; fxTab(t);
   document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === t));
-  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.s === t || (b.dataset.s === 'mere' && MORE_TABS.includes(t)))); moveNav(); closeMore();
+  const nt = navOf(t); document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.s === nt)); moveNav();
   document.querySelectorAll('#' + t + ' .pbar').forEach(el => seg(el, PERIODS, per[el.dataset.tab], v => { per[el.dataset.tab] = v; render(el.dataset.tab); }));
-  render(t); try { if (location.protocol !== 'about:' && history.replaceState) history.replaceState(null, '', '#' + t); } catch (e) { /* forhåndsvisning i sandkasse */ }
+  render(t); onTab(t); try { if (location.protocol !== 'about:' && history.replaceState) history.replaceState(null, '', '#' + t); } catch (e) { /* forhåndsvisning i sandkasse */ }
   if (!noScroll) window.scrollTo({top: 0, behavior: ST.anim ? 'smooth' : 'auto'});
 }
 function updateMini() { html('mini', `${kr(D.total.vaerdi)} <span class="${cls(D.total.dag)}">${pct(D.total.dag / Math.max(1, D.total.vaerdi - D.total.dag), true, 2)}</span>`); }
 
 /* ==================== start ==================== */
 applyLook(); updateMini();
-$('nav').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.s === 'mere') return openMore(); go(b.dataset.s); };
+$('nav').onclick = e => { const b = e.target.closest('button'); if (!b) return; go(mobStart(b.dataset.s)); };
 document.querySelectorAll('[data-go]').forEach(el => el.onclick = () => go(el.dataset.go));
 $('privBtn').onclick = () => { ST.priv = !ST.priv; changed(ST.priv ? 'Beløb skjult' : 'Beløb vist'); };
 $('scrim').onclick = closeDrawer;
@@ -2009,6 +2089,336 @@ html('foot', `Kun til læsning: værktøjet kan ikke handle eller flytte penge. 
 let startTab = 'overblik'; try { startTab = (location.hash || '#overblik').slice(1); } catch (e) {}
 go(startTab, true);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveNav);
+
+/* ==================== mobil: enklere visning med underfaner ==================== */
+// Fem faste faner i bunden. Udbytte og Handler ligger som underfaner, Admin bag tandhjulet.
+function isMob() { return matchMedia('(max-width: 760px)').matches; }
+function navOf(t) { return isMob() ? ({handler: 'beholdning', udbytte: 'afkast', admin: ''}[t] ?? t) : t; }
+function mobStart(t) { return t; }
+var MSUB = {
+  beholdning: [['beholdning', 'liste', 'Aktier'], ['beholdning', 'kort', 'Kort'], ['beholdning', 'fordeling', 'Fordeling'], ['handler', '', 'Handler']],
+  afkast: [['afkast', 'afkast', 'Afkast'], ['afkast', 'risiko', 'Risiko'], ['udbytte', '', 'Udbytte']],
+  analyse: [['analyse', 'signaler', 'Signaler'], ['analyse', 'nyheder', 'Nyheder']],
+  skat: [['skat', 'aar', 'I år'], ['skat', 'historik', 'Historik']],
+};
+// Hvilke blokke (børn af sektionen efter overskriften) hører til hvilken underfane
+var MPANES = {
+  beholdning: {liste: [0, 3], kort: [1], fordeling: [2]},
+  afkast: {afkast: [0, 1, 2, 7], risiko: [3, 4, 5, 6]},
+  analyse: {signaler: [0, 1, 4, 5], nyheder: [2, 3]},
+  skat: {aar: [0, 2, 3], historik: [1, 4, 5]},
+};
+var mPane = {beholdning: 'liste', afkast: 'afkast', analyse: 'signaler', skat: 'aar'};
+var mSort = 'vaerdi', mReady = false;
+
+function blocksOf(sec) { return [...sec.children].filter(el => !el.classList.contains('shead') && !el.classList.contains('msub')); }
+function applyPanes(t) {
+  const sec = $(t); if (!sec) return;
+  const map = MPANES[t], cur0 = mPane[t];
+  blocksOf(sec).forEach((el, i) => {
+    let pane = null; if (map) for (const k in map) if (map[k].includes(i)) pane = k;
+    el.classList.toggle('poff', !!(isMob() && map && pane && pane !== cur0));
+  });
+}
+function subOf(t) { return MSUB[t] ? t : ({handler: 'beholdning', udbytte: 'afkast'})[t]; }
+function paintSub(t) {
+  const g = subOf(t); const el = $(t) && $(t).querySelector('.msub'); if (!el || !g) return;
+  el.innerHTML = '<div class="thumb"></div>' + MSUB[g].map(([tt, pp, l]) =>
+    `<button data-t="${tt}" data-p="${pp}" class="${tt === t && (!pp || mPane[tt] === pp) ? 'on' : ''}">${l}</button>`).join('');
+  requestAnimationFrame(() => { const on = el.querySelector('.on'), th = el.querySelector('.thumb'); if (on && th) { th.style.left = on.offsetLeft + 'px'; th.style.width = on.offsetWidth + 'px'; } });
+}
+function resizeCharts() { requestAnimationFrame(() => Object.values(charts).forEach(c => { try { c.resize(); } catch (e) {} })); }
+function onTab(t) {
+  if (!mReady) return;
+  applyPanes(t); paintSub(t); resizeCharts();
+}
+
+function mobList(vis) {
+  const el = $('bh-mlist'); if (!el) return;
+  const key = {vaerdi: r => r.vaerdi, dag: r => r.dag_pct || 0, afkast: r => r.urealiseret_pct || 0}[mSort || 'vaerdi'];
+  const rows = vis.slice().sort((a, b) => key(b) - key(a));
+  el.innerHTML = `<div class="msort">${[['vaerdi', 'Største'], ['dag', 'I dag'], ['afkast', 'Afkast']].map(([k, l]) => `<button data-k="${k}" class="${k === mSort ? 'on' : ''}">${l}</button>`).join('')}</div>` +
+    rows.map(r => `<button class="mrow" data-i="${r.i}">${logo(r.navn)}<div class="mn"><b>${esc(r.navn)}</b><span>${r.depot_type === 'ask' ? 'ASK' : 'Frit'} · ${num(r.antal, r.antal % 1 ? 2 : 0)} stk. · <i class="${cls(r.urealiseret)}">${pct(r.urealiseret_pct, true)}</i></span></div>` +
+      `<div class="mv"><b class="m">${kr(r.vaerdi)}</b><span class="pill ${cls(r.dag_pct)}">${pct(r.dag_pct, true, 2)}</span></div></button>`).join('');
+  el.onclick = e => { const s = e.target.closest('.msort button'); if (s) { mSort = s.dataset.k; mobList(vis); return; }
+    const r = e.target.closest('.mrow'); if (r) openDrawer(+r.dataset.i); };
+}
+
+(function mobileInit() {
+  if (!isMob()) return;
+  document.body.classList.add('mob');
+  // KPI'er fra første række på Overblik flyttes ind i karussellen ved siden af
+  const ov = $('overblik'); const g1 = ov && ov.querySelector('.grid.g4'), g2 = g1 && g1.nextElementSibling;
+  if (g1 && g2 && g2.classList.contains('g4')) [...g1.querySelectorAll('.card:not(.hero)')].reverse().forEach(c => g2.prepend(c));
+  // underfaner under overskriften
+  ['beholdning', 'afkast', 'analyse', 'skat', 'handler', 'udbytte'].forEach(t => {
+    const sec = $(t); if (!sec) return; const sh = sec.querySelector('.shead');
+    const el = document.createElement('div'); el.className = 'msub seg'; sh.after(el);
+    el.onclick = e => { const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.p) mPane[b.dataset.t] = b.dataset.p;
+      if (b.dataset.t !== cur) go(b.dataset.t); else { onTab(cur); }
+      window.scrollTo({top: 0, behavior: 'instant'}); };
+  });
+  // lange tabeller: vis de første rækker og en knap til resten
+  ['t-sig', 't-div', 't-trades', 't-real', 't-loss', 't-plan'].forEach(id => {
+    const tb = $(id); if (!tb) return; const w = tb.closest('.scroll'); w.classList.add('mclip');
+    const b = document.createElement('button'); b.className = 'mmore'; b.textContent = 'Vis alle';
+    b.onclick = () => { const o = w.classList.toggle('mclip'); b.textContent = o ? 'Vis alle' : 'Vis færre'; }; w.after(b);
+  });
+  // "Alle nyheder" fra forsiden
+  const feed = $('ov-feed'); if (feed) { const b = document.createElement('button'); b.className = 'mmore'; b.textContent = 'Alle nyheder';
+    b.onclick = () => { mPane.analyse = 'nyheder'; go('analyse'); }; feed.after(b); }
+  // forklarende tekster: to linjer, tryk for at læse resten
+  document.addEventListener('click', e => { const h = e.target.closest('.hint,.shead .sub'); if (h) h.classList.toggle('open'); });
+  $('gearBtn').onclick = () => go('admin');
+  $('addBtn').onclick = () => impOpen();
+  // højden på topbjælken til klæbende underfaner
+  const top = $('top'); const setH = () => document.documentElement.style.setProperty('--toph', top.offsetHeight + 'px');
+  setH(); addEventListener('resize', setH);
+  // bundmenuen bliver mindre, når du scroller ned, og vokser igen, når du scroller op
+  let ly = scrollY; const nav = $('nav'); nav.addEventListener('transitionend', e => { if (e.target === nav) moveNav(); });
+  addEventListener('scroll', () => { const y = scrollY; if (y > ly + 8 && y > 160) nav.classList.add('mini'); else if (y < ly - 8 || y < 60) nav.classList.remove('mini'); ly = y; }, {passive: true});
+  mReady = true; onTab(cur); render(cur);
+})();
+
+/* ==================== tilføj handler fra screenshot ==================== */
+// Billedet læses på enheden (Tesseract OCR). Kun de rækker, du godkender, gemmes som en
+// lille CSV i data/manuelle, og de udgår af sig selv, når de dukker op i en Nordnet-eksport.
+var IMP = {items: [], ref: null, busy: false};
+var IMP_TYPES = [['udbytteskat', 'UDBYTTESKAT', 'Udbytteskat'], ['udbytte', 'UDBYTTE', 'Udbytte'], ['købt', 'KØBT', 'Køb'], ['solgt', 'SOLGT', 'Salg'],
+  ['indbetaling', 'INDBETALING', 'Indbetaling'], ['hævning', 'HÆVNING', 'Hævning']];
+var IMP_AMT = /(-?\d{1,3}(?:[.\u00a0 ]\d{3})*,\d{2})\s*DKK\b/;
+var MONTHS_DA = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+
+function dkNum(s) { const v = parseFloat(String(s).replace(/[\s\u00a0.]/g, '').replace(',', '.')); return isFinite(v) ? v : null; }
+function isoDate(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function normName(s) { return String(s || '').toLowerCase().replace(/[…]|\.\.\.$/g, '').replace(/[^a-z0-9æøå]/g, ''); }
+function impCatalogue() {
+  const out = [], seen = new Set();
+  const add = (key, navn, depot, held) => { const k = depot + '|' + key; if (seen.has(k)) return; seen.add(k);
+    out.push({key, navn, depot, held, n: normName(navn), isin: /^[A-Z]{2}[A-Z0-9]{9}\d$/.test(key) ? key : ''}); };
+  P.forEach(q => add(q.key || q.isin, q.navn, q.depot, true));
+  (D.handler || []).forEach(h => add(h.key, h.navn, h.depot, false));
+  (D.udbytte || []).forEach(u => add(u.key, u.navn, u.depot, false));
+  return out;
+}
+function impMatch(name, cat) {
+  const n = normName(name); if (n.length < 2) return null;
+  const score = c => c.n === n ? 3 : (c.n.startsWith(n) && n.length >= 4) || (n.startsWith(c.n) && c.n.length >= 4) ? 2 : 0;
+  let best = null, bs = 0;
+  cat.forEach(c => { const s = score(c) + (c.held ? .5 : 0); if (score(c) && s > bs) { bs = s; best = c; } });
+  return best;
+}
+function impDateHeader(line, ref) {
+  const l = line.toLowerCase().replace(/[^a-z0-9æøå .\/-]/g, '').trim();
+  const d = new Date(ref);
+  if (/^i dag$/.test(l)) return d;
+  if (/^i går$/.test(l)) { d.setDate(d.getDate() - 1); return d; }
+  let m = l.match(/^(\d{1,2}) dage? siden$/); if (m) { d.setDate(d.getDate() - +m[1]); return d; }
+  m = l.match(/^(\d{1,2})\.? ?(jan|feb|mar|apr|maj|jun|jul|aug|sep|okt|nov|dec)[a-z]*\.?(?: (\d{4}))?$/);
+  if (m) { const r = new Date(m[3] ? +m[3] : ref.getFullYear(), MONTHS_DA.indexOf(m[2]), +m[1]); if (!m[3] && r > ref) r.setFullYear(r.getFullYear() - 1); return r; }
+  m = l.match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})$/);
+  if (m) return new Date(m[3].length === 2 ? 2000 + +m[3] : +m[3], +m[2] - 1, +m[1]);
+  return null;
+}
+function impTypeOf(line) {
+  const l = line.toLowerCase();
+  for (const t of IMP_TYPES) if (new RegExp('(^|\\s)' + t[0] + '(\\s|$)').test(l)) return t;
+  return null;
+}
+// Fortolk teksten fra Nordnets "Ordrer og transaktioner" (OCR eller kopieret tekst fra et billede)
+function parseNordnet(text, ref, cat) {
+  const lines = String(text).split(/\r?\n/).map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const dateAt = []; let cur = ref;
+  lines.forEach((l, i) => { const d = impDateHeader(l, ref); if (d) cur = d; dateAt[i] = cur; });
+  const used = new Set(), items = [];
+  const isOwner = l => /^[A-ZÆØÅ][\wæøå-]+, [A-ZÆØÅ][\wæøå -]+$/.test(l);
+  const nameLike = l => /[A-Za-zÆØÅæøå]{2,}/.test(l) && !impTypeOf(l) && !isOwner(l) && !/^(antal|kurs|antal kurs|ordrer|transaktioner|i dag|i går)$/i.test(l) && !impDateHeader(l, ref) && !/ordrer og transaktioner/i.test(l);
+  lines.forEach((l, i) => {
+    const t = impTypeOf(l); if (!t) return;
+    // beløb i DKK tæt på typen
+    let ai = -1;
+    for (const o of [-1, 0, 1, -2, 2, 3, 4]) { const j = i + o; if (j >= 0 && j < lines.length && !used.has(j) && IMP_AMT.test(lines[j])) { ai = j; break; } }
+    let amount = null, name = '';
+    if (ai >= 0) { used.add(ai); const m = lines[ai].match(IMP_AMT); amount = dkNum(m[1]); name = lines[ai].slice(0, m.index).trim(); }
+    if (!nameLike(name)) { name = ''; for (let j = i - 1; j >= Math.max(0, i - 3); j--) if (nameLike(lines[j]) && !IMP_AMT.test(lines[j])) { name = lines[j]; break; } }
+    // antal og kurs efter "Antal"
+    let k = -1; for (let j = i; j < Math.min(lines.length, i + 5); j++) if (/\bantal\b/i.test(lines[j])) { k = j; break; }
+    const toks = [];
+    if (k >= 0) for (let j = k; j < Math.min(lines.length, k + 5); j++) {
+      if (j > k && (IMP_AMT.test(lines[j]) || impTypeOf(lines[j]) || impDateHeader(lines[j], ref))) break;
+      lines[j].replace(/\b(antal|kurs)\b/gi, ' ').split(' ').filter(Boolean).forEach(x => toks.push(x));
+    }
+    let antal = null, kurs = null, valuta = '';
+    const ci = toks.findIndex(x => /^[A-Z]{3}$/.test(x)); if (ci >= 0) { valuta = toks[ci]; toks.splice(ci, 1); }
+    if (toks.length >= 2) { antal = dkNum(toks[0]); kurs = dkNum(toks[1]); } else if (toks.length === 1) { if (valuta) kurs = dkNum(toks[0]); else antal = dkNum(toks[0]); }
+    if (kurs == null) for (let j = i; j < Math.min(lines.length, i + 9); j++) if (/^kurs$/i.test(lines[j]) && lines[j + 1]) {
+      const m2 = lines[j + 1].match(/^(-?[\d.,]+)\s*([A-Z]{3})?$/); if (m2) { kurs = dkNum(m2[1]); valuta = valuta || m2[2] || ''; } break; }
+    // støj fra logoer foran navnet ("e Tesla", "AM Amgen")
+    const parts = name.replace(/\s*(…|\.\.\.)$/, '').split(' ');
+    let match = null, clean = parts.join(' ');
+    for (let s = 0; s < Math.min(3, parts.length); s++) { const c = parts.slice(s).join(' '); const mm = impMatch(c, cat); if (mm) { match = mm; clean = c; break; } }
+    if (!match && parts.length > 1 && (parts[0].length <= 2 || /^[^A-Za-zÆØÅæøå]/.test(parts[0]))) clean = parts.slice(1).join(' ');
+    items.push({type: t[1], navn: match ? match.navn : clean, ocrNavn: clean, key: match ? match.key : '', isin: match ? match.isin : '', depot: match ? match.depot : '',
+      dato: isoDate(dateAt[i] || ref), antal, kurs, valuta, beloeb: amount, symbol: '', ny: !match, med: true});
+  });
+  // konto: samme som instrumentet, ellers samme som forrige række, ellers frit depot
+  const frit = Object.keys(D.depoter).find(k => D.depoter[k].type === 'frit') || Object.keys(D.depoter)[0];
+  items.forEach((it, i) => { if (!it.depot) it.depot = (items[i - 1] && items[i - 1].depot) || frit;
+    if (it.antal == null && /UDBYTTE/.test(it.type)) { const h = P.find(q => q.key === it.key && q.depot === it.depot); if (h) it.antal = h.antal; } });
+  return impMarkKnown(items);
+}
+// rækker der allerede findes i dine tal, markeres og fravælges
+function impMarkKnown(items) {
+  const near = (a, b, d) => Math.abs(new Date(a) - new Date(b)) <= d * 864e5;
+  const sameN = (a, it) => (it.key && a.key === it.key) || normName(a.navn).startsWith(normName(it.ocrNavn || it.navn).slice(0, 10));
+  items.forEach(it => {
+    let hit = false;
+    if (it.type === 'KØBT' || it.type === 'SOLGT') hit = (D.handler || []).some(h => sameN(h, it) && h.side === (it.type === 'KØBT' ? 'KØB' : 'SALG') && (it.antal == null || Math.abs(h.antal - it.antal) < 1e-6) && near(h.dato, it.dato, 4));
+    else if (it.type === 'UDBYTTE') hit = (D.udbytte || []).some(u => sameN(u, it) && Math.abs((u.beloeb || 0) - (it.beloeb || 0)) < 1 && near(u.dato, it.dato, 6));
+    else if (it.type === 'UDBYTTESKAT') hit = (D.udbytte || []).some(u => sameN(u, it) && Math.abs((u.skat || 0) + (it.beloeb || 0)) < 1 && near(u.dato, it.dato, 6));
+    it.findes = hit; if (hit) it.med = false;
+  });
+  return items;
+}
+function impCsv(items) {
+  const q = v => { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  return 'dato,depot,type,navn,isin,antal,kurs,valuta,beloeb_dkk,symbol,kilde\n' + items.map(it =>
+    [it.dato, it.depot, it.type, it.navn, it.isin, it.antal, it.kurs, it.valuta, it.beloeb, it.symbol, 'screenshot'].map(q).join(',')).join('\n') + '\n';
+}
+
+/* ---------- OCR ---------- */
+function impOcrBase() {
+  const local = window.PWA && /^https?:/.test(location.protocol);
+  return local ? {js: 'ocr/tesseract.min.js', worker: 'ocr/worker.min.js', core: 'ocr/core', lang: 'ocr/lang'}
+    : {js: 'https://cdn.jsdelivr.net/npm/tesseract.js@7/dist/tesseract.min.js', worker: 'https://cdn.jsdelivr.net/npm/tesseract.js@7/dist/worker.min.js',
+      core: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@7', lang: 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/dan@1/4.0.0_best_int'};
+}
+function impLoadOcr() {
+  if (window.Tesseract) return Promise.resolve();
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = impOcrBase().js; s.onload = res; s.onerror = () => rej(new Error('Kunne ikke hente tekstgenkendelsen. Tjek forbindelsen.')); document.head.appendChild(s); });
+}
+// mørke skærmbilleder vendes til sort tekst på hvid baggrund, hvilket OCR læser bedst
+function impPrep(file) {
+  return new Promise((res, rej) => { const img = new Image(); img.onload = () => {
+    const sc = Math.min(1, 1400 / img.width), c = document.createElement('canvas'); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+    const g = c.getContext('2d'); g.drawImage(img, 0, 0, c.width, c.height); const d = g.getImageData(0, 0, c.width, c.height), a = d.data;
+    let sum = 0; for (let i = 0; i < a.length; i += 16) sum += a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11;
+    const dark = sum / (a.length / 16) < 128;
+    for (let i = 0; i < a.length; i += 4) { let y = a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11; if (dark) y = 255 - y; y = y < 150 ? Math.max(0, y - 40) : 255; a[i] = a[i + 1] = a[i + 2] = y; }
+    g.putImageData(d, 0, 0); URL.revokeObjectURL(img.src); res(c); }; img.onerror = () => rej(new Error('Kunne ikke læse billedet')); img.src = URL.createObjectURL(file); });
+}
+async function impOcr(files, onp) {
+  await impLoadOcr(); const b = impOcrBase();
+  const w = await Tesseract.createWorker(['dan'], 1, {workerPath: b.worker, corePath: b.core, langPath: b.lang, gzip: true,
+    logger: m => { if (m.status === 'recognizing text') onp(m.progress); }});
+  let text = '';
+  try { for (let i = 0; i < files.length; i++) { onp(0, i + 1, files.length); const r = await w.recognize(await impPrep(files[i])); text += r.data.text + '\n'; } }
+  finally { await w.terminate(); }
+  return text;
+}
+
+/* ---------- visning ---------- */
+function impOpen() {
+  $('imp').classList.add('on'); $('scrim').classList.add('on'); IMP.items = []; impStep1();
+}
+function impClose() { $('imp').classList.remove('on'); if (!$('drawer').classList.contains('on')) $('scrim').classList.remove('on'); }
+function impMode() { return window.PWA && window.PWA.ghPut ? 'gh' : window.APP ? 'app' : 'fil'; }
+function impStep1(msg) {
+  html('imp-b', `<p class="imp-lead">Tag et screenshot af <b>Ordrer og transaktioner</b> i Nordnet-appen, og vælg det her. Du kan vælge flere på én gang.</p>
+    <label class="imp-big"><input type="file" id="imp-file" accept="image/*" multiple hidden><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></span><b>Vælg screenshots</b><span>Billederne læses her på enheden og sendes ikke nogen steder hen</span></label>
+    <button class="imp-big" id="imp-paste-b"><span class="ic">¶</span><b>Indsæt tekst i stedet</b><span>Hold fingeren på teksten i et billede, kopiér og sæt ind</span></button>
+    <div id="imp-paste" style="display:none"><textarea class="inp" id="imp-txt" rows="7" placeholder="Indsæt teksten fra Nordnet her"></textarea><button class="btn pri" id="imp-txt-go">Læs teksten</button></div>
+    <div class="imp-msg ${msg ? 'err' : ''}" id="imp-msg">${msg || ''}</div>
+    <div class="imp-safe"><i></i>Appen kan ikke handle eller flytte penge. Den gemmer kun de rækker, du godkender, ${impMode() === 'gh' ? 'i dit private data-repo på GitHub' : impMode() === 'app' ? 'i din mappe på computeren' : 'som en fil, du selv lægger i mappen'}.</div>`);
+  $('imp-file').onchange = async e => { const f = [...e.target.files]; if (!f.length) return; IMP.ref = new Date(Math.max(...f.map(x => x.lastModified || Date.now())));
+    html('imp-msg', 'Henter tekstgenkendelse …');
+    try { const t = await impOcr(f, (p, i, n) => html('imp-msg', n ? `Læser billede ${i} af ${n} …` : `Læser … ${Math.round(p * 100)} %`)); impParse(t); }
+    catch (err) { impStep1(err.message); } };
+  $('imp-paste-b').onclick = () => { $('imp-paste').style.display = ''; $('imp-txt').focus(); };
+  $('imp-txt-go').onclick = () => { IMP.ref = new Date(); impParse($('imp-txt').value); };
+}
+function impParse(text) {
+  IMP.text = text; IMP.items = parseNordnet(text, IMP.ref || new Date(), impCatalogue());
+  if (!IMP.items.length) return impStep1('Fandt ingen transaktioner i teksten. Prøv et skarpere screenshot af listen "Transaktioner".');
+  impStep2();
+}
+function impStep2() {
+  const deps = Object.entries(D.depoter);
+  const n = IMP.items.filter(x => x.med).length;
+  html('imp-b', `<p class="imp-lead">Jeg fandt ${IMP.items.length} ${IMP.items.length === 1 ? 'række' : 'rækker'}. Tjek dem, og ret hvis noget er læst forkert.</p>` +
+    IMP.items.map((it, i) => `<div class="imp-it ${it.med ? '' : 'off'}" data-i="${i}">
+      <div class="imp-h"><label class="sw sm"><input type="checkbox" data-f="med" ${it.med ? 'checked' : ''}><i></i></label>
+        <div class="imp-t"><b>${esc(it.navn || 'Ukendt')}</b><span>${IMP_TYPES.find(t => t[1] === it.type)[2]} · ${esc(it.dato)}${it.findes ? ' · <em>findes allerede</em>' : it.ny ? ' · <em class="ny">nyt papir</em>' : ''}</span></div>
+        <b class="imp-a ${cls(it.beloeb)}">${it.beloeb == null ? '?' : kr(it.beloeb, true)}</b></div>
+      <div class="imp-g">
+        <label>Type<select class="inp" data-f="type">${IMP_TYPES.map(t => `<option value="${t[1]}" ${t[1] === it.type ? 'selected' : ''}>${t[2]}</option>`).join('')}</select></label>
+        <label>Dato<input class="inp" type="date" data-f="dato" value="${esc(it.dato)}"></label>
+        <label class="w2">Papir<input class="inp" data-f="navn" value="${esc(it.navn)}" list="imp-names"></label>
+        <label>Konto<select class="inp" data-f="depot">${deps.map(([k, d]) => `<option value="${k}" ${k === it.depot ? 'selected' : ''}>${esc(d.navn)}</option>`).join('')}</select></label>
+        <label>Beløb i kr.<input class="inp" inputmode="decimal" data-f="beloeb" value="${it.beloeb == null ? '' : String(it.beloeb).replace('.', ',')}"></label>
+        <label>Antal<input class="inp" inputmode="decimal" data-f="antal" value="${it.antal == null ? '' : String(it.antal).replace('.', ',')}"></label>
+        <label>Kurs${it.valuta ? ' (' + esc(it.valuta) + ')' : ''}<input class="inp" inputmode="decimal" data-f="kurs" value="${it.kurs == null ? '' : String(it.kurs).replace('.', ',')}"></label>
+        ${it.ny && /KØBT|SOLGT/.test(it.type) ? `<label>ISIN (valgfri)<input class="inp" data-f="isin" value="${esc(it.isin)}" autocapitalize="characters" placeholder="fx IE00B3WJKG14"></label>
+        <label>Yahoo-symbol (valgfri)<input class="inp" data-f="symbol" value="${esc(it.symbol)}" autocapitalize="characters" placeholder="fx QDVE.DE"></label>
+        <div class="imp-hint w2">Nyt papir: med ISIN og symbol kan appen hente kursen. Begge står på papirets side hos Nordnet og Yahoo Finance.</div>` : ''}
+      </div></div>`).join('') +
+    `<datalist id="imp-names">${[...new Set(impCatalogue().map(c => c.navn))].map(v => `<option value="${esc(v)}">`).join('')}</datalist>
+    <div class="imp-msg" id="imp-msg"></div>
+    <div class="imp-foot"><button class="btn" id="imp-back">Tilbage</button><button class="btn pri" id="imp-save" ${n ? '' : 'disabled'}>Gem ${n} ${n === 1 ? 'række' : 'rækker'}</button></div>`);
+  $('imp-b').oninput = $('imp-b').onchange = e => { const el = e.target.closest('[data-f]'); if (!el) return; const it = IMP.items[+el.closest('.imp-it').dataset.i], f = el.dataset.f;
+    if (f === 'med') { it.med = el.checked; el.closest('.imp-it').classList.toggle('off', !it.med); const k = IMP.items.filter(x => x.med).length; $('imp-save').disabled = !k; $('imp-save').textContent = `Gem ${k} ${k === 1 ? 'række' : 'rækker'}`; return; }
+    if (['beloeb', 'antal', 'kurs'].includes(f)) it[f] = dkNum(el.value); else it[f] = el.value.trim();
+    if (f === 'navn' && e.type === 'change') { const m = impMatch(it.navn, impCatalogue()); if (m) { it.key = m.key; it.isin = m.isin; it.depot = m.depot; it.ny = false; } else { it.ny = true; it.key = ''; } impStep2(); }
+    if (f === 'type' && e.type === 'change') impStep2(); };
+  $('imp-back').onclick = () => impStep1();
+  $('imp-save').onclick = impSave;
+}
+async function impSave() {
+  const sel = IMP.items.filter(x => x.med);
+  const bad = sel.find(x => !x.navn || x.beloeb == null || !x.dato || (/KØBT|SOLGT/.test(x.type) && !(x.antal > 0)));
+  if (bad) { html('imp-msg', `<span class="neg">Mangler oplysninger for ${esc(bad.navn || 'en række')}: navn, beløb, dato og antal skal udfyldes.</span>`); return; }
+  sel.forEach(x => { if (x.isin) x.isin = x.isin.toUpperCase(); if (x.symbol) x.symbol = x.symbol.toUpperCase(); });
+  const csv = impCsv(sel), mode = impMode(), btn = $('imp-save'); btn.disabled = true; btn.textContent = 'Gemmer …';
+  try {
+    if (mode === 'gh') {
+      const before = await PWA.ghLatest().catch(() => null);
+      const name = `data/manuelle/${isoDate(new Date())}-${String(Date.now()).slice(-6)}.csv`;
+      await PWA.ghPut(name, csv, `Handler fra screenshot (${sel.length} ${sel.length === 1 ? 'række' : 'rækker'})`);
+      html('imp-b', `<div class="imp-done"><div class="big">✓</div><b>Gemt i dit private repo</b><p>Tallene bliver regnet igen på GitHub. Det tager normalt 1 til 2 minutter, og appen henter dem selv.</p><div class="imp-msg" id="imp-msg">Venter på nye tal …</div><button class="btn" id="imp-x2">Luk</button></div>`);
+      $('imp-x2').onclick = impClose; impWait(before);
+    } else if (mode === 'app') {
+      const r = await fetch('/api/manuel', {method: 'POST', headers: {'X-Token': APP.token, 'Content-Type': 'text/csv'}, body: csv}).then(r => r.json());
+      if (r.fejl) throw new Error(r.fejl);
+      html('imp-b', `<div class="imp-done"><div class="big">✓</div><b>Gemt</b><p>Tallene bliver regnet igen. Siden opdaterer sig selv om lidt.</p><button class="btn" id="imp-x2">Luk</button></div>`);
+      $('imp-x2').onclick = impClose;
+    } else {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'})); a.download = `manuelle-${isoDate(new Date())}.csv`; a.click();
+      html('imp-b', `<div class="imp-done"><div class="big">↓</div><b>Filen er hentet</b><p>Læg den i mappen <b>data/manuelle</b> ved siden af dine Nordnet-filer, og byg tallene igen.</p><button class="btn" id="imp-x2">Luk</button></div>`);
+      $('imp-x2').onclick = impClose;
+    }
+  } catch (err) { btn.disabled = false; btn.textContent = 'Prøv igen'; html('imp-msg', `<span class="neg">${esc(err.message)}</span>`); }
+}
+function impWait(before) {
+  let n = 0; const tick = async () => {
+    n++; let now = null; try { now = await PWA.ghLatest(); } catch (e) {}
+    if (now && before && now !== before) { toast('Nye tal er klar'); setTimeout(() => location.reload(), 600); return; }
+    if (n > 32) { const m = $('imp-msg'); if (m) m.innerHTML = `Det tager længere end ventet. Se status under <a href="https://github.com/${esc(PWA.gh.repo)}/actions" target="_blank" rel="noopener">Actions på GitHub</a>.`; return; }
+    setTimeout(tick, 15000); };
+  setTimeout(tick, 20000);
+}
+(function impInit() {
+  const el = document.createElement('div'); el.className = 'imp'; el.id = 'imp';
+  el.innerHTML = '<div class="dh"><div><h2>Tilføj handler</h2><div class="sub">Fra et screenshot af Nordnet-appen</div></div><button class="iconbtn" id="imp-x" title="Luk">✕</button></div><div class="db" id="imp-b"></div>';
+  document.body.appendChild(el); $('imp-x').onclick = impClose;
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('imp').classList.contains('on')) impClose(); });
+  $('scrim').addEventListener('click', () => impClose());
+  // knapper: Handler-fanen, Admin og søgning
+  const btn = l => { const b = document.createElement('button'); b.className = 'btn pri imp-open'; b.innerHTML = '＋ ' + l; b.onclick = impOpen; return b; };
+  const hs = $('handler') && $('handler').querySelector('.shead'); if (hs) hs.appendChild(btn('Tilføj fra screenshot'));
+  const ac = $('a-app'); if (ac) ac.before(Object.assign(document.createElement('div'), {className: 'card mt rv in', innerHTML: '<h3>Nye handler fra Nordnet-appen</h3><div class="hint">Tag et screenshot af "Ordrer og transaktioner", så læser appen handlerne og lægger dem ind, indtil de kommer med i din næste CSV-eksport.</div>'}));
+  const ac2 = ac && ac.previousElementSibling; if (ac2) ac2.appendChild(btn('Tilføj fra screenshot'));
+})();
 </script>
 </body>
 </html>

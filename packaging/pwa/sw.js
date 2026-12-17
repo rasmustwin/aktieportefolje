@@ -6,6 +6,8 @@ self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Pr
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (u.origin !== location.origin || e.request.method !== 'GET') return;
+  // tekstgenkendelsen er stor og ændrer sig ikke: gemt kopi først
+  if (u.pathname.includes('/ocr/')) { e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(r2 => { const cp = r2.clone(); caches.open(C).then(c => c.put(e.request, cp)); return r2; }))); return; }
   // net først, så nye versioner kommer med det samme; gemt kopi uden net
   e.respondWith(fetch(e.request).then(r => { const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); return r; })
     .catch(() => caches.match(e.request).then(r => r || caches.match('index.html'))));

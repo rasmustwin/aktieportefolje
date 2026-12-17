@@ -146,7 +146,8 @@ class App:
         if not out.exists():
             return True
         t = out.stat().st_mtime
-        newest = max([p.stat().st_mtime for p in self.csv_files()] + [self.cfg_path.stat().st_mtime if self.cfg_path.exists() else 0])
+        files = self.csv_files() + sorted((self.root / "data" / "manuelle").glob("*.csv"))
+        newest = max([p.stat().st_mtime for p in files] + [self.cfg_path.stat().st_mtime if self.cfg_path.exists() else 0])
         return newest > t or time.time() - t > REBUILD_AFTER
 
     # depoter fundet i filerne
@@ -242,6 +243,28 @@ class App:
         if dest.exists() and dest.read_bytes() != body:
             dest = self.csv_dir / f"{dest.stem}-{datetime.now():%Y%m%d%H%M%S}.csv"
         dest.write_bytes(body)
+        return dest.name
+
+    def save_manual(self, body: bytes) -> str:
+        """Gem manuelle transaktioner (fx aflæst fra et screenshot) i data/manuelle."""
+        from .nordnet_csv import MANUAL_COLUMNS, read_manual
+        text = body.decode("utf-8")
+        if not text.startswith(",".join(MANUAL_COLUMNS[:9])):
+            raise ValueError("Ukendt format for manuelle transaktioner")
+        d = self.root / "data" / "manuelle"
+        d.mkdir(parents=True, exist_ok=True)
+        stem, n = f"{datetime.now():%Y-%m-%d-%H%M%S}", 1
+        dest = d / f"{stem}.csv"
+        while dest.exists():
+            n += 1
+            dest = d / f"{stem}-{n}.csv"
+        dest.write_text(text, encoding="utf-8")
+        try:
+            read_manual(dest)
+        except Exception:
+            dest.unlink()
+            raise
+        self.build_async()
         return dest.name
 
     # bygning
@@ -408,6 +431,8 @@ def make_handler(app: App):
                 if u.path == "/api/upload":
                     name = parse_qs(u.query).get("navn", ["eksport.csv"])[0]
                     return self._json({"gemt": app.save_upload(name, body)})
+                if u.path == "/api/manuel":
+                    return self._json({"gemt": app.save_manual(body)})
                 if u.path == "/api/slet":
                     name = Path(json.loads(body or b"{}").get("navn", "")).name
                     p = app.csv_dir / name

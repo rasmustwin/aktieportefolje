@@ -48,9 +48,9 @@ class Portfolio:
         self.manual_files = sorted((data / "manuelle").glob("*.csv"))
         self.df = load_exports(self.csv_files, self.manual_files)
         if "symbol" in self.df.columns:  # symboler fra manuelle posteringer (fx nye fonde)
-            for isin, sym in self.df.loc[self.df["manuel"] & self.df["isin"].astype(bool), ["isin", "symbol"]].values:
+            for isin, navn, sym in self.df.loc[self.df["manuel"], ["isin", "navn", "symbol"]].values:
                 if sym:
-                    self.cfg.symboler.setdefault(isin, sym)
+                    self.cfg.symboler.setdefault(isin or f"NAVN:{navn}", sym)
         self.led: Ledger = build_ledger(self.df, cfg.kostpris)
         self.prices = PriceStore(data / "cache", offline=offline)
         self.abis = load_abis(data)
@@ -61,6 +61,8 @@ class Portfolio:
     # ---------------- kurser ----------------
     def instrument(self, key: str, navn: str, valuta_hint: str) -> dict:
         isin = key if not key.startswith("NAVN:") else ""
+        if not isin and self.cfg.symboler.get(key):  # manuelt papir uden ISIN, men med symbol
+            return self.prices.resolve(key, navn, valuta_hint, self.cfg.symboler[key]) or {}
         m = self.prices.resolve(isin, navn, valuta_hint, self.cfg.symboler.get(isin)) if isin else None
         return m or {}
 

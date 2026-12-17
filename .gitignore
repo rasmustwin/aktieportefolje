@@ -20,3 +20,4 @@ build/
 packaging/ikon.ico
 packaging/ikon.png
 site/
+packaging/.ocr-cache/
