@@ -1,0 +1,47 @@
+name: Opdater tal
+
+# Bygger dine tal hver hverdag kl. ca. 18.30 dansk tid, og når du lægger nye Nordnet-filer ind.
+# Resultatet lægges i grenen "ud" (fil data.json), som mobil-appen henter med din læsenøgle.
+on:
+  schedule:
+    - cron: "30 17 * * 1-5"
+  push:
+    branches: [main]
+    paths: ["data/nordnet/**", "config.toml", ".github/workflows/opdater.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: opdater
+  cancel-in-progress: false
+
+jobs:
+  byg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Installér værktøjet
+        run: pip install "aktieportefolje @ git+https://github.com/rasmustwin/aktieportefolje"
+      - name: Gemte kurser
+        uses: actions/cache@v4
+        with:
+          path: data/cache
+          key: kurser-${{ github.run_id }}
+          restore-keys: kurser-
+      - name: Byg tal
+        run: portefolje json > "$RUNNER_TEMP/data.json"
+      - name: Udgiv til grenen "ud"
+        run: |
+          mkdir "$RUNNER_TEMP/ud" && cp "$RUNNER_TEMP/data.json" "$RUNNER_TEMP/ud/data.json"
+          cd "$RUNNER_TEMP/ud"
+          git init -q -b ud
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" add data.json
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -q -m "Tal $(date -u +%F)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ud
+          echo "Udgivet $(du -h data.json | cut -f1)"

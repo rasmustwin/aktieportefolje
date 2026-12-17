@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#070a12">
 <title>Aktieportefølje</title>
 <style>
 :root{
@@ -322,10 +322,58 @@ body.noanim .beam::after{animation:none;opacity:.35}
 
 .upd{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(140%);z-index:96;display:flex;gap:14px;align-items:center;padding:12px 14px 12px 18px;border-radius:16px;background:rgba(12,17,28,.96);border:1px solid var(--line-2);box-shadow:0 20px 60px rgba(0,0,0,.6);transition:transform .5s var(--ease);font-size:14px}
 .upd.on{transform:translateX(-50%)}
+.upd:not(.on){opacity:0;pointer-events:none}
 .upd::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:conic-gradient(from var(--ang),transparent 0 55%,rgba(var(--accent-rgb),.95) 75%,rgba(0,168,136,.85) 85%,transparent 95%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:beam 3.5s linear infinite}
 .live.busy i{background:var(--accent);animation:pulse 1s infinite}
 @media (max-width:1400px){.mini{display:none}}
 @media (max-width:1200px){.live{display:none}}
+
+/* ---------- mobil ---------- */
+@media (max-width:760px){
+  .top .in{gap:10px;padding:10px 14px}
+  .top{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(5,7,13,.94)}
+  .scroll table td:first-child .name{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .scroll table td:first-child .tick{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .top.stuck .mini{display:block;opacity:1;font-size:12.5px;margin-right:auto}
+  #nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));margin:0;z-index:70;background:rgba(10,14,24,.9);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid var(--line-2);border-radius:20px;padding:6px;box-shadow:0 18px 50px rgba(0,0,0,.6);scroll-snap-type:x proximity}
+  #nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 9px;min-width:56px;font-size:10.5px;font-weight:600;scroll-snap-align:center}
+  #nav button::before{content:attr(data-ic);font-size:17px;line-height:20px;opacity:.85}
+  #nav button.on::before{opacity:1;color:rgb(var(--accent-rgb))}
+  #nav .thumb{top:6px;bottom:6px}
+  .wrap{padding:14px 12px 120px}
+  .grid{gap:10px}
+  .g4,.g5{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g4>.hero,.g4>.span2{grid-column:1/-1}
+  .card{padding:14px 14px;border-radius:18px}
+  .kpi .v{font-size:21px;margin-top:4px}
+  .kpi .d{font-size:11.5px}
+  .hero{min-height:0;padding:18px}
+  .hero .v{font-size:38px}
+  .shead{margin:4px 0 12px}
+  .shead>div{min-width:0;max-width:100%}
+  .shead h2{font-size:24px}
+  .shead .seg{width:100%;justify-content:space-between}
+  .mkts{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}
+  .mkts::-webkit-scrollbar{display:none}
+  .mkt{flex:none}
+  .subhead{margin:26px 0 10px}
+  .subhead span{font-size:19px}
+  .chart.tall{height:360px}
+  .scroll table th:first-child,.scroll table td:first-child{position:sticky;left:0;z-index:1;background:#0f1522}
+  .drawer{width:100vw;border-left:0}
+  .drawer .dh{padding:14px}
+  .drawer .db{padding:12px 12px 110px}
+  .cmdk{padding-top:5vh}
+  .upd{bottom:calc(96px + env(safe-area-inset-bottom));width:calc(100vw - 24px);flex-wrap:wrap}
+  .toast{bottom:calc(96px + env(safe-area-inset-bottom))}
+  .peek{display:none}
+  .rotator{height:auto;min-height:64px}
+  .rotator a{padding:8px 12px;flex-wrap:wrap;gap:6px 8px;font-size:13px}
+  .rotator a span.t{white-space:normal;flex-basis:100%;order:3}
+  .feed{max-height:none}
+  .news .nt{font-size:13px}
+  .kp,.buzz{font-size:12.5px}
+}
 </style>
 </head>
 <body>
@@ -335,14 +383,14 @@ body.noanim .beam::after{animation:none;opacity:.35}
 <div class="top" id="top"><div class="in">
   <div class="brand"><div class="logo"></div><b>Aktieportefølje</b><span class="mini m" id="mini"></span></div>
   <nav id="nav"><div class="thumb"></div>
-    <button data-s="overblik" class="on">Overblik</button>
-    <button data-s="beholdning">Beholdning</button>
-    <button data-s="afkast">Afkast og risiko</button>
-    <button data-s="analyse">Signaler</button>
-    <button data-s="skat">Skat</button>
-    <button data-s="udbytte">Udbytte</button>
-    <button data-s="handler">Handler</button>
-    <button data-s="admin">Admin</button>
+    <button data-ic="⌂" data-s="overblik" class="on">Overblik</button>
+    <button data-ic="▦" data-s="beholdning">Beholdning</button>
+    <button data-ic="↗" data-s="afkast">Afkast og risiko</button>
+    <button data-ic="◉" data-s="analyse">Signaler</button>
+    <button data-ic="%" data-s="skat">Skat</button>
+    <button data-ic="◈" data-s="udbytte">Udbytte</button>
+    <button data-ic="⇄" data-s="handler">Handler</button>
+    <button data-ic="⚙︎" data-s="admin">Admin</button>
   </nav>
   <span class="live" id="live" title="Tidspunkt for seneste opdatering"><i></i><span id="live-t"></span></span>
   <button class="iconbtn" id="cmdBtn" title="Søg (Ctrl+K)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
@@ -724,7 +772,7 @@ function taxFor(ai, year) { const lim = limitFor(year); const sp = ST.gift ? (ye
   return {lim, sp, tax: Math.max(0, tot), rest: Math.max(0, lim - Math.max(0, ai + sp)), over: Math.max(0, ai + sp - lim)}; }
 
 /* ==================== ECharts-hjælpere ==================== */
-const AX = {axisLine: {lineStyle: {color: 'rgba(255,255,255,.12)'}}, axisTick: {show: false}, axisLabel: {color: '#7b839a', fontSize: 11}, splitLine: {lineStyle: {color: 'rgba(255,255,255,.05)'}}};
+const AX = {axisLine: {lineStyle: {color: 'rgba(255,255,255,.12)'}}, axisTick: {show: false}, axisLabel: {color: '#7b839a', fontSize: 11, hideOverlap: true}, splitLine: {lineStyle: {color: 'rgba(255,255,255,.05)'}}};
 const ax = o => Object.assign({}, JSON.parse(JSON.stringify(AX)), o || {});
 const TT = o => Object.assign({trigger: 'axis', confine: true, backgroundColor: 'rgba(12,17,28,.96)', borderColor: 'rgba(255,255,255,.12)', borderWidth: 1, padding: [10, 12],
   textStyle: {color: '#eef1f7', fontSize: 12}, extraCssText: 'border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.55);',
@@ -742,7 +790,7 @@ const gradient = (c, a1 = .38, a2 = 0) => new echarts.graphic.LinearGradient(0, 
 const xDates = b => S.dato.slice(b);
 function dateAxis(b, data) { const xs = data || xDates(b); const n = xs.length; const yrs = n > PPY * 2.2; const step = n > PPY * 7 ? 2 : 1;
   const show = i => { if (n < 40) return i % 4 === 2; if (i === 0) return false; const a = xs[i - 1], c = xs[i]; if (yrs) return a.slice(0, 4) !== c.slice(0, 4) && (+c.slice(0, 4)) % step === 0;
-    if (a.slice(0, 7) === c.slice(0, 7)) return false; const m = +c.slice(5, 7); return n > PPY * 1.2 ? m % 3 === 1 : n < 40 ? true : true; };
+    if (a.slice(0, 7) === c.slice(0, 7)) return false; const m = +c.slice(5, 7); return n > PPY * 1.2 || innerWidth < 600 ? m % 3 === 1 : true; };
   return ax({type: 'category', data: xs, boundaryGap: false, axisTick: {show: false},
     axisLabel: {color: '#7b839a', fontSize: 11, interval: (i) => show(i), formatter: v => { const d = new Date(v + 'T00:00:00'); if (n < 40) return d.getDate() + '. ' + MONTHS[d.getMonth()]; return yrs ? d.getFullYear() + '' : MONTHS[d.getMonth()] + (d.getMonth() === 0 ? ' ' + d.getFullYear() : ''); }}}); }
 const moneyAxis = o => ax(Object.assign({type: 'value', scale: true, axisLabel: {color: '#7b839a', fontSize: 11, formatter: v => kshort(v)}}, o || {}));
@@ -1501,6 +1549,9 @@ document.addEventListener('keydown', e => {
   html('a-app-t', `Version ${esc(A.version)}. Kurser og nyheder hentes automatisk, når du åbner programmet. Nye handler kommer med, når du uploader en ny eksport fra Nordnet.`);
   $('a-app-byg').onclick = () => post('/api/byg').then(() => toast('Henter nye kurser'));
   $('a-app-mappe').onclick = () => post('/api/aabn-mappe');
+  const mob = document.createElement('button'); mob.className = 'btn'; mob.textContent = 'Send til mobilen'; $('a-app-byg').after(mob);
+  mob.onclick = () => post('/api/mobil').then(r => { if (r.fejl) return toast(r.fejl);
+    html('a-app-t', `Filen <b>Aktieportefolje-mobil.json</b> ligger nu i mappen med dine filer. Send den til telefonen, fx på mail til dig selv, og åbn ${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener" style="color:var(--accent)">${esc(r.url)}</a>` : 'mobil-appen'} på telefonen. Tryk på Vælg datafil.`); });
   let first = null, shown = false;
   async function poll() {
     let s; try { s = await fetch('/api/status').then(r => r.json()); } catch (e) { return setTimeout(poll, 8000); }
@@ -1525,6 +1576,23 @@ document.addEventListener('keydown', e => {
     setTimeout(wait, 3000);
   };
   poll();
+})();
+
+// når dashboardet kører som mobil-app (PWA)
+(function pwaMode() {
+  const W = window.PWA; if (!W || !W.importFile) return;
+  $('a-app').style.display = '';
+  $('a-app').querySelector('h3').textContent = 'Data på denne enhed';
+  const kw = $('a-kost-wrap'); if (kw) kw.style.display = 'none';
+  const g = W.gh;
+  html('a-app-t', g ? `Henter automatisk fra GitHub-repoet <b>${esc(g.repo)}</b>, hver gang appen åbnes. Tallene er fra ${esc(D.genereret || '')}.${g.fejl ? ` <span class="neg">${esc(g.fejl)}</span>` : ''}`
+    : `Dine tal er gemt på denne enhed og blev lavet ${esc(D.genereret || '')}. Indlæs en ny datafil for at få nye tal.`);
+  const box = $('a-app').querySelector('.row');
+  box.innerHTML = (g ? '<button class="btn" id="pwa-hent">Hent nye tal nu</button><button class="btn" id="pwa-afbryd">Afbryd forbindelsen</button>' : '<label class="btn">Indlæs ny datafil<input type="file" id="pwa-pick" accept=".json,.html,application/json,text/html" hidden></label>') + '<button class="btn danger" id="pwa-clear">Slet data fra enheden</button>';
+  if (g) { $('pwa-hent').onclick = () => location.reload(); $('pwa-afbryd').onclick = () => W.disconnect(); if (g.fejl) setTimeout(() => toast(g.fejl), 1200); }
+  else
+  $('pwa-pick') && ($('pwa-pick').onchange = e => { const f = e.target.files[0]; if (f) W.importFile(f).catch(err => toast(err.message)); });
+  $('pwa-clear').onclick = () => { if ($('pwa-clear').dataset.ok) W.clear(); else { $('pwa-clear').dataset.ok = 1; $('pwa-clear').textContent = 'Tryk igen for at slette'; } };
 })();
 
 /* ==================== AFKAST ==================== */
@@ -1804,11 +1872,11 @@ const RENDER = {overblik: renderOverblik, beholdning: () => { renderBeholdning()
 let cur = 'overblik', dirty = {};
 function render(t) { try { RENDER[t](); } catch (e) { console.error(e); } dirty[t] = true;
   requestAnimationFrame(() => { document.querySelectorAll('#' + t + ' .chart').forEach(el => { const c = echarts.getInstanceByDom(el); try { if (c) c.resize(); } catch (e) { console.error(e); } }); reveal($(t)); }); }
-function moveNav() { const on = document.querySelector('#nav button.on'), th = document.querySelector('#nav .thumb'); if (on && th) { th.style.left = on.offsetLeft + 'px'; th.style.width = on.offsetWidth + 'px'; } }
+function moveNav() { const on = document.querySelector('#nav button.on'), th = document.querySelector('#nav .thumb'); if (on && th) { th.style.left = on.offsetLeft + 'px'; th.style.width = on.offsetWidth + 'px'; const nv = $('nav'); if (nv.scrollWidth > nv.clientWidth) nv.scrollTo({left: on.offsetLeft - nv.clientWidth / 2 + on.offsetWidth / 2, behavior: 'smooth'}); } }
 let booted = false;
 function go(t, noScroll) {
   if (!RENDER[t]) t = 'overblik';
-  if (booted && t !== cur && ST.anim && document.startViewTransition) { try { document.startViewTransition(() => goNow(t, noScroll)); return; } catch (e) {} }
+  if (booted && t !== cur && ST.anim && document.startViewTransition) { try { const vt = document.startViewTransition(() => goNow(t, noScroll)); ['ready', 'finished', 'updateCallbackDone'].forEach(k => vt[k] && vt[k].catch(() => {})); return; } catch (e) {} }
   goNow(t, noScroll); booted = true;
 }
 function goNow(t, noScroll) {

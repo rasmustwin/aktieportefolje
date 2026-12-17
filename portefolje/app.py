@@ -319,6 +319,13 @@ class App:
         return ""
 
 
+def pwa_url() -> str:
+    if not _version.REPO or "/" not in _version.REPO:
+        return ""
+    owner, repo = _version.REPO.split("/", 1)
+    return f"https://{owner.lower()}.github.io/{repo}/"
+
+
 def _vtuple(v: str) -> tuple:
     return tuple(int(x) for x in re.findall(r"\d+", v)[:3]) or (0,)
 
@@ -416,6 +423,15 @@ def make_handler(app: App):
                 if u.path == "/api/opdater-program":
                     err = app.apply_update()
                     return self._json({"ok": not err, "fejl": err or None})
+                if u.path == "/api/mobil":
+                    src = app.root / "output" / "data.json"
+                    if not src.exists():
+                        return self._json({"fejl": "Byg dashboardet først"}, 400)
+                    dst = app.root / "Aktieportefolje-mobil.json"
+                    shutil.copyfile(src, dst)
+                    if WIN:
+                        subprocess.Popen(["explorer", "/select,", str(dst)])
+                    return self._json({"ok": True, "fil": str(dst), "url": pwa_url()})
                 if u.path == "/api/aabn-mappe":
                     if WIN:
                         os.startfile(app.root)  # type: ignore[attr-defined]

@@ -1,0 +1,16 @@
+{
+  "name": "Aktieportefølje",
+  "short_name": "Portefølje",
+  "description": "Dit dashboard med afkast, risiko, skat og nyheder. Data gemmes kun på telefonen.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070a12",
+  "theme_color": "#070a12",
+  "lang": "da",
+  "icons": [
+    {"src": "ikon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "ikon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
