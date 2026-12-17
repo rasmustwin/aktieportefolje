@@ -126,3 +126,37 @@ def test_sentiment_lexicon():
     assert score_text("Company did not miss estimates") > 0
     s = summarize([], [])
     assert s["stemning"] is None and s["antal_7d"] == 0
+
+
+def _manual(tmp_path: Path, lines: list[str]) -> Path:
+    p = tmp_path / "manuelle.csv"
+    p.write_text("dato,depot,type,navn,isin,antal,kurs,valuta,beloeb_dkk,symbol,kilde\n" + "\n".join(lines) + "\n", encoding="utf-8")
+    return p
+
+
+def test_manual_transactions_add_trades_and_cash(tmp_path):
+    exp = tmp_path / "e.csv"
+    exp.write_text(HEADER + "\r\n" + "\r\n".join([
+        row(1, "2024-01-02", "INDBETALING", beloeb="10000", saldo="10000"),
+        row(2, "2024-01-03", "KØBT", "Test A/S", "DK0000000001", "10", "100", "-1000", "10", "9000"),
+    ]) + "\r\n", encoding="utf-16")
+    man = _manual(tmp_path, ["2024-03-01,111,SOLGT,Test A/S,DK0000000001,10,150,DKK,1500,,screenshot",
+                             "2024-03-01,111,KØBT,Ny Fond,IE0000000009,5,100,EUR,-3000,NYF.DE,screenshot"])
+    df = load_exports([exp], [man])
+    led = build_ledger(df)
+    assert led.realisations[0].gevinst_dkk == pytest.approx(500)
+    assert led.cash["111"] == pytest.approx(9000 + 1500 - 3000)
+    assert [p.isin for p in led.open_positions()] == ["IE0000000009"]
+    assert df.loc[df["manuel"], "symbol"].tolist() == ["", "NYF.DE"]
+
+
+def test_manual_transaction_dropped_when_export_has_it(tmp_path):
+    exp = tmp_path / "e.csv"
+    exp.write_text(HEADER + "\r\n" + "\r\n".join([
+        row(1, "2024-01-02", "INDBETALING", beloeb="10000", saldo="10000"),
+        row(2, "2024-01-04", "KØBT", "Test A/S", "DK0000000001", "10", "100", "-1000", "10", "9000"),
+    ]) + "\r\n", encoding="utf-16")
+    man = _manual(tmp_path, ["2024-01-03,111,KØBT,Test A/S,DK0000000001,10,100,DKK,-1000,,screenshot"])
+    df = load_exports([exp], [man])
+    assert not df["manuel"].any()
+    assert build_ledger(df).open_positions()[0].antal == 10

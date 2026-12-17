@@ -45,7 +45,12 @@ class Portfolio:
         self.csv_files = sorted((data / "nordnet").glob("*.csv")) or sorted(data.glob("*.csv"))
         if not self.csv_files:
             raise SystemExit(f"Fandt ingen Nordnet-eksporter i {data / 'nordnet'}. Læg dine CSV-filer der.")
-        self.df = load_exports(self.csv_files)
+        self.manual_files = sorted((data / "manuelle").glob("*.csv"))
+        self.df = load_exports(self.csv_files, self.manual_files)
+        if "symbol" in self.df.columns:  # symboler fra manuelle posteringer (fx nye fonde)
+            for isin, sym in self.df.loc[self.df["manuel"] & self.df["isin"].astype(bool), ["isin", "symbol"]].values:
+                if sym:
+                    self.cfg.symboler.setdefault(isin, sym)
         self.led: Ledger = build_ledger(self.df, cfg.kostpris)
         self.prices = PriceStore(data / "cache", offline=offline)
         self.abis = load_abis(data)
@@ -530,7 +535,7 @@ class Portfolio:
         return dict(
             genereret=str(pd.Timestamp.now().strftime("%Y-%m-%d %H:%M")),
             i_dag=str(TODAY), gift=cfg.gift,
-            kilder=[f.name for f in self.csv_files],
+            kilder=[f.name for f in self.csv_files] + [f"manuelle/{f.name}" for f in self.manual_files],
             depoter={d.id: dict(navn=d.navn, type=d.type) for d in cfg.depoter.values()},
             kontanter=cash_now,
             positioner=positions,

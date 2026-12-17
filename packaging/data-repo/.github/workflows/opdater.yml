@@ -7,7 +7,7 @@ on:
     - cron: "30 17 * * 1-5"
   push:
     branches: [main]
-    paths: ["data/nordnet/**", "config.toml", ".github/workflows/opdater.yml"]
+    paths: ["data/nordnet/**", "data/manuelle/**", "config.toml", ".github/workflows/opdater.yml"]
   workflow_dispatch:
 
 permissions:
